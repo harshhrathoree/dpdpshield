@@ -58,3 +58,6 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 14. Never print secrets (2026-12-28, subtask 0.3)
 - **Why:** errors and logs are often copied, shared or sent to other tools.
 - `SecretStr` hides the key when printed, and `hide_input_in_errors` keeps it out of error messages.
+
+## 15. Docs separate "works today" from "planned" (2026-12-28, subtask 0.4)
+- **Why:** the repo is public from the start, so readers will see it half-built. Claiming unfinished features would mislead them.

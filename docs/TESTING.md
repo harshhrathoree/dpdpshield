@@ -76,3 +76,12 @@ curl localhost:8000/health      # in a second terminal
 
 - **No key:** stopped with "Field required".
 - **Placeholder `change-me`:** stopped with "Value should have at least 32 items".
+
+## 0.4 Main docs (2026-12-28): PASSED, except `git clone`
+
+**Why:** instructions that don't work are worse than none.
+
+- **README steps in a clean copy:** installed, made a key, started the server. `/health` and `/docs` both gave status 200, and 5 tests passed.
+- **Links:** 6 links between our documents checked, 0 broken.
+- **Secrets:** no publishable file contains the real key or a personal email.
+- **Not tested yet:** the `git clone` step, because the repo isn't on GitHub. We test it in 0.5.

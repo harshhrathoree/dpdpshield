@@ -20,13 +20,17 @@
 | `tests/conftest.py` | Runs before the tests and sets a fake key | 0.3 |
 | `tests/test_config.py` | Tests for `config.py` | 0.3 |
 | `tests/test_main.py` | Tests for `main.py` | 0.3 |
+| `README.md` | The front page: the problem, the solution, how to run it | 0.4 |
+| `docs/ARCHITECTURE.md` | How the parts fit together, and where personal data can be | 0.4 |
+| `docs/ROADMAP.md` | Every phase and subtask, with tick boxes | 0.4 |
+| `CLAUDE.md` | Our working routine, which Claude Code reads in every session | 0.4 |
 
 ## Subtasks
 
 - [x] 0.1 Git repo, `.gitignore`, Docker check
 - [x] 0.2 Python project with uv
 - [x] 0.3 Settings and `GET /health`
-- [ ] 0.4 Starter docs and README
+- [x] 0.4 Starter docs and README
 - [ ] 0.5 Publish to GitHub
 
 ## New terms
@@ -40,3 +44,5 @@
 - **Environment variable:** a named value given to a program from outside, so secrets stay out of the code.
 - **Endpoint:** one address of a web app, such as `GET /health`.
 - **Status code:** a number that says how a request went. 200 means OK, 404 means not found.
+- **Proxy:** a server that sits in the middle and passes messages on, checking or changing them on the way.
+- **Failing closed:** when a safety step breaks, stop, instead of carrying on without it.
