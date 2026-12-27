@@ -69,3 +69,32 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 17. A full code guide for every phase (2026-12-28, after phase 0)
 - **Why:** anyone new to the project, or to AI engineering, can learn what each piece of code does and why it is there.
 - **Cost:** guides can go out of date, so each one says it shows the code as it was at the end of its phase.
+
+## 18. Write the Verhoeff checksum ourselves (2026-12-28, subtask 1.1)
+- **Why:** it is a few lines plus two fixed tables, and you can explain every step of it.
+- **Rejected:** adding `python-stdnum` as a dependency. We used it once, to check that our answers match.
+
+## 19. Test numbers that can't belong to anyone (2026-12-28, subtask 1.1)
+- **Why:** a made-up Aadhaar with a correct last digit could match a real person's number by chance.
+- Where a test allows it, we use numbers starting with 0 or 1, which are never given out. The main example, `2345 6789 0124`, is an obvious counting pattern.
+
+## 20. Templates instead of hand-marked messages (2026-12-28, subtask 1.2)
+- **Why:** the code knows exactly where it put each value, so the answer key can't have human mistakes. The dataset files also contain no full ID numbers.
+- **Cost:** the typing styles are ones we thought of. Real people may type in ways we missed, so scores on real messages could be lower.
+
+## 21. The message ID decides the random values (2026-12-28, subtask 1.2)
+- **Why:** everyone gets the same exam, and editing one message leaves the others unchanged.
+
+## 22. The +91 prefix is not part of the answer (2026-12-28, subtask 1.2)
+- **Why:** "+91 [PHONE_1]" reveals nothing about the person. Counting it as a miss would make the score misleading.
+
+## 23. English messages, added on top (2026-12-28, subtask 1.3)
+- **Why:** real users write in both languages, and it only needs a `lang` label on each message.
+- 15 English practice messages and 60 English exam messages are extra. The 300 Hinglish and Hindi exam messages stay a set of their own, with their own score.
+
+## 24. Freeze the exam with a fingerprint (2026-12-28, subtask 1.4)
+- **Why:** a test fails if any exam message or answer changes, even by one letter.
+- We fingerprint the finished messages, not only the file, because a change in `fill_values.py` could also alter them.
+
+## 25. Record who wrote each exam message (2026-12-28, subtask 1.4)
+- **Why:** the AI assistant that wrote 290 of the 360 messages also writes the detector, so its messages may be easier for that detector. The 70 written by a person are a useful cross-check, and we can score them separately.

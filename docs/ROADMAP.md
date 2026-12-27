@@ -11,10 +11,10 @@ Each subtask is explained, built, tested, documented and committed before the ne
 
 ## Phase 1: Test messages, before any detector
 Writing the exam before the answers keeps the final score honest.
-- [ ] 1.1 Aadhaar checksum (Verhoeff)
-- [ ] 1.2 Fill message templates with fake values
-- [ ] 1.3 60 development messages, used for tuning
-- [ ] 1.4 300 test messages, then frozen
+- [x] 1.1 Aadhaar checksum (Verhoeff)
+- [x] 1.2 Fill message templates with fake values
+- [x] 1.3 Development messages, used for tuning: 60 Hinglish and Hindi, 15 English
+- [x] 1.4 Test messages, then frozen: 300 Hinglish and Hindi, 60 English
 
 ## Phase 2: Detect and mask
 - [ ] 2.1 PAN and IFSC
@@ -50,7 +50,7 @@ Writing the exam before the answers keeps the final score honest.
 - [ ] 5.4 Prove the user is gone
 
 ## Phase 6: Final score and release
-- [ ] 6.1 Run the frozen 300-message test once
+- [ ] 6.1 Run the frozen test once, and score each language separately
 - [ ] 6.2 Study the misses
 - [ ] 6.3 Dockerfile and full Compose setup
 - [ ] 6.4 Tests run on every push

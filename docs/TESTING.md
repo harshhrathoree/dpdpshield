@@ -101,3 +101,69 @@ uv run pytest
 - **Fresh clone without logging in:** installed, and 5 tests passed.
 - **Public pages:** the repo, README and architecture pages gave status 200. `.env` gave 404, meaning it isn't there.
 - **GitHub secret scanning and push protection:** both on. They help catch known kinds of keys, but may not recognise our own `SHIELD_API_KEY`.
+
+## 1.1 Aadhaar checksum (2026-12-28): PASSED
+
+**Why:** if the formula is wrong, we would miss real Aadhaar numbers and make wrong test data.
+
+```bash
+uv run pytest tests/test_checksum.py -v
+```
+
+- **Result:** all tests passed (30 in the whole project).
+- **Compared with another library:** 100,000 random numbers checked against `python-stdnum`, with 0 differences. We used it only for this check; the project doesn't depend on it.
+- **How much it filters:** 10.0% of those random 12-digit numbers passed the checksum, so it rules out about 9 in 10.
+- **Do the tests catch mistakes?** We changed every table entry to every wrong value, 1,620 changes in all.
+  - First version of the tests: 931 changes went unnoticed, because one example number uses only part of the tables.
+  - After adding 13 numbers that use every entry, and checking all ten last digits: 0 unnoticed.
+
+## 1.2 Fake values and answer key (2026-12-28): PASSED
+
+**Why:** if the answer key is wrong, every later score is wrong.
+
+```bash
+uv run pytest tests/test_fill_values.py -v
+```
+
+- **Result:** all tests passed (67 in the whole project). Every type and style is tried 200 times.
+- **First run:** 2 tests failed. The code was right; the test did not expect Hindi digits. We fixed the test.
+- **Same exam everywhere:** Python 3.11, 3.12 and 3.15 gave identical output for 500 message IDs. We checked this before changing the `messy` style from groups of 1-5 to groups of 2-5.
+- **Do the tests catch mistakes?** We broke the code in 10 ways in temporary copies, such as shifting an answer by one character. All 10 were caught.
+
+## 1.3 Practice messages (2026-12-28): PASSED
+
+**Why:** an unbalanced set can hide a weak spot, such as having only two IFSC codes.
+
+```bash
+uv run pytest tests/test_messages.py -v
+uv run python -m eval.fill_values eval/messages_dev.jsonl    # read them yourself
+```
+
+- **Result:** all tests passed (72 in the whole project).
+- **Values:** 79 in total: Aadhaar 16, PAN 12, phone 17, UPI 11, bank account 13, IFSC 10.
+- **Languages:** 53 Hinglish, 7 Hindi script, 15 English.
+- **Nothing to mask:** 15 messages. **Styles:** every typing style is used at least once.
+- **Not checked by a test:** whether the messages sound natural. A person has to judge that.
+
+## 1.4 The exam (2026-12-28): PASSED and frozen
+
+**Why:** the final score is only honest if the exam doesn't change and we never tune on it.
+
+```bash
+uv run pytest tests/test_messages.py -v
+```
+
+| | Hinglish and Hindi | English |
+|---|---|---|
+| Messages | 300 (265 + 35) | 60 |
+| Nothing to mask | 56 | 10 |
+| Aadhaar | 50 | 11 |
+| PAN | 52 | 11 |
+| Phone | 54 | 11 |
+| UPI | 51 | 10 |
+| Bank account | 52 | 11 |
+| IFSC | 52 | 10 |
+
+- **Who wrote them:** 70 by the project owner, 290 by an AI assistant. The `author` field on each message says which.
+- **Shared with the practice set:** none. **Repeats:** none.
+- **Does freezing work?** In temporary copies we changed one letter of a message, then the way fake values are made. `test_exam_is_frozen` failed both times, as it should.
