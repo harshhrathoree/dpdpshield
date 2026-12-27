@@ -61,3 +61,7 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 
 ## 15. Docs separate "works today" from "planned" (2026-12-28, subtask 0.4)
 - **Why:** the repo is public from the start, so readers will see it half-built. Claiming unfinished features would mislead them.
+
+## 16. One branch and pull request per phase (2026-12-28, subtask 0.5)
+- **Why:** `main` always holds finished work, and each phase can be reviewed as a whole.
+- Phase 0 went straight to `main`, because there was nothing to branch from yet.

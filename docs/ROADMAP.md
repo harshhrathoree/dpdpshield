@@ -7,7 +7,7 @@ Each subtask is explained, built, tested, documented and committed before the ne
 - [x] 0.2 Python project with locked library versions
 - [x] 0.3 Settings, health check, first tests
 - [x] 0.4 Main docs
-- [ ] 0.5 Publish to GitHub
+- [x] 0.5 Publish to GitHub
 
 ## Phase 1: Test messages, before any detector
 Writing the exam before the answers keeps the final score honest.

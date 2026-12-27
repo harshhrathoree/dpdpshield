@@ -31,7 +31,9 @@
 - [x] 0.2 Python project with uv
 - [x] 0.3 Settings and `GET /health`
 - [x] 0.4 Starter docs and README
-- [ ] 0.5 Publish to GitHub
+- [x] 0.5 Publish to GitHub
+
+**Phase 0 finished on 2026-12-28.**
 
 ## New terms
 
@@ -46,3 +48,7 @@
 - **Status code:** a number that says how a request went. 200 means OK, 404 means not found.
 - **Proxy:** a server that sits in the middle and passes messages on, checking or changing them on the way.
 - **Failing closed:** when a safety step breaks, stop, instead of carrying on without it.
+- **Push:** send commits from your computer to GitHub.
+- **Clone:** download a repo with its full history.
+- **Branch:** a separate line of work, so unfinished changes don't affect `main`.
+- **Pull request:** a page on GitHub that shows a branch's changes before they join `main`.

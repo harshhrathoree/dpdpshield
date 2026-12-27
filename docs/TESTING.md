@@ -84,4 +84,20 @@ curl localhost:8000/health      # in a second terminal
 - **README steps in a clean copy:** installed, made a key, started the server. `/health` and `/docs` both gave status 200, and 5 tests passed.
 - **Links:** 6 links between our documents checked, 0 broken.
 - **Secrets:** no publishable file contains the real key or a personal email.
-- **Not tested yet:** the `git clone` step, because the repo isn't on GitHub. We test it in 0.5.
+- **Not tested at the time:** the `git clone` step, because the repo wasn't on GitHub. It passed in 0.5, below.
+
+## 0.5 Publish to GitHub (2026-12-28): PASSED
+
+**Why:** a public repo should work for a stranger and reveal nothing private.
+
+```bash
+git clone https://github.com/harshhrathoree/dpdpshield.git
+cd dpdpshield
+uv sync --locked
+uv run pytest
+```
+
+- **Before publishing:** searched the whole git history. It had no real key, no personal email, no `.env` and no session notes.
+- **Fresh clone without logging in:** installed, and 5 tests passed.
+- **Public pages:** the repo, README and architecture pages gave status 200. `.env` gave 404, meaning it isn't there.
+- **GitHub secret scanning and push protection:** both on. They help catch known kinds of keys, but may not recognise our own `SHIELD_API_KEY`.
