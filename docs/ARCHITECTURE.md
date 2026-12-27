@@ -2,7 +2,7 @@
 
 How DPDP Shield fits together. We update this file at the end of every phase.
 
-## What exists today (Phase 0)
+## What exists today (after Phase 1)
 
 ```
 Browser or app  -->  Uvicorn (web server)  -->  shield/main.py  -->  GET /health
@@ -11,6 +11,16 @@ Browser or app  -->  Uvicorn (web server)  -->  shield/main.py  -->  GET /health
 ```
 
 `main.py` loads the settings first. If they are missing or wrong, the app doesn't start.
+
+Separate from the app, we have the material for measuring it:
+
+```
+eval/messages_*.jsonl  -->  eval/fill_values.py  -->  messages + answer key
+(templates)                       |
+                          shield/checksum.py
+```
+
+The detector that will be measured comes in Phase 2.
 
 ## The finished design
 
@@ -36,14 +46,14 @@ If step 2, 3 or 4 fails, nothing is sent to the LLM. This is called **failing cl
 |---|---|---|
 | `shield/config.py` | Read and check settings | Built |
 | `shield/main.py` | Web addresses, and the order of the steps above | Health check only |
-| `shield/checksum.py` | Check Aadhaar's last digit | Phase 1 |
+| `shield/checksum.py` | Check Aadhaar's last digit | Built, used by the detector from Phase 2 |
 | `shield/detectors.py` | Find PII in text | Phase 2 |
 | `shield/masking.py` | Swap PII for labels, and back again | Phase 2 |
 | `shield/llm_client.py` | Call the LLM | Phase 3 |
 | `shield/database.py`, `shield/schema.sql` | Connect to Postgres; define the tables | Phase 4 |
 | `shield/consent.py` | Give, withdraw and check consent | Phase 4 |
 | `shield/erasure.py` | Delete a user | Phase 5 |
-| `eval/` | Measure how much PII we catch | Phases 1, 2 and 6 |
+| `eval/` | Measure how much PII we catch | Messages built; scoring comes in Phase 2 |
 
 ## Where personal data can be
 

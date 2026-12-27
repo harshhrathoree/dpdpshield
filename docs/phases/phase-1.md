@@ -1,13 +1,38 @@
 # Phase 1: Test messages, before any detector
 
-**Goal:** 75 practice messages and 360 exam messages with known answers, so we can measure honestly how much PII we catch.
+Finished on 2026-12-28. The code below is shown as it was at the end of this phase, with most comments left out. Later phases may change it.
 
-**Status:** in progress. This page becomes a full guide when the phase ends.
+## What we achieved
 
-- [x] 1.1 Aadhaar checksum (Verhoeff)
-- [x] 1.2 Fill message templates with fake values
-- [x] 1.3 Development messages, used for tuning: 60 Hinglish and Hindi, 15 English
-- [x] 1.4 Test messages, then frozen: 300 Hinglish and Hindi, 60 English
+**Goal:** messages with known answers, so we can measure honestly how much PII we catch.
+
+- A working Aadhaar checksum, compared with another library on 100,000 random numbers with 0 differences.
+- A tool that fills templates with fake values and writes the answer key.
+- 75 practice messages for tuning the detector.
+- 360 exam messages, frozen: 300 in Hinglish and Hindi, 60 in English. The project owner wrote 70 of them.
+
+**Not built yet:** the detector. Nothing is masked so far. We made the exam first so that it couldn't be shaped by what the detector finds easy.
+
+| Subtask | Result |
+|---|---|
+| 1.1 | Aadhaar checksum (Verhoeff) |
+| 1.2 | Templates filled with fake values, plus an answer key |
+| 1.3 | Practice messages |
+| 1.4 | Exam messages, frozen |
+
+## How the files work together
+
+```
+messages_dev.jsonl  (practice) --\
+                                  >--  fill_values.py  -->  messages + answer key
+messages_test.jsonl (exam) ------/          |
+                                      checksum.py
+                              (gives fake Aadhaars a correct last digit)
+```
+
+In Phase 2, the detector will read the messages, and a scoring script will compare its findings with the answer key.
+
+---
 
 ## `shield/checksum.py` (1.1)
 
@@ -131,7 +156,64 @@ A prefix such as `+91` goes in the template, not in the value: `+91 {PHONE}`. Le
 | `fill` | Builds the whole message and its answer key |
 | `load_messages` | Reads a file of templates and fills each one |
 
-The most important lines are in `fill`:
+#### `make_plain_value`
+
+One `if` for each type. For example:
+
+```python
+    if pii_type == "AADHAAR":
+        first_11 = rng.choice("23456789") + random_digits(rng, 10)
+        return first_11 + find_last_digit(first_11)
+```
+
+It picks a first digit from 2 to 9, adds 10 random digits, then uses our checksum to work out the last one.
+
+```python
+        holder = rng.choice("PPPPPPCHFT")
+```
+
+The 4th letter of a PAN says who holds it. `P` (a person) appears six times in the list, so it is picked most often.
+
+#### `split_into_groups`
+
+```python
+    groups = []
+    for size in sizes:
+        if value:
+            groups.append(value[:size])
+            value = value[size:]
+    return groups
+```
+
+It takes the first few characters as a group, keeps the rest, and repeats until nothing is left. `value[:size]` means "the first `size` characters", and `value[size:]` means "everything after them".
+
+#### `make_value`
+
+```python
+    if style not in STYLES.get(pii_type, set()):
+        raise ValueError(f"Unknown placeholder: {pii_type}:{style}")
+```
+
+First it checks that the type and style exist. `raise` stops the program with an error. Then it applies the style, for example:
+
+```python
+    if style == "messy":  # uneven groups, such as 98 765 4321 0
+        sizes = [rng.randint(2, 5) for _ in value]
+        return " ".join(split_into_groups(value, sizes))
+```
+
+It picks random group sizes from 2 to 5, cuts the value, and joins the pieces with spaces.
+
+```python
+    if style == "typo":  # a wrong last digit, so the checksum fails
+        wrong_digits = string.digits.replace(value[-1], "")
+        return value[:-1] + rng.choice(wrong_digits)
+```
+
+It takes the ten digits, removes the correct one, and picks from the other nine. `value[-1]` is the last character.
+
+#### `fill`
+
 
 ```python
     rng = random.Random(f"dpdp-shield {message_id}")
@@ -155,13 +237,24 @@ The most important lines are in `fill`:
 
 A leftover bracket means a spelling mistake such as `{pan}`. We stop, so a broken message can't end up in the exam.
 
-## `tests/test_fill_values.py` (1.2)
+#### `load_messages`
 
-**What it does:** checks that every type and style looks right, that answers point to the exact place, and that mistakes in templates are refused. If the answer key were wrong, every score would be wrong too.
+```python
+    with open(path, encoding="utf-8") as file:
+        for line in file:
+            row = json.loads(line)
+            if row["id"] in seen_ids:
+                raise ValueError(f"Repeated message ID: {row['id']}")
+```
 
-### Reading a file of messages (added in 1.3)
+- `with open(...)` opens the file and closes it afterwards, even if something goes wrong.
+- `encoding="utf-8"` is needed to read Hindi letters correctly.
+- `json.loads` turns one line of text into a dictionary.
+- Two messages with the same ID would get the same fake values, so a repeat is refused.
 
-`load_messages` also keeps each message's language in `lang`, so we can score languages separately. To read the finished messages yourself:
+Each finished message keeps its language in `lang`, so we can score languages separately.
+
+#### Running the file directly
 
 ```bash
 uv run python -m eval.fill_values eval/messages_dev.jsonl
@@ -172,6 +265,19 @@ if __name__ == "__main__":
 ```
 
 This line means "only when the file is run directly". When a test imports the file, the code below it doesn't run.
+
+## `tests/test_fill_values.py` (1.2)
+
+**What it does:** checks that every type and style looks right, that answers point to the exact place, and that mistakes in templates are refused.
+
+**Why we need it:** if the answer key were wrong, every score would be wrong too. This is the key check:
+
+```python
+    for answer in answers:
+        assert text[answer["start"] : answer["end"]] == answer["value"]
+```
+
+It cuts the message at the noted positions and makes sure the piece is exactly the fake value.
 
 ## `eval/messages_dev.jsonl` (1.3)
 
@@ -189,9 +295,55 @@ This line means "only when the file is run directly". When a test imports the fi
 
 One is unfair on purpose: `pnr 8524163097` looks exactly like a phone number. Only the word "pnr" gives it away.
 
-## `tests/test_messages.py` (1.3)
+## `eval/messages_test.jsonl` (1.4)
 
-**What it does:** checks that the set has the planned size, at least 10 values of each type, enough messages with nothing to mask, no repeats, and only `example.com` emails.
+**What it is:** the exam, 360 messages. We don't tune the detector on it.
+
+| Group | Messages | Nothing to mask |
+|---|---|---|
+| Hinglish and Hindi | 300 | 56 |
+| English | 60 | 10 |
+
+Each line looks like this:
+
+```json
+{"id": "test-001", "lang": "hinglish", "author": "owner", "template": "bhaiya mera {UPI} pe refund kyu nhi aaya abhi tak"}
+```
+
+`author` is `owner` for the 70 messages written by the project owner and `ai` for the 290 written by an AI assistant. The same assistant writes the detector, so its messages may be easier for that detector. Scoring the two groups separately will show whether that is true.
+
+**A hard part we expect:** some messages give a bank account number without the word "account", such as `refund dusre {ACCOUNT} me aa sakta hai kya`.
+
+## `tests/test_messages.py` (1.3 and 1.4)
+
+**What it does:** checks both sets for size, balance, repeats, messages shared between them, and email addresses. It also freezes the exam.
+
+```python
+def fingerprint(messages):
+    return hashlib.sha256(json.dumps(messages, sort_keys=True).encode()).hexdigest()
+```
+
+- `json.dumps` turns all the messages and answers into one long text.
+- `sha256` turns that text into a short code, a **hash**. Changing one letter gives a completely different code.
+
+```python
+def test_exam_is_frozen():
+    assert fingerprint(TEST) == EXAM_FINGERPRINT
+```
+
+`EXAM_FINGERPRINT` is the code we saved when we froze the exam. If they differ, the exam has changed and the test fails.
+
+---
+
+## Check yourself
+
+Try answering these without looking. An interviewer might ask something similar.
+
+1. Why did we write the exam before the detector?
+2. What is the difference between the practice set and the exam?
+3. Why does the exam include messages with nothing to mask?
+4. A 12-digit number passes the Aadhaar checksum. Does that prove it is an Aadhaar?
+5. Why do we use the message ID as the seed?
 
 ## New terms
 
@@ -204,3 +356,4 @@ One is unfair on purpose: `pnr 8524163097` looks exactly like a phone number. On
 - **Development set (dev set):** practice examples we may look at and tune on.
 - **Test set:** exam examples we don't tune on, so the score is honest.
 - **Look-alike:** something that resembles PII but isn't.
+- **Hash (fingerprint):** a short code worked out from a file or text. Any change gives a different code.

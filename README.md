@@ -2,7 +2,7 @@
 
 A proxy that hides Indian personal data before it reaches an LLM (an AI model such as the ones behind chatbots).
 
-> **Status: being built in the open.** Today the server starts and answers a health check. Masking, consent and erasure are planned, not finished. See the [roadmap](docs/ROADMAP.md).
+> **Status: being built in the open.** Today the server starts and answers a health check, and the 360-message exam for the detector is ready. Masking, consent and erasure are planned, not finished. See the [roadmap](docs/ROADMAP.md).
 
 ## The problem
 
@@ -68,4 +68,4 @@ Run the tests with `uv run pytest`.
 - [Roadmap](docs/ROADMAP.md): what is done and what is next
 - [Decisions](DECISIONS.md): what we chose and why
 - [Testing log](docs/TESTING.md): what we tested and the real results
-- [Phase 0 guide](docs/phases/phase-0.md): what we achieved, with every file's code explained
+- Phase guides, with what we achieved and every file's code explained: [Phase 0](docs/phases/phase-0.md), [Phase 1](docs/phases/phase-1.md)
