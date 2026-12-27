@@ -1,0 +1,75 @@
+{"id": "dev-001", "lang": "hinglish", "template": "mera adhar no {AADHAAR:spaced} hai jaldi check kro"}
+{"id": "dev-002", "lang": "hinglish", "template": "bhai aadhar {AADHAAR} se kyc nahi ho raha, kya karu"}
+{"id": "dev-003", "lang": "hinglish", "template": "Adhaar number hai {AADHAAR:dashed} aur abhi tak verify nhi hua"}
+{"id": "dev-004", "lang": "hinglish", "template": "{AADHAAR:messy} ye mera aadhaar hai dekh lo"}
+{"id": "dev-005", "lang": "hinglish", "template": "KYC KE LIYE AADHAR {AADHAAR} BHEJ RAHA HU KOI REPLY NAHI DETA"}
+{"id": "dev-006", "lang": "hinglish", "template": "aadhar galat type ho gya tha shayad, {AADHAAR:typo} likha tha maine"}
+{"id": "dev-007", "lang": "hinglish", "template": "mummy ka adhar card {AADHAAR:spaced} link karna hai ration card se"}
+{"id": "dev-008", "lang": "hinglish", "template": "{AADHAAR:spaced}"}
+{"id": "dev-009", "lang": "hindi", "template": "मेरा आधार नंबर {AADHAAR:hindi} है, केवाईसी कब होगा?"}
+{"id": "dev-010", "lang": "hindi", "template": "आधार {AADHAAR:spaced} लिंक नहीं हो रहा है"}
+{"id": "dev-011", "lang": "hinglish", "template": "pan card {PAN} hai, loan approve kyu nhi hua"}
+{"id": "dev-012", "lang": "hinglish", "template": "mera pan no {PAN:lower} h check krke batao"}
+{"id": "dev-013", "lang": "hinglish", "template": "papa ka pan {PAN:spaced} se form 16 download nahi ho raha"}
+{"id": "dev-014", "lang": "hinglish", "template": "{PAN} aur aadhar {AADHAAR} dono link hai kya?"}
+{"id": "dev-015", "lang": "hinglish", "template": "PAN:{PAN},naam galat chhapa hai"}
+{"id": "dev-016", "lang": "hinglish", "template": "itr file karna h pan {PAN:lower} password kya hoga"}
+{"id": "dev-017", "lang": "hindi", "template": "मेरा पैन कार्ड {PAN} है, नाम गलत है"}
+{"id": "dev-018", "lang": "hinglish", "template": "mera number {PHONE} hai call kr lena sham ko"}
+{"id": "dev-019", "lang": "hinglish", "template": "+91 {PHONE:spaced} pe whatsapp karo bhai"}
+{"id": "dev-020", "lang": "hinglish", "template": "purana no {PHONE} band ho gya, naya {PHONE} hai update krdo"}
+{"id": "dev-021", "lang": "hinglish", "template": "0{PHONE} pe call nahi lag raha"}
+{"id": "dev-022", "lang": "hinglish", "template": "otp nahi aa raha {PHONE:messy} pe, 3 baar try kiya"}
+{"id": "dev-023", "lang": "hinglish", "template": "+91-{PHONE:dashed} mera whatsapp h"}
+{"id": "dev-024", "lang": "hinglish", "template": "delivery wale bhaiya ko bolo {PHONE}pe call kare"}
+{"id": "dev-025", "lang": "hinglish", "template": "{PHONE} - bhabhi ka number, unko bhi add kr do"}
+{"id": "dev-026", "lang": "hinglish", "template": "mob.{PHONE:spaced} ghar pe koi nhi hota din me"}
+{"id": "dev-027", "lang": "hindi", "template": "मेरा मोबाइल नंबर {PHONE:hindi} है, इस पर कॉल करें"}
+{"id": "dev-028", "lang": "hinglish", "template": "paise {UPI} pe bhej dena kal tak chahiye"}
+{"id": "dev-029", "lang": "hinglish", "template": "refund {UPI:phone} pe daal do please"}
+{"id": "dev-030", "lang": "hinglish", "template": "upi id {UPI:spaced} hai, 500 rs bhejo"}
+{"id": "dev-031", "lang": "hinglish", "template": "galti se {UPI} pe 2000 chala gya wapas kaise milega??"}
+{"id": "dev-032", "lang": "hinglish", "template": "gpay kro {UPI}. ho gya to batana"}
+{"id": "dev-033", "lang": "hinglish", "template": "mera upi {UPI:phone} h aur wife ka {UPI}"}
+{"id": "dev-034", "lang": "hindi", "template": "रिफंड मेरी यूपीआई {UPI} पर भेज दीजिए"}
+{"id": "dev-035", "lang": "hinglish", "template": "account no {ACCOUNT} ifsc {IFSC} me salary nhi aayi"}
+{"id": "dev-036", "lang": "hinglish", "template": "a/c {ACCOUNT:spaced} me paisa kat gya par order nhi hua"}
+{"id": "dev-037", "lang": "hinglish", "template": "mera khata {ACCOUNT} hai, {IFSC:lower} branch code"}
+{"id": "dev-038", "lang": "hinglish", "template": "bank acct {ACCOUNT:messy} , IFSC- {IFSC} , naam Priya"}
+{"id": "dev-039", "lang": "hinglish", "template": "khata number {ACCOUNT:dashed} band karwana hai"}
+{"id": "dev-040", "lang": "hinglish", "template": "ac no. {ACCOUNT}\nifsc {IFSC}\nisme refund kr do"}
+{"id": "dev-041", "lang": "hinglish", "template": "ifsc {IFSC:spaced} galat dikha rha hai app me"}
+{"id": "dev-042", "lang": "hinglish", "template": "{ACCOUNT} {IFSC} isme daal do paise"}
+{"id": "dev-043", "lang": "hinglish", "template": "sbi me account h {ACCOUNT}, emi wahi se kategi"}
+{"id": "dev-044", "lang": "hindi", "template": "मेरा खाता नंबर {ACCOUNT:hindi} है और IFSC {IFSC} है"}
+{"id": "dev-045", "lang": "hinglish", "template": "bhai mera loan atka hai, aadhar {AADHAAR:spaced}, PAN {PAN}, paisa {UPI} pe bhejna"}
+{"id": "dev-046", "lang": "hinglish", "template": "naam imran, mob {PHONE}, pan {PAN}, a/c {ACCOUNT}, ifsc {IFSC}"}
+{"id": "dev-047", "lang": "hinglish", "template": "adhar {AADHAAR} phone {PHONE} dono update kro 🙏"}
+{"id": "dev-048", "lang": "hinglish", "template": "emi bounce ho gyi, acc {ACCOUNT} check kro ya {PHONE:spaced} pe call kro"}
+{"id": "dev-049", "lang": "hinglish", "template": "order 45821 kab aayega yaar 5 din ho gye"}
+{"id": "dev-050", "lang": "hinglish", "template": "otp 482913 aaya tha par kaam nhi kiya"}
+{"id": "dev-051", "lang": "hinglish", "template": "tracking id 784512369012 ka status batao"}
+{"id": "dev-052", "lang": "hinglish", "template": "loan ka amount 250000 hai aur emi 8540 banti hai"}
+{"id": "dev-053", "lang": "hinglish", "template": "mail kr diya support@example.com pe koi jawab nhi"}
+{"id": "dev-054", "lang": "hinglish", "template": "panvel se pune ka ticket cancel krna h, pnr 8524163097"}
+{"id": "dev-055", "lang": "hinglish", "template": "paneer wala order galat aaya, bill no 20261114"}
+{"id": "dev-056", "lang": "hinglish", "template": "mera account kab chalu hoga, 3 baar bol chuka hu"}
+{"id": "dev-057", "lang": "hinglish", "template": "aadhar card kaise update kare online?"}
+{"id": "dev-058", "lang": "hinglish", "template": "2019 se customer hu, aisi service kabhi nhi dekhi"}
+{"id": "dev-059", "lang": "hinglish", "template": "transaction id 412908837465 fail dikha rha h par paisa kat gya"}
+{"id": "dev-060", "lang": "hindi", "template": "मेरा लोन कब पास होगा? 15 दिन हो गए हैं"}
+{"id": "dev-061", "lang": "english", "template": "My Aadhaar number is {AADHAAR:spaced}, please update my address."}
+{"id": "dev-062", "lang": "english", "template": "PAN {PAN} is not linked to my account, can you check?"}
+{"id": "dev-063", "lang": "english", "template": "Please call me back on {PHONE} after 6 pm."}
+{"id": "dev-064", "lang": "english", "template": "Refund it to {UPI}, thanks."}
+{"id": "dev-065", "lang": "english", "template": "Account number {ACCOUNT}, IFSC {IFSC}. The transfer failed twice."}
+{"id": "dev-066", "lang": "english", "template": "hi my pan is {PAN:lower} and my dob is wrong on it"}
+{"id": "dev-067", "lang": "english", "template": "You can reach me at +91 {PHONE:spaced} or email me at neha@example.com."}
+{"id": "dev-068", "lang": "english", "template": "I entered {AADHAAR} but it says invalid Aadhaar."}
+{"id": "dev-069", "lang": "english", "template": "Sent 1500 to {UPI:phone} by mistake, how do I get it back?"}
+{"id": "dev-070", "lang": "english", "template": "acct {ACCOUNT:messy} was debited twice yesterday"}
+{"id": "dev-071", "lang": "english", "template": "IFSC code {IFSC} shows branch not found."}
+{"id": "dev-072", "lang": "english", "template": "Name: Kavita, Phone: {PHONE:dashed}, Aadhaar: {AADHAAR:dashed}, PAN: {PAN}"}
+{"id": "dev-073", "lang": "english", "template": "My order 5567120 has not arrived yet."}
+{"id": "dev-074", "lang": "english", "template": "The reference number is 903418276655, payment still pending."}
+{"id": "dev-075", "lang": "english", "template": "How long does it take to link PAN with Aadhaar?"}

@@ -1,13 +1,13 @@
 # Phase 1: Test messages, before any detector
 
-**Goal:** 60 practice messages and 300 exam messages with known answers, so we can measure honestly how much PII we catch.
+**Goal:** 75 practice messages and 360 exam messages with known answers, so we can measure honestly how much PII we catch.
 
 **Status:** in progress. This page becomes a full guide when the phase ends.
 
 - [x] 1.1 Aadhaar checksum (Verhoeff)
 - [x] 1.2 Fill message templates with fake values
-- [ ] 1.3 60 development messages, used for tuning
-- [ ] 1.4 300 test messages, then frozen
+- [x] 1.3 Development messages, used for tuning: 60 Hinglish and Hindi, 15 English
+- [ ] 1.4 Test messages, then frozen: 300 Hinglish and Hindi, 60 English
 
 ## `shield/checksum.py` (1.1)
 
@@ -159,6 +159,40 @@ A leftover bracket means a spelling mistake such as `{pan}`. We stop, so a broke
 
 **What it does:** checks that every type and style looks right, that answers point to the exact place, and that mistakes in templates are refused. If the answer key were wrong, every score would be wrong too.
 
+### Reading a file of messages (added in 1.3)
+
+`load_messages` also keeps each message's language in `lang`, so we can score languages separately. To read the finished messages yourself:
+
+```bash
+uv run python -m eval.fill_values eval/messages_dev.jsonl
+```
+
+```python
+if __name__ == "__main__":
+```
+
+This line means "only when the file is run directly". When a test imports the file, the code below it doesn't run.
+
+## `eval/messages_dev.jsonl` (1.3)
+
+**What it is:** 75 practice messages. JSONL means one JSON object per line.
+
+**Why we need it:** we look at what the detector misses here and improve it. The exam messages stay separate, because tuning on the exam would make the score meaningless.
+
+| Group | Messages |
+|---|---|
+| Hinglish | 53 |
+| Hindi script | 7 |
+| English | 15 |
+
+15 of the 75 contain nothing to mask. Several are **look-alikes**, such as a 12-digit tracking number, or "paneer" and "panvel", which contain "pan".
+
+One is unfair on purpose: `pnr 8524163097` looks exactly like a phone number. Only the word "pnr" gives it away.
+
+## `tests/test_messages.py` (1.3)
+
+**What it does:** checks that the set has the planned size, at least 10 values of each type, enough messages with nothing to mask, no repeats, and only `example.com` emails.
+
 ## New terms
 
 - **Checksum:** an extra digit worked out from the others, used to spot typing mistakes.
@@ -167,3 +201,6 @@ A leftover bracket means a spelling mistake such as `{pan}`. We stop, so a broke
 - **Answer key (labels):** the correct answers we compare a detector with.
 - **Seed:** the starting point of a random generator. The same seed gives the same "random" values.
 - **Regular expression (regex):** a small language for describing text patterns.
+- **Development set (dev set):** practice examples we may look at and tune on.
+- **Test set:** exam examples we don't tune on, so the score is honest.
+- **Look-alike:** something that resembles PII but isn't.

@@ -86,16 +86,18 @@ def test_mistyped_placeholder_stops_with_an_error(bad):
 def test_load_messages_reads_a_file(tmp_path):
     file = tmp_path / "messages.jsonl"
     file.write_text(
-        '{"id": "t-1", "template": "मेरा pan {PAN}"}\n{"id": "t-2", "template": "hello"}\n',
+        '{"id": "t-1", "lang": "hindi", "template": "मेरा pan {PAN}"}\n'
+        '{"id": "t-2", "lang": "english", "template": "hello"}\n',
         encoding="utf-8",
     )
     first, second = load_messages(file)
     assert first["text"].startswith("मेरा pan ") and first["answers"][0]["type"] == "PAN"
-    assert second == {"id": "t-2", "text": "hello", "answers": []}
+    assert second == {"id": "t-2", "lang": "english", "text": "hello", "answers": []}
 
 
 def test_repeated_id_is_refused(tmp_path):
     file = tmp_path / "messages.jsonl"
-    file.write_text('{"id": "t-1", "template": "a"}\n{"id": "t-1", "template": "b"}\n')
+    line = '{"id": "t-1", "lang": "english", "template": "a"}\n'
+    file.write_text(line + line)
     with pytest.raises(ValueError):
         load_messages(file)

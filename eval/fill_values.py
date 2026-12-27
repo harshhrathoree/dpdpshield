@@ -11,6 +11,7 @@ import json
 import random
 import re
 import string
+import sys
 
 from shield.checksum import find_last_digit
 
@@ -139,7 +140,10 @@ def fill(template, message_id):
 
 
 def load_messages(path):
-    """Reads a file with one message per line: {"id": "dev-001", "template": "..."}"""
+    """Reads a file with one message per line:
+
+    {"id": "dev-001", "lang": "hinglish", "template": "..."}
+    """
     messages = []
     seen_ids = set()
     with open(path, encoding="utf-8") as file:
@@ -150,5 +154,16 @@ def load_messages(path):
                 raise ValueError(f"Repeated message ID: {row['id']}")
             seen_ids.add(row["id"])
             text, answers = fill(row["template"], row["id"])
-            messages.append({"id": row["id"], "text": text, "answers": answers})
+            messages.append(
+                {"id": row["id"], "lang": row["lang"], "text": text, "answers": answers}
+            )
     return messages
+
+
+# Prints a file of messages for a person to read:
+# uv run python -m eval.fill_values eval/messages_dev.jsonl
+if __name__ == "__main__":
+    for message in load_messages(sys.argv[1]):
+        types = ", ".join(answer["type"] for answer in message["answers"])
+        print(f"{message['id']} [{message['lang']}] {message['text']}")
+        print(f"    -> {types or 'nothing to mask'}")

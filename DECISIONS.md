@@ -87,3 +87,7 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 
 ## 22. The +91 prefix is not part of the answer (2026-12-28, subtask 1.2)
 - **Why:** "+91 [PHONE_1]" reveals nothing about the person. Counting it as a miss would make the score misleading.
+
+## 23. English messages, added on top (2026-12-28, subtask 1.3)
+- **Why:** real users write in both languages, and it only needs a `lang` label on each message.
+- 15 English practice messages and 60 English exam messages are extra. The 300 Hinglish and Hindi exam messages stay a set of their own, with their own score.

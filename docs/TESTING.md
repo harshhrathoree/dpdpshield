@@ -129,3 +129,18 @@ uv run pytest tests/test_fill_values.py -v
 - **First run:** 2 tests failed. The code was right; the test did not expect Hindi digits. We fixed the test.
 - **Same exam everywhere:** Python 3.11, 3.12 and 3.15 gave identical output for 500 message IDs. We checked this before changing the `messy` style from groups of 1-5 to groups of 2-5.
 - **Do the tests catch mistakes?** We broke the code in 10 ways in temporary copies, such as shifting an answer by one character. All 10 were caught.
+
+## 1.3 Practice messages (2026-12-28): PASSED
+
+**Why:** an unbalanced set can hide a weak spot, such as having only two IFSC codes.
+
+```bash
+uv run pytest tests/test_messages.py -v
+uv run python -m eval.fill_values eval/messages_dev.jsonl    # read them yourself
+```
+
+- **Result:** all tests passed (72 in the whole project).
+- **Values:** 79 in total: Aadhaar 16, PAN 12, phone 17, UPI 11, bank account 13, IFSC 10.
+- **Languages:** 53 Hinglish, 7 Hindi script, 15 English.
+- **Nothing to mask:** 15 messages. **Styles:** every typing style is used at least once.
+- **Not checked by a test:** whether the messages sound natural. A person has to judge that.
