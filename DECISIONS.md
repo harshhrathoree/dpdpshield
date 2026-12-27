@@ -1,0 +1,40 @@
+# Decisions
+
+Every important choice, why we made it, and what we rejected. Newest at the bottom.
+
+## 1. Python with FastAPI (2026-12-28, planning)
+- **Why:** short, readable code, and the most common language for AI engineering.
+- **Rejected:** TypeScript with Express. It works, but Python's text and evaluation tools suit this project better.
+
+## 2. PostgreSQL for storage (2026-12-28, planning)
+- **Why:** it handles many requests at once and can serve several copies of the app.
+- **Cost:** one more service to run. Docker Compose will start it for us.
+- **Rejected:** SQLite. It is simpler, but suits a single small server.
+
+## 3. Plain SQL, no ORM (2026-12-28, planning)
+- An ORM is a library that hides SQL behind Python classes.
+- **Why:** we have only a few small tables, and the real queries stay visible.
+
+## 4. Our own PII detectors (2026-12-28, planning)
+- PII means details that identify a person.
+- **Why:** they are small enough to read and explain, and we control the Hinglish cases.
+- **Rejected:** Microsoft Presidio. Its India detectors are reportedly off by default, and we found no UPI detector.
+
+## 5. Real values stay in memory for one request (2026-12-28, planning)
+- **Why:** what we never save can't leak from our database and doesn't need erasing.
+
+## 6. Measure precision as well as recall (2026-12-28, planning)
+- Recall: of all the real PII, how much did we catch?
+- Precision: of everything we masked, how much was really PII?
+- **Why:** masking every word would give 100% recall and be useless.
+
+## 7. pytest for tests (2026-12-28, planning)
+- **Why:** you asked for testing after every change, and pytest tests are plain functions.
+
+## 8. Ignore secrets before the first commit (2026-12-28, subtask 0.1)
+- **Why:** the repo is public, and git history keeps old files even after they are deleted.
+- `.env.example` is still published. It shows which settings exist, with placeholder values only.
+
+## 9. Private commit email (2026-12-28, subtask 0.1)
+- **Why:** every commit in a public repo shows its author's email. GitHub's `noreply` address keeps the real one private and still links commits to the profile.
+- It is set for this project only, with `git config --local user.email`.

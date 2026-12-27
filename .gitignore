@@ -1,0 +1,14 @@
+# Secrets: real API keys and passwords live here. Never publish this file.
+# (.env.example, with placeholder values only, IS published.)
+.env
+
+# Private notes from our AI coding sessions.
+.memsearch/
+
+# Files that Python tools create and can recreate at any time.
+.venv/
+__pycache__/
+.pytest_cache/
+
+# macOS folder settings.
+.DS_Store
