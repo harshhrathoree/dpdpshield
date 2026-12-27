@@ -68,4 +68,4 @@ Run the tests with `uv run pytest`.
 - [Roadmap](docs/ROADMAP.md): what is done and what is next
 - [Decisions](DECISIONS.md): what we chose and why
 - [Testing log](docs/TESTING.md): what we tested and the real results
-- [Phase 0 notes](docs/phases/phase-0.md): what each file is for
+- [Phase 0 guide](docs/phases/phase-0.md): what we achieved, with every file's code explained

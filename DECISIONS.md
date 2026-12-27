@@ -65,3 +65,7 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 16. One branch and pull request per phase (2026-12-28, subtask 0.5)
 - **Why:** `main` always holds finished work, and each phase can be reviewed as a whole.
 - Phase 0 went straight to `main`, because there was nothing to branch from yet.
+
+## 17. A full code guide for every phase (2026-12-28, after phase 0)
+- **Why:** anyone new to the project, or to AI engineering, can learn what each piece of code does and why it is there.
+- **Cost:** guides can go out of date, so each one says it shows the code as it was at the end of its phase.

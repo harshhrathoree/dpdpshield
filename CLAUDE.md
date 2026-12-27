@@ -11,7 +11,13 @@ Read `docs/ROADMAP.md` for the next subtask and `docs/ARCHITECTURE.md` for the d
 5. **Document:** update `docs/TESTING.md`, `docs/phases/phase-N.md`, `docs/ROADMAP.md`, and `DECISIONS.md` if a choice was made.
 6. **Commit, then stop** and wait for the go-ahead.
 
-At the end of a phase: run all tests, update `docs/ARCHITECTURE.md` and `README.md`, push the phase branch and open a pull request. The owner merges it.
+At the end of a phase, turn `docs/phases/phase-N.md` into a full guide, like `phase-0.md`:
+- what we achieved, and what is still not built
+- how the files work together
+- every file's code, explained piece by piece: what it does and why we used it
+- a few questions to check understanding, and the new terms
+
+Then run all tests, update `docs/ARCHITECTURE.md` and `README.md`, push the phase branch and open a pull request. The owner merges it.
 
 ## Rules
 - Never use real personal data. All names and values are made up.
