@@ -144,3 +144,26 @@ uv run python -m eval.fill_values eval/messages_dev.jsonl    # read them yoursel
 - **Languages:** 53 Hinglish, 7 Hindi script, 15 English.
 - **Nothing to mask:** 15 messages. **Styles:** every typing style is used at least once.
 - **Not checked by a test:** whether the messages sound natural. A person has to judge that.
+
+## 1.4 The exam (2026-12-28): PASSED and frozen
+
+**Why:** the final score is only honest if the exam doesn't change and we never tune on it.
+
+```bash
+uv run pytest tests/test_messages.py -v
+```
+
+| | Hinglish and Hindi | English |
+|---|---|---|
+| Messages | 300 (265 + 35) | 60 |
+| Nothing to mask | 56 | 10 |
+| Aadhaar | 50 | 11 |
+| PAN | 52 | 11 |
+| Phone | 54 | 11 |
+| UPI | 51 | 10 |
+| Bank account | 52 | 11 |
+| IFSC | 52 | 10 |
+
+- **Who wrote them:** 70 by the project owner, 290 by an AI assistant. The `author` field on each message says which.
+- **Shared with the practice set:** none. **Repeats:** none.
+- **Does freezing work?** In temporary copies we changed one letter of a message, then the way fake values are made. `test_exam_is_frozen` failed both times, as it should.

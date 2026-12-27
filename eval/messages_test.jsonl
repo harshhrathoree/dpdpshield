@@ -1,0 +1,360 @@
+{"id": "test-001", "lang": "hinglish", "author": "owner", "template": "bhaiya mera {UPI} pe refund kyu nhi aaya abhi tak"}
+{"id": "test-002", "lang": "hinglish", "author": "owner", "template": "papa ka aadhaar {AADHAAR:spaced} hai, unka mobile bhi update karwana hai"}
+{"id": "test-003", "lang": "hinglish", "author": "owner", "template": "kal wala parcel kaha tak pahucha?"}
+{"id": "test-004", "lang": "hinglish", "author": "owner", "template": "yaar is {PHONE} pe call kar dena jab free ho"}
+{"id": "test-005", "lang": "hinglish", "author": "owner", "template": "mummy ka pan {PAN} form me daalna hai kya"}
+{"id": "test-006", "lang": "hinglish", "author": "owner", "template": "salary isi {ACCOUNT} me bhejna pls"}
+{"id": "test-007", "lang": "hinglish", "author": "owner", "template": "mera ifsc {IFSC} galat toh nahi hai ek baar check karna"}
+{"id": "test-008", "lang": "hinglish", "author": "owner", "template": "arey {UPI} se payment ho gaya but order confirm nahi hua"}
+{"id": "test-009", "lang": "hinglish", "author": "owner", "template": "bhai {PHONE} par otp aa raha hai kya dekhna zara"}
+{"id": "test-010", "lang": "hinglish", "author": "owner", "template": "account number {ACCOUNT} ye wala use karna purana mat lena"}
+{"id": "test-011", "lang": "hinglish", "author": "owner", "template": "unka aadhaar number {AADHAAR} form me maang raha hai"}
+{"id": "test-012", "lang": "hinglish", "author": "owner", "template": "pan card ka no {PAN} bhej du kya abhi"}
+{"id": "test-013", "lang": "hinglish", "author": "owner", "template": "{IFSC} branch ka code hai na? mujhe doubt ho raha"}
+{"id": "test-014", "lang": "hinglish", "author": "owner", "template": "refund dusre {ACCOUNT} me aa sakta hai kya"}
+{"id": "test-015", "lang": "hinglish", "author": "owner", "template": "mere {PHONE} pe baar baar unknown calls aa rahe"}
+{"id": "test-016", "lang": "hinglish", "author": "owner", "template": "{UPI} id change kar di hai ab new wali use karna"}
+{"id": "test-017", "lang": "hinglish", "author": "owner", "template": "form me {AADHAAR:spaced} bina space ke bharu ya same?"}
+{"id": "test-018", "lang": "hinglish", "author": "owner", "template": "chacha ka pan card kho gaya hai duplicate kaise milega"}
+{"id": "test-019", "lang": "hinglish", "author": "owner", "template": "ye {ACCOUNT} joint account hai, chalega kya"}
+{"id": "test-020", "lang": "hinglish", "author": "owner", "template": "{PHONE} band aa raha hai unko whatsapp kar dena"}
+{"id": "test-021", "lang": "hinglish", "author": "owner", "template": "bhai payment pending dikha raha hai {UPI} se, paise kat gaye"}
+{"id": "test-022", "lang": "hinglish", "author": "owner", "template": "{IFSC} confirm kar dena bank wale ne do code diye hain"}
+{"id": "test-023", "lang": "hinglish", "author": "owner", "template": "naya sim liya hai, {PHONE} update kar dena profile me"}
+{"id": "test-024", "lang": "hinglish", "author": "owner", "template": "{AADHAAR} link nahi ho raha pan ke saath, kya karu"}
+{"id": "test-025", "lang": "hinglish", "author": "owner", "template": "mere paas {ACCOUNT} ka cheque book nahi hai abhi"}
+{"id": "test-026", "lang": "hinglish", "author": "owner", "template": "{PAN} me surname alag hai aur aadhaar me alag, issue hoga?"}
+{"id": "test-027", "lang": "hinglish", "author": "owner", "template": "{UPI} pe galti se wrong person ko paise chale gaye"}
+{"id": "test-028", "lang": "hinglish", "author": "owner", "template": "bhaiya {PHONE:spaced} ye number form me accept nahi ho raha"}
+{"id": "test-029", "lang": "hinglish", "author": "owner", "template": "bank details me {IFSC} aur {ACCOUNT} dono bharne hain?"}
+{"id": "test-030", "lang": "hinglish", "author": "owner", "template": "{AADHAAR} ka address update online ho jayega kya"}
+{"id": "test-031", "lang": "hinglish", "author": "owner", "template": "{PHONE} pe call mat karna, abhi meeting me hu"}
+{"id": "test-032", "lang": "hinglish", "author": "owner", "template": "mere {UPI} ka pin yaad nahi aa raha reset kaise karu"}
+{"id": "test-033", "lang": "hinglish", "author": "owner", "template": "pan application submit kar di, ab kitne din lagenge"}
+{"id": "test-034", "lang": "hinglish", "author": "owner", "template": "{ACCOUNT} me minimum balance kitna rakhna padta hai"}
+{"id": "test-035", "lang": "hinglish", "author": "owner", "template": "ifsc code passbook me kaha likha hota hai"}
+{"id": "test-036", "lang": "hinglish", "author": "owner", "template": "papa ke {AADHAAR} me mobile number purana hai"}
+{"id": "test-037", "lang": "hinglish", "author": "owner", "template": "{PHONE} se linked bank account kaise check karte hain"}
+{"id": "test-038", "lang": "hinglish", "author": "owner", "template": "{UPI} transaction ka screenshot bhej diya hai dekh lena"}
+{"id": "test-039", "lang": "hinglish", "author": "owner", "template": "pan card dispatch hua ya nahi pata karna"}
+{"id": "test-040", "lang": "hinglish", "author": "owner", "template": "{ACCOUNT} number galat chala gaya toh payment reverse hota hai?"}
+{"id": "test-041", "lang": "hinglish", "author": "owner", "template": "{AADHAAR:spaced} daalne pe website error de rahi hai yaar"}
+{"id": "test-042", "lang": "hinglish", "author": "owner", "template": "{IFSC} sahi hai but transfer fail ho raha hai"}
+{"id": "test-043", "lang": "hinglish", "author": "owner", "template": "meri {UPI} id pe collect request bhej dena"}
+{"id": "test-044", "lang": "hinglish", "author": "owner", "template": "{PHONE} change karne ke liye branch jana zaroori hai?"}
+{"id": "test-045", "lang": "hinglish", "author": "owner", "template": "pan ke bina savings account open hota hai kya"}
+{"id": "test-046", "lang": "hinglish", "author": "owner", "template": "{ACCOUNT} statement download nahi ho raha"}
+{"id": "test-047", "lang": "hinglish", "author": "owner", "template": "bhai {UPI} se 500 bheje the, received hua kya?"}
+{"id": "test-048", "lang": "hinglish", "author": "owner", "template": "{AADHAAR} ka pdf password kya format hota hai"}
+{"id": "test-049", "lang": "hinglish", "author": "owner", "template": "{PHONE} pe bank ka message aaya hai but samajh nahi aa raha"}
+{"id": "test-050", "lang": "hinglish", "author": "owner", "template": "{IFSC} ka last character zero hai ya O?"}
+{"id": "test-051", "lang": "hinglish", "author": "owner", "template": "order cancel karna hai, app me option nahi aa raha"}
+{"id": "test-052", "lang": "hinglish", "author": "owner", "template": "bhai aaj kitne baje milna hai?"}
+{"id": "test-053", "lang": "hinglish", "author": "owner", "template": "ye movie worth watching hai kya"}
+{"id": "test-054", "lang": "hinglish", "author": "owner", "template": "mujhe woh wali file forward kar dena"}
+{"id": "test-055", "lang": "hinglish", "author": "owner", "template": "chai peene chalega kya shaam ko"}
+{"id": "test-056", "lang": "hinglish", "author": "owner", "template": "train late hai kya kuch update mila?"}
+{"id": "test-057", "lang": "hinglish", "author": "owner", "template": "room ki light firse band ho gayi lol"}
+{"id": "test-058", "lang": "hinglish", "author": "owner", "template": "lunch order kar diya kya mere liye bhi kar dena"}
+{"id": "test-059", "lang": "hinglish", "author": "owner", "template": "assignment submit karne ki last date kya hai"}
+{"id": "test-060", "lang": "hinglish", "author": "owner", "template": "weather dekh ke bata baarish hogi kya"}
+{"id": "test-061", "lang": "english", "author": "owner", "template": "Could you check whether my refund has reached {ACCOUNT} yet?"}
+{"id": "test-062", "lang": "english", "author": "owner", "template": "Please call me on {PHONE} when you get a chance."}
+{"id": "test-063", "lang": "english", "author": "owner", "template": "I entered {PAN} in the form but it keeps showing an error."}
+{"id": "test-064", "lang": "english", "author": "owner", "template": "The transfer to {UPI} is still pending. Any update?"}
+{"id": "test-065", "lang": "english", "author": "owner", "template": "Can you confirm the {IFSC} before I submit the bank details?"}
+{"id": "test-066", "lang": "english", "author": "owner", "template": "My father's Aadhaar is {AADHAAR:spaced}; should I enter it with spaces?"}
+{"id": "test-067", "lang": "english", "author": "owner", "template": "Please update the contact number to {PHONE} on my profile."}
+{"id": "test-068", "lang": "english", "author": "owner", "template": "I think I shared the wrong {ACCOUNT} number. Can I correct it?"}
+{"id": "test-069", "lang": "english", "author": "owner", "template": "The parcel still hasn't arrived. Could you check the delivery status?"}
+{"id": "test-070", "lang": "english", "author": "owner", "template": "What time are we meeting tomorrow? I might be a little late."}
+{"id": "test-071", "lang": "hinglish", "author": "ai", "template": "aadhar card no. {AADHAAR:spaced} h, naam me spelling galat hai"}
+{"id": "test-072", "lang": "hinglish", "author": "ai", "template": "beti ka adhaar {AADHAAR} school me dena hai valid hai na?"}
+{"id": "test-073", "lang": "hinglish", "author": "ai", "template": "bhai ye {AADHAAR:spaced} kiska aadhar hai pata karo"}
+{"id": "test-074", "lang": "hinglish", "author": "ai", "template": "ekyc fail ho rha h baar baar. aadhaar={AADHAAR}"}
+{"id": "test-075", "lang": "hinglish", "author": "ai", "template": "Adhar {AADHAAR:messy} se otp hi nahi aata"}
+{"id": "test-076", "lang": "hinglish", "author": "ai", "template": "{AADHAAR} adhar h mera, photo blur aa rahi hai kya"}
+{"id": "test-077", "lang": "hinglish", "author": "ai", "template": "mera aadhar.{AADHAAR} isse loan milega kya"}
+{"id": "test-078", "lang": "hinglish", "author": "ai", "template": "aadhaar no {AADHAAR:dashed} dala tha form me, reject kr diya"}
+{"id": "test-079", "lang": "hinglish", "author": "ai", "template": "didi ka aadhar {AADHAAR:messy} hai unka naam jod do"}
+{"id": "test-080", "lang": "hinglish", "author": "ai", "template": "UIDAI wale bolte h {AADHAAR:spaced} active hai phir bhi error"}
+{"id": "test-081", "lang": "hinglish", "author": "ai", "template": "adharcard {AADHAAR} or kya documents chahiye"}
+{"id": "test-082", "lang": "hinglish", "author": "ai", "template": "sir mera aadhar number {AADHAAR:typo} system invalid bol rha h"}
+{"id": "test-083", "lang": "hinglish", "author": "ai", "template": "shayad ek digit galat h aadhaar me: {AADHAAR:typo}"}
+{"id": "test-084", "lang": "hinglish", "author": "ai", "template": "adhar no h {AADHAAR:typo} check kro sahi h ya nhi"}
+{"id": "test-085", "lang": "hinglish", "author": "ai", "template": "hotel booking ke liye id chahiye to ye lo {AADHAAR:spaced}"}
+{"id": "test-086", "lang": "hinglish", "author": "ai", "template": "{AADHAAR:dashed} se sim issue hua hai, block krna hai"}
+{"id": "test-087", "lang": "hinglish", "author": "ai", "template": "id proof {AADHAAR}"}
+{"id": "test-088", "lang": "hinglish", "author": "ai", "template": "pehle {AADHAAR} bheja tha ab dobara mang rahe ho kyu"}
+{"id": "test-089", "lang": "hinglish", "author": "ai", "template": "AADHAR NO {AADHAAR:spaced} URGENT HAI PLEASE"}
+{"id": "test-090", "lang": "hinglish", "author": "ai", "template": "gas subsidy ke liye adhar {AADHAAR:messy} joda tha, paisa nhi aata"}
+{"id": "test-091", "lang": "hinglish", "author": "ai", "template": "pf nikalna hai aadhar {AADHAAR} uan se link nhi dikha rha"}
+{"id": "test-092", "lang": "hinglish", "author": "ai", "template": "nani ka aadhaar hai ye {AADHAAR:hindi} pension ke liye"}
+{"id": "test-093", "lang": "hinglish", "author": "ai", "template": "mera aadhar {AADHAAR:hindi} likha hai card pe hindi me"}
+{"id": "test-094", "lang": "hinglish", "author": "ai", "template": "beta iska adhar {AADHAAR:spaced} aur dusre ka {AADHAAR:spaced} dono add karo"}
+{"id": "test-095", "lang": "hinglish", "author": "ai", "template": "vaccine certificate me aadhar {AADHAAR} galat chap gaya"}
+{"id": "test-096", "lang": "hinglish", "author": "ai", "template": "aadhar(  {AADHAAR}  ) isse login nhi ho rha"}
+{"id": "test-097", "lang": "hinglish", "author": "ai", "template": "kirayedar ka aadhaar {AADHAAR:dashed} police verification me dena h"}
+{"id": "test-098", "lang": "hinglish", "author": "ai", "template": "12 digit wala number {AADHAAR:spaced} hi dalna h na"}
+{"id": "test-099", "lang": "hindi", "author": "ai", "template": "मेरा आधार {AADHAAR} गलत दिखा रहा है"}
+{"id": "test-100", "lang": "hindi", "author": "ai", "template": "आधार कार्ड नंबर {AADHAAR:hindi} से मोबाइल लिंक करना है"}
+{"id": "test-101", "lang": "hindi", "author": "ai", "template": "पिताजी का आधार {AADHAAR:spaced} है, पेंशन रुक गई है"}
+{"id": "test-102", "lang": "hindi", "author": "ai", "template": "कृपया {AADHAAR:hindi} आधार की जांच करें"}
+{"id": "test-103", "lang": "hinglish", "author": "ai", "template": "pan {PAN} se credit score check krna h"}
+{"id": "test-104", "lang": "hinglish", "author": "ai", "template": "mera pan number {PAN} h, dob galat h usme"}
+{"id": "test-105", "lang": "hinglish", "author": "ai", "template": "pancard {PAN:lower} active h ya nhi"}
+{"id": "test-106", "lang": "hinglish", "author": "ai", "template": "PAN NO {PAN} KA STATUS BATAO"}
+{"id": "test-107", "lang": "hinglish", "author": "ai", "template": "pan - {PAN:spaced} verify nhi ho pa rha"}
+{"id": "test-108", "lang": "hinglish", "author": "ai", "template": "{PAN:lower} ye pan h bhai dekh lo"}
+{"id": "test-109", "lang": "hinglish", "author": "ai", "template": "demat kholna h pan {PAN} chalega na"}
+{"id": "test-110", "lang": "hinglish", "author": "ai", "template": "wife ka pan {PAN:lower} nominee me dalna h"}
+{"id": "test-111", "lang": "hinglish", "author": "ai", "template": "tds kat gya {PAN} pe, refund kab aayega"}
+{"id": "test-112", "lang": "hinglish", "author": "ai", "template": "pan crad {PAN} kho gya reprint kaise hoga"}
+{"id": "test-113", "lang": "hinglish", "author": "ai", "template": "do pan ban gye h {PAN} aur {PAN} ek band karna h"}
+{"id": "test-114", "lang": "hinglish", "author": "ai", "template": "return file kiya tha {PAN:lower} se abhi tak process nhi hua"}
+{"id": "test-115", "lang": "hinglish", "author": "ai", "template": "mutual fund kyc me {PAN} reject ho gya"}
+{"id": "test-116", "lang": "hinglish", "author": "ai", "template": "mera pan h {PAN:spaced} space ke sath dalu ya bina"}
+{"id": "test-117", "lang": "hinglish", "author": "ai", "template": "p.a.n {PAN} sahi h?"}
+{"id": "test-118", "lang": "hinglish", "author": "ai", "template": "bhai ye {PAN} kaunsi category ka pan hai"}
+{"id": "test-119", "lang": "hinglish", "author": "ai", "template": "company ka pan {PAN} invoice pe likhna hai"}
+{"id": "test-120", "lang": "hinglish", "author": "ai", "template": "pan no.{PAN}aur naam Sunita hai"}
+{"id": "test-121", "lang": "hinglish", "author": "ai", "template": "pan {PAN} linked nhi dikha rha income tax site pe"}
+{"id": "test-122", "lang": "hinglish", "author": "ai", "template": "maine {PAN:lower} dala to bola invalid pan"}
+{"id": "test-123", "lang": "hinglish", "author": "ai", "template": "gold kharidne ke liye pan manga, de diya {PAN}"}
+{"id": "test-124", "lang": "hinglish", "author": "ai", "template": "50000 se upar cash jama krna h to pan {PAN} dena padega?"}
+{"id": "test-125", "lang": "hinglish", "author": "ai", "template": "{PAN}"}
+{"id": "test-126", "lang": "hinglish", "author": "ai", "template": "ca ko bhej do ye {PAN} aur form 16"}
+{"id": "test-127", "lang": "hinglish", "author": "ai", "template": "bhaiya pan:{PAN:lower} , jaldi krna"}
+{"id": "test-128", "lang": "hinglish", "author": "ai", "template": "mere pan {PAN} pe kisi ne loan le liya h!!"}
+{"id": "test-129", "lang": "hinglish", "author": "ai", "template": "credit card apply kiya pan {PAN:spaced} se, reject aaya"}
+{"id": "test-130", "lang": "hinglish", "author": "ai", "template": "huf ka pan {PAN} alag se lagega kya"}
+{"id": "test-131", "lang": "hinglish", "author": "ai", "template": "pan card par {PAN} likha h lekin portal pe nhi mil rha"}
+{"id": "test-132", "lang": "hinglish", "author": "ai", "template": "job joining me {PAN:lower} diya tha hr ko, change karna h"}
+{"id": "test-133", "lang": "hinglish", "author": "ai", "template": "{PAN} or {PAN:lower} same hi h na?"}
+{"id": "test-134", "lang": "hindi", "author": "ai", "template": "पैन नंबर {PAN} से लोन चाहिए"}
+{"id": "test-135", "lang": "hindi", "author": "ai", "template": "मेरा पैन {PAN:lower} आधार से लिंक नहीं है"}
+{"id": "test-136", "lang": "hindi", "author": "ai", "template": "पैन कार्ड {PAN} खो गया है, नया कैसे बनेगा"}
+{"id": "test-137", "lang": "hindi", "author": "ai", "template": "भाई का पैन {PAN:spaced} है, उसमें जन्मतिथि गलत है"}
+{"id": "test-138", "lang": "hindi", "author": "ai", "template": "{PAN} यह पैन किसका है"}
+{"id": "test-139", "lang": "hinglish", "author": "ai", "template": "mera no {PHONE} note kr lo"}
+{"id": "test-140", "lang": "hinglish", "author": "ai", "template": "{PHONE:spaced} pe miss call maar dena"}
+{"id": "test-141", "lang": "hinglish", "author": "ai", "template": "contact: {PHONE} (sirf shaam 6 ke baad)"}
+{"id": "test-142", "lang": "hinglish", "author": "ai", "template": "purane number {PHONE} pe otp ja rha h, wo sim kho gyi"}
+{"id": "test-143", "lang": "hinglish", "author": "ai", "template": "bhai +91{PHONE} se koi fraud call aayi thi"}
+{"id": "test-144", "lang": "hinglish", "author": "ai", "template": "mob no {PHONE:dashed} update kro na please"}
+{"id": "test-145", "lang": "hinglish", "author": "ai", "template": "papa ka fone {PHONE} h unse baat kr lo"}
+{"id": "test-146", "lang": "hinglish", "author": "ai", "template": "{PHONE}/{PHONE} dono me se kisi pe bhi"}
+{"id": "test-147", "lang": "hinglish", "author": "ai", "template": "ph:{PHONE} address wahi purana wala"}
+{"id": "test-148", "lang": "hinglish", "author": "ai", "template": "whatsapp no {PHONE:messy} pe invoice bhej do"}
+{"id": "test-149", "lang": "hinglish", "author": "ai", "template": "call aaya tha {PHONE} se bola bank se bol rha hu"}
+{"id": "test-150", "lang": "hinglish", "author": "ai", "template": "emergency contact me {PHONE:spaced} daal do meri behen ka h"}
+{"id": "test-151", "lang": "hinglish", "author": "ai", "template": "91{PHONE} pe sms nhi aa rhe"}
+{"id": "test-152", "lang": "hinglish", "author": "ai", "template": "recharge krna tha {PHONE} pe galti se dusre pe ho gya"}
+{"id": "test-153", "lang": "hinglish", "author": "ai", "template": "jio wala {PHONE} aur airtel wala {PHONE:spaced}"}
+{"id": "test-154", "lang": "hinglish", "author": "ai", "template": "number change: {PHONE}"}
+{"id": "test-155", "lang": "hinglish", "author": "ai", "template": "mera nmbr {PHONE:messy} h bhaiya"}
+{"id": "test-156", "lang": "hinglish", "author": "ai", "template": "driver ka number do ya unko mera {PHONE} de do"}
+{"id": "test-157", "lang": "hinglish", "author": "ai", "template": "{PHONE} truecaller pe spam dikha rha h"}
+{"id": "test-158", "lang": "hinglish", "author": "ai", "template": "isi {PHONE:dashed} se account bana tha mera"}
+{"id": "test-159", "lang": "hinglish", "author": "ai", "template": "CALL KARO {PHONE} ABHI"}
+{"id": "test-160", "lang": "hinglish", "author": "ai", "template": "2 din se {PHONE} pe call kr rha koi uthata nhi"}
+{"id": "test-161", "lang": "hinglish", "author": "ai", "template": "ye lo mera naya number 👉 {PHONE}"}
+{"id": "test-162", "lang": "hinglish", "author": "ai", "template": "0-{PHONE} ya bina zero ke milao"}
+{"id": "test-163", "lang": "hinglish", "author": "ai", "template": "upi wala number {PHONE} hi h"}
+{"id": "test-164", "lang": "hinglish", "author": "ai", "template": "{PHONE:hindi} mummy ka number, hindi me likha h unhone"}
+{"id": "test-165", "lang": "hinglish", "author": "ai", "template": "meri shop ka no. {PHONE:spaced}, band rehti h monday ko"}
+{"id": "test-166", "lang": "hindi", "author": "ai", "template": "इस नंबर {PHONE} पर कॉल मत करना"}
+{"id": "test-167", "lang": "hindi", "author": "ai", "template": "मेरा नया नंबर {PHONE:hindi} है"}
+{"id": "test-168", "lang": "hindi", "author": "ai", "template": "फोन {PHONE:spaced} पर ओटीपी नहीं आ रहा"}
+{"id": "test-169", "lang": "hindi", "author": "ai", "template": "{PHONE:hindi} पर व्हाट्सएप कर दो"}
+{"id": "test-170", "lang": "hinglish", "author": "ai", "template": "{UPI} pe 1200 bhej diya h check kro"}
+{"id": "test-171", "lang": "hinglish", "author": "ai", "template": "mera upi id {UPI} band kaise kru"}
+{"id": "test-172", "lang": "hinglish", "author": "ai", "template": "cashback {UPI} me aana tha nhi aaya"}
+{"id": "test-173", "lang": "hinglish", "author": "ai", "template": "phonepe {UPI:phone} pe refund chahiye"}
+{"id": "test-174", "lang": "hinglish", "author": "ai", "template": "upi: {UPI}"}
+{"id": "test-175", "lang": "hinglish", "author": "ai", "template": "dukaan wale ka {UPI:phone} h usko paisa gya hi nhi"}
+{"id": "test-176", "lang": "hinglish", "author": "ai", "template": "bhai {UPI:spaced} pe try kr, qr nhi chal rha"}
+{"id": "test-177", "lang": "hinglish", "author": "ai", "template": "autopay {UPI} se hata do"}
+{"id": "test-178", "lang": "hinglish", "author": "ai", "template": "do baar kat gya {UPI} se 799"}
+{"id": "test-179", "lang": "hinglish", "author": "ai", "template": "{UPI},{UPI} dono meri id h"}
+{"id": "test-180", "lang": "hinglish", "author": "ai", "template": "rent {UPI} pe bhejna h har mahine"}
+{"id": "test-181", "lang": "hinglish", "author": "ai", "template": "wo bola {UPI:phone} pe bhejo mene bhej diya, ab block kr dia mujhe"}
+{"id": "test-182", "lang": "hinglish", "author": "ai", "template": "vpa {UPI} registered nhi bata rha"}
+{"id": "test-183", "lang": "hinglish", "author": "ai", "template": "split kr lo, mera {UPI} h 340 each"}
+{"id": "test-184", "lang": "hinglish", "author": "ai", "template": "upi id likh lo {UPI:spaced} koi space nhi h actual me"}
+{"id": "test-185", "lang": "hinglish", "author": "ai", "template": "GPAY {UPI} PE BHEJO"}
+{"id": "test-186", "lang": "hinglish", "author": "ai", "template": "{UPI:phone}"}
+{"id": "test-187", "lang": "hinglish", "author": "ai", "template": "payment to {UPI} failed dikha rha but debit ho gya"}
+{"id": "test-188", "lang": "hinglish", "author": "ai", "template": "paytm pe nhi {UPI} pe dena"}
+{"id": "test-189", "lang": "hinglish", "author": "ai", "template": "meri behen ki upi {UPI} me galti se chala gya 5000"}
+{"id": "test-190", "lang": "hinglish", "author": "ai", "template": "id:{UPI}|amount:250|status:pending"}
+{"id": "test-191", "lang": "hinglish", "author": "ai", "template": "merchant {UPI} fraud h report krna h"}
+{"id": "test-192", "lang": "hinglish", "author": "ai", "template": "bhim me {UPI:phone} add nhi ho rha"}
+{"id": "test-193", "lang": "hinglish", "author": "ai", "template": "kal {UPI} se subscription renew ho gya bina puche"}
+{"id": "test-194", "lang": "hinglish", "author": "ai", "template": "chai ke 40 rs {UPI} pe daal dena yaar"}
+{"id": "test-195", "lang": "hinglish", "author": "ai", "template": "upi pin set krna h {UPI:phone} ka"}
+{"id": "test-196", "lang": "hinglish", "author": "ai", "template": "teacher ki fees {UPI} pr bhej di screenshot attach h"}
+{"id": "test-197", "lang": "hindi", "author": "ai", "template": "{UPI} पर पैसे भेज दिए हैं"}
+{"id": "test-198", "lang": "hindi", "author": "ai", "template": "मेरी यूपीआई आईडी {UPI:phone} है"}
+{"id": "test-199", "lang": "hindi", "author": "ai", "template": "पैसा {UPI} से कट गया लेकिन पहुंचा नहीं"}
+{"id": "test-200", "lang": "hindi", "author": "ai", "template": "दुकान की आईडी {UPI:spaced} पर भुगतान करें"}
+{"id": "test-201", "lang": "hinglish", "author": "ai", "template": "mere account {ACCOUNT} me balance galat dikha rha"}
+{"id": "test-202", "lang": "hinglish", "author": "ai", "template": "a/c no {ACCOUNT:spaced} freeze kyu kiya"}
+{"id": "test-203", "lang": "hinglish", "author": "ai", "template": "{ACCOUNT} me 10000 jama krwaye the parso"}
+{"id": "test-204", "lang": "hinglish", "author": "ai", "template": "acc no.{ACCOUNT} ka passbook print nhi hota"}
+{"id": "test-205", "lang": "hinglish", "author": "ai", "template": "savings khata {ACCOUNT:dashed} ko salary khata banana h"}
+{"id": "test-206", "lang": "hinglish", "author": "ai", "template": "loan wala {ACCOUNT:messy} band kr do pura bhar diya"}
+{"id": "test-207", "lang": "hinglish", "author": "ai", "template": "pf ka paisa {ACCOUNT} me aayega na"}
+{"id": "test-208", "lang": "hinglish", "author": "ai", "template": "bank khaata {ACCOUNT} joint krna h biwi ke sath"}
+{"id": "test-209", "lang": "hinglish", "author": "ai", "template": "acount number {ACCOUNT:messy} likha h cheque pe"}
+{"id": "test-210", "lang": "hinglish", "author": "ai", "template": "fd tod ke {ACCOUNT} me dalo"}
+{"id": "test-211", "lang": "hinglish", "author": "ai", "template": "nominee change krna h a/c {ACCOUNT}"}
+{"id": "test-212", "lang": "hindi", "author": "ai", "template": "खाता {ACCOUNT} में पैसे नहीं आए"}
+{"id": "test-213", "lang": "hindi", "author": "ai", "template": "मेरा बैंक खाता {ACCOUNT:hindi} बंद कर दीजिए"}
+{"id": "test-214", "lang": "hinglish", "author": "ai", "template": "ifsc {IFSC} kis branch ka h"}
+{"id": "test-215", "lang": "hinglish", "author": "ai", "template": "{IFSC:lower} likha to invalid ifsc bola"}
+{"id": "test-216", "lang": "hinglish", "author": "ai", "template": "branch merge ho gyi purana ifsc {IFSC} chalega?"}
+{"id": "test-217", "lang": "hinglish", "author": "ai", "template": "cheque pe {IFSC} likha h yhi dalna h kya"}
+{"id": "test-218", "lang": "hinglish", "author": "ai", "template": "IFSC CODE {IFSC} GALAT BATA RHA"}
+{"id": "test-219", "lang": "hinglish", "author": "ai", "template": "ifsc-{IFSC:spaced} neft ke liye"}
+{"id": "test-220", "lang": "hinglish", "author": "ai", "template": "rtgs krna h {IFSC} sahi h na"}
+{"id": "test-221", "lang": "hinglish", "author": "ai", "template": "naya ifsc kya h {IFSC} ya {IFSC}"}
+{"id": "test-222", "lang": "hinglish", "author": "ai", "template": "{IFSC} mumbai wali branch h ya pune wali"}
+{"id": "test-223", "lang": "hinglish", "author": "ai", "template": "ifcs code {IFSC:lower} dala tha maine"}
+{"id": "test-224", "lang": "hinglish", "author": "ai", "template": "net banking me beneficiary add nhi hota {IFSC}"}
+{"id": "test-225", "lang": "hinglish", "author": "ai", "template": "code:{IFSC} bank:apna wala hi"}
+{"id": "test-226", "lang": "hindi", "author": "ai", "template": "आईएफएससी {IFSC} सही है क्या"}
+{"id": "test-227", "lang": "hindi", "author": "ai", "template": "शाखा का कोड {IFSC} है"}
+{"id": "test-228", "lang": "hindi", "author": "ai", "template": "{IFSC:spaced} यह कोड काम नहीं कर रहा"}
+{"id": "test-229", "lang": "hinglish", "author": "ai", "template": "a/c {ACCOUNT} ifsc {IFSC} isme refund dalo"}
+{"id": "test-230", "lang": "hinglish", "author": "ai", "template": "account {ACCOUNT}, {IFSC}, naam Deepak"}
+{"id": "test-231", "lang": "hinglish", "author": "ai", "template": "bank details - {ACCOUNT:spaced} / {IFSC}"}
+{"id": "test-232", "lang": "hinglish", "author": "ai", "template": "{IFSC} {ACCOUNT} salary yaha bhejo"}
+{"id": "test-233", "lang": "hinglish", "author": "ai", "template": "khata no {ACCOUNT}\nifsc code {IFSC:lower}"}
+{"id": "test-234", "lang": "hinglish", "author": "ai", "template": "acc:{ACCOUNT},ifsc:{IFSC}"}
+{"id": "test-235", "lang": "hinglish", "author": "ai", "template": "mere papa ka a/c {ACCOUNT:messy} h aur ifsc {IFSC}"}
+{"id": "test-236", "lang": "hinglish", "author": "ai", "template": "cancelled cheque nhi h, number {ACCOUNT} ifsc {IFSC} likh lo"}
+{"id": "test-237", "lang": "hinglish", "author": "ai", "template": "beneficiary me {ACCOUNT} dala {IFSC} dala phir bhi fail"}
+{"id": "test-238", "lang": "hinglish", "author": "ai", "template": "scholarship {ACCOUNT} me aani thi, ifsc {IFSC} badal gya h"}
+{"id": "test-239", "lang": "hinglish", "author": "ai", "template": "AC NO {ACCOUNT} IFSC {IFSC} BRANCH NASHIK"}
+{"id": "test-240", "lang": "hinglish", "author": "ai", "template": "purana {ACCOUNT} {IFSC} hata ke naya {ACCOUNT} {IFSC} daal do"}
+{"id": "test-241", "lang": "hinglish", "author": "ai", "template": "neft kiya {ACCOUNT:dashed} pe, ifsc {IFSC}, utr nhi mila"}
+{"id": "test-242", "lang": "hinglish", "author": "ai", "template": "ye details sahi h? {ACCOUNT} - {IFSC:lower}"}
+{"id": "test-243", "lang": "hinglish", "author": "ai", "template": "vendor ko pay krna h acc {ACCOUNT} ifsc{IFSC}"}
+{"id": "test-244", "lang": "hinglish", "author": "ai", "template": "insurance claim ka paisa a/c {ACCOUNT} ({IFSC}) me dena"}
+{"id": "test-245", "lang": "hinglish", "author": "ai", "template": "mujhe {ACCOUNT} pe bhejo bank ka code {IFSC} h"}
+{"id": "test-246", "lang": "hinglish", "author": "ai", "template": "account holder Neha, {ACCOUNT:spaced}, {IFSC:spaced}"}
+{"id": "test-247", "lang": "hinglish", "author": "ai", "template": "emi {ACCOUNT} se kate, ifsc {IFSC}, 5 tarikh ko"}
+{"id": "test-248", "lang": "hinglish", "author": "ai", "template": "current account {ACCOUNT} he, ifsc = {IFSC}"}
+{"id": "test-249", "lang": "hinglish", "author": "ai", "template": "jan dhan khata {ACCOUNT:messy} ifsc {IFSC:lower} subsidy nhi aati"}
+{"id": "test-250", "lang": "hindi", "author": "ai", "template": "खाता नंबर {ACCOUNT}, आईएफएससी {IFSC}"}
+{"id": "test-251", "lang": "hindi", "author": "ai", "template": "मेरे खाते {ACCOUNT:spaced} का कोड {IFSC} है"}
+{"id": "test-252", "lang": "hindi", "author": "ai", "template": "बैंक खाता {ACCOUNT:hindi} {IFSC} में पैसा भेजें"}
+{"id": "test-253", "lang": "hinglish", "author": "ai", "template": "naam Amit aadhar {AADHAAR:spaced} pan {PAN} mob {PHONE}"}
+{"id": "test-254", "lang": "hinglish", "author": "ai", "template": "kyc ke liye: {AADHAAR}, {PAN}, {PHONE}"}
+{"id": "test-255", "lang": "hinglish", "author": "ai", "template": "pan {PAN} aadhar {AADHAAR:dashed} link kr do aaj hi"}
+{"id": "test-256", "lang": "hinglish", "author": "ai", "template": "loan form bhar diya: pan {PAN:lower}, a/c {ACCOUNT}, ifsc {IFSC}"}
+{"id": "test-257", "lang": "hinglish", "author": "ai", "template": "refund ya to {UPI} pe ya a/c {ACCOUNT} {IFSC} me"}
+{"id": "test-258", "lang": "hinglish", "author": "ai", "template": "mera number {PHONE} aur upi {UPI:phone} same hi h"}
+{"id": "test-259", "lang": "hinglish", "author": "ai", "template": "{PHONE} pe call kro ya {UPI} pe paise bhej do"}
+{"id": "test-260", "lang": "hinglish", "author": "ai", "template": "customer Kavita | {PHONE:spaced} | {AADHAAR:spaced} | {UPI}"}
+{"id": "test-261", "lang": "hinglish", "author": "ai", "template": "aadhar {AADHAAR:messy} , phone {PHONE:messy} , bas yahi h mere pas"}
+{"id": "test-262", "lang": "hinglish", "author": "ai", "template": "nominee: Imran, aadhaar {AADHAAR}, pan {PAN}, a/c {ACCOUNT:spaced}, ifsc {IFSC}"}
+{"id": "test-263", "lang": "hinglish", "author": "ai", "template": "pan {PAN:spaced} upi {UPI} dono verify kro"}
+{"id": "test-264", "lang": "hinglish", "author": "ai", "template": "sab details bhej rha hu {PAN} {AADHAAR} {PHONE} {UPI} {ACCOUNT} {IFSC}"}
+{"id": "test-265", "lang": "hinglish", "author": "ai", "template": "bhai pan {PAN} bhej diya, ab {UPI} pe advance bhejo"}
+{"id": "test-266", "lang": "hinglish", "author": "ai", "template": "merchant kyc pan {PAN} phone {PHONE} upi {UPI} settlement a/c {ACCOUNT} ifsc {IFSC:lower}"}
+{"id": "test-267", "lang": "hindi", "author": "ai", "template": "आधार {AADHAAR}, पैन {PAN}, फोन {PHONE}"}
+{"id": "test-268", "lang": "hindi", "author": "ai", "template": "मेरा नंबर {PHONE:hindi} और आधार {AADHAAR:hindi} है"}
+{"id": "test-269", "lang": "hindi", "author": "ai", "template": "{UPI} पर भेजो या {PHONE} पर कॉल करो"}
+{"id": "test-270", "lang": "hindi", "author": "ai", "template": "पैन {PAN} और यूपीआई {UPI} जोड़ दो"}
+{"id": "test-271", "lang": "hinglish", "author": "ai", "template": "order id 408-2291746 cancel kr do"}
+{"id": "test-272", "lang": "hinglish", "author": "ai", "template": "tracking no 551290347718 3 din se update nhi"}
+{"id": "test-273", "lang": "hinglish", "author": "ai", "template": "pnr 6241875590 confirm hua kya"}
+{"id": "test-274", "lang": "hinglish", "author": "ai", "template": "utr 230914785632 bank wale maang rhe h"}
+{"id": "test-275", "lang": "hinglish", "author": "ai", "template": "emi 12,450 h ya 12,540 confirm kro"}
+{"id": "test-276", "lang": "hinglish", "author": "ai", "template": "otp 7741 dala par expired bol rha"}
+{"id": "test-277", "lang": "hinglish", "author": "ai", "template": "otp 904412 kisi ko mat batana likha h fir aap kyu puch rhe"}
+{"id": "test-278", "lang": "hinglish", "author": "ai", "template": "bill 3,45,999 ka h aur gst alag"}
+{"id": "test-279", "lang": "hinglish", "author": "ai", "template": "meri date of birth 14/08/1998 h"}
+{"id": "test-280", "lang": "hinglish", "author": "ai", "template": "pincode 411038 pe delivery hoti h?"}
+{"id": "test-281", "lang": "hinglish", "author": "ai", "template": "coupon DIWALI2026X nhi chal rha"}
+{"id": "test-282", "lang": "hinglish", "author": "ai", "template": "flight 6E2341 late h kya"}
+{"id": "test-283", "lang": "hinglish", "author": "ai", "template": "customer id 1002457789 h mera, login nhi hota"}
+{"id": "test-284", "lang": "hinglish", "author": "ai", "template": "ticket number 8800214567 raise kiya tha koi jawab nhi"}
+{"id": "test-285", "lang": "hinglish", "author": "ai", "template": "pan card banwane me kitna time lagta h"}
+{"id": "test-286", "lang": "hinglish", "author": "ai", "template": "pan masala ka ad kyu dikha rhe ho yaar"}
+{"id": "test-287", "lang": "hinglish", "author": "ai", "template": "aadhaar seva kendra kaha h pune me"}
+{"id": "test-288", "lang": "hinglish", "author": "ai", "template": "mera phone hang ho rha h app kholte hi"}
+{"id": "test-289", "lang": "hinglish", "author": "ai", "template": "upi down h kya aaj sabka"}
+{"id": "test-290", "lang": "hinglish", "author": "ai", "template": "ifsc code kya hota h?"}
+{"id": "test-291", "lang": "hinglish", "author": "ai", "template": "account delete krna h mujhe permanently"}
+{"id": "test-292", "lang": "hinglish", "author": "ai", "template": "khata kholne ke liye kya kya lagta h"}
+{"id": "test-293", "lang": "hinglish", "author": "ai", "template": "mail id help@example.com galat h kya"}
+{"id": "test-294", "lang": "hinglish", "author": "ai", "template": "tweet kiya @support_team ko, reply nhi aaya"}
+{"id": "test-295", "lang": "hinglish", "author": "ai", "template": "model no SM-A546E ka cover chahiye"}
+{"id": "test-296", "lang": "hinglish", "author": "ai", "template": "invoice INV20261187 download nhi hota"}
+{"id": "test-297", "lang": "hinglish", "author": "ai", "template": "meter reading 00458213 h is mahine ki"}
+{"id": "test-298", "lang": "hinglish", "author": "ai", "template": "1800 wale number pe koi uthata hi nhi"}
+{"id": "test-299", "lang": "hinglish", "author": "ai", "template": "5 lakh ka loan 60 mahine ke liye kitni emi"}
+{"id": "test-300", "lang": "hinglish", "author": "ai", "template": "2 kg atta 3 packet maggi aur 1 l doodh"}
+{"id": "test-301", "lang": "hinglish", "author": "ai", "template": "match ka score 287/6 tha yaar"}
+{"id": "test-302", "lang": "hinglish", "author": "ai", "template": "policy number 734500129856 ka premium bharna h"}
+{"id": "test-303", "lang": "hinglish", "author": "ai", "template": "sir 9 se 5 office me rehta hu tab deliver mat krna"}
+{"id": "test-304", "lang": "hinglish", "author": "ai", "template": "transaction ref 981234567012 success h par product nhi mila"}
+{"id": "test-305", "lang": "hindi", "author": "ai", "template": "ऑर्डर नंबर 5589013 कहां पहुंचा"}
+{"id": "test-306", "lang": "hindi", "author": "ai", "template": "मेरा ओटीपी ३३८१९० काम नहीं कर रहा"}
+{"id": "test-307", "lang": "hindi", "author": "ai", "template": "आधार कार्ड कैसे बनवाएं"}
+{"id": "test-308", "lang": "hindi", "author": "ai", "template": "पैन और आधार लिंक करने की आखिरी तारीख क्या है"}
+{"id": "test-309", "lang": "hindi", "author": "ai", "template": "500 रुपये वापस कब मिलेंगे"}
+{"id": "test-310", "lang": "hindi", "author": "ai", "template": "ट्रैकिंग आईडी 662047815309 देखिए"}
+{"id": "test-311", "lang": "english", "author": "ai", "template": "My Aadhaar {AADHAAR} is showing as inactive."}
+{"id": "test-312", "lang": "english", "author": "ai", "template": "Aadhaar no. {AADHAAR:dashed} belongs to my wife, please add her."}
+{"id": "test-313", "lang": "english", "author": "ai", "template": "I typed my aadhar as {AADHAAR:typo} by mistake."}
+{"id": "test-314", "lang": "english", "author": "ai", "template": "Here is my ID: {AADHAAR:spaced}"}
+{"id": "test-315", "lang": "english", "author": "ai", "template": "can u verify {AADHAAR:messy} its my adhaar"}
+{"id": "test-316", "lang": "english", "author": "ai", "template": "The name on Aadhaar {AADHAAR:spaced} is spelled wrong."}
+{"id": "test-317", "lang": "english", "author": "ai", "template": "KYC rejected for {AADHAAR}. Why?"}
+{"id": "test-318", "lang": "english", "author": "ai", "template": "What is the status of PAN {PAN}?"}
+{"id": "test-319", "lang": "english", "author": "ai", "template": "My PAN is {PAN}, and I need a duplicate card."}
+{"id": "test-320", "lang": "english", "author": "ai", "template": "pan no {PAN:lower} not accepted on the portal"}
+{"id": "test-321", "lang": "english", "author": "ai", "template": "Someone used my PAN {PAN} to take a loan."}
+{"id": "test-322", "lang": "english", "author": "ai", "template": "Please correct the PAN from {PAN} to {PAN}."}
+{"id": "test-323", "lang": "english", "author": "ai", "template": "Is {PAN:spaced} a valid PAN?"}
+{"id": "test-324", "lang": "english", "author": "ai", "template": "TDS was deducted against {PAN} last month."}
+{"id": "test-325", "lang": "english", "author": "ai", "template": "Call me at {PHONE:spaced}, not on my old number."}
+{"id": "test-326", "lang": "english", "author": "ai", "template": "My mobile no is {PHONE}."}
+{"id": "test-327", "lang": "english", "author": "ai", "template": "I am not getting OTPs on +91{PHONE}"}
+{"id": "test-328", "lang": "english", "author": "ai", "template": "WhatsApp me on {PHONE:dashed} please"}
+{"id": "test-329", "lang": "english", "author": "ai", "template": "Someone called from {PHONE} pretending to be from the bank."}
+{"id": "test-330", "lang": "english", "author": "ai", "template": "alt contact {PHONE:messy}"}
+{"id": "test-331", "lang": "english", "author": "ai", "template": "My UPI ID is {UPI}."}
+{"id": "test-332", "lang": "english", "author": "ai", "template": "Paid 450 to {UPI} but the order failed."}
+{"id": "test-333", "lang": "english", "author": "ai", "template": "Please send the refund to {UPI:phone}"}
+{"id": "test-334", "lang": "english", "author": "ai", "template": "{UPI:spaced} is my new UPI handle"}
+{"id": "test-335", "lang": "english", "author": "ai", "template": "Remove autopay from {UPI} immediately!"}
+{"id": "test-336", "lang": "english", "author": "ai", "template": "Is {UPI} a verified merchant?"}
+{"id": "test-337", "lang": "english", "author": "ai", "template": "The cashback never reached {UPI:phone}."}
+{"id": "test-338", "lang": "english", "author": "ai", "template": "Please close account {ACCOUNT}."}
+{"id": "test-339", "lang": "english", "author": "ai", "template": "My savings account {ACCOUNT:spaced} has been frozen."}
+{"id": "test-340", "lang": "english", "author": "ai", "template": "Credit it to {ACCOUNT}, IFSC {IFSC}."}
+{"id": "test-341", "lang": "english", "author": "ai", "template": "A/C {ACCOUNT}, IFSC code {IFSC}, name Priya"}
+{"id": "test-342", "lang": "english", "author": "ai", "template": "Bank details:\nAcc no: {ACCOUNT}\nIFSC: {IFSC}"}
+{"id": "test-343", "lang": "english", "author": "ai", "template": "Is {IFSC} the right code for the Pune branch?"}
+{"id": "test-344", "lang": "english", "author": "ai", "template": "the ifsc {IFSC:lower} is not working"}
+{"id": "test-345", "lang": "english", "author": "ai", "template": "I sent money to {ACCOUNT:messy} by mistake"}
+{"id": "test-346", "lang": "english", "author": "ai", "template": "Beneficiary {ACCOUNT:dashed} with {IFSC} cannot be added."}
+{"id": "test-347", "lang": "english", "author": "ai", "template": "My branch changed, is {IFSC:spaced} still valid?"}
+{"id": "test-348", "lang": "english", "author": "ai", "template": "PAN {PAN}, Aadhaar {AADHAAR:spaced}, phone {PHONE}. Please start my KYC."}
+{"id": "test-349", "lang": "english", "author": "ai", "template": "Contact: {PHONE}, UPI: {UPI}, PAN: {PAN:lower}"}
+{"id": "test-350", "lang": "english", "author": "ai", "template": "Details for the loan: Aadhaar {AADHAAR}, account {ACCOUNT}, IFSC {IFSC}."}
+{"id": "test-351", "lang": "english", "author": "ai", "template": "You can pay me at {UPI} or to account {ACCOUNT} ({IFSC})."}
+{"id": "test-352", "lang": "english", "author": "ai", "template": "phone {PHONE} aadhaar {AADHAAR:dashed} done"}
+{"id": "test-353", "lang": "english", "author": "ai", "template": "Order 88213 was delivered to the wrong address."}
+{"id": "test-354", "lang": "english", "author": "ai", "template": "My OTP 552901 expired before I could use it."}
+{"id": "test-355", "lang": "english", "author": "ai", "template": "The tracking number 740219866351 shows no updates."}
+{"id": "test-356", "lang": "english", "author": "ai", "template": "Can I open an account without a PAN card?"}
+{"id": "test-357", "lang": "english", "author": "ai", "template": "Ticket 9012447832 has been open for two weeks."}
+{"id": "test-358", "lang": "english", "author": "ai", "template": "I was charged 1,299 twice on 12/11/2026."}
+{"id": "test-359", "lang": "english", "author": "ai", "template": "Is UPI down today?"}
+{"id": "test-360", "lang": "english", "author": "ai", "template": "Please reply to support@example.com, not to this chat."}

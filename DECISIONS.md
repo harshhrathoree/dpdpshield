@@ -91,3 +91,10 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 23. English messages, added on top (2026-12-28, subtask 1.3)
 - **Why:** real users write in both languages, and it only needs a `lang` label on each message.
 - 15 English practice messages and 60 English exam messages are extra. The 300 Hinglish and Hindi exam messages stay a set of their own, with their own score.
+
+## 24. Freeze the exam with a fingerprint (2026-12-28, subtask 1.4)
+- **Why:** a test fails if any exam message or answer changes, even by one letter.
+- We fingerprint the finished messages, not only the file, because a change in `fill_values.py` could also alter them.
+
+## 25. Record who wrote each exam message (2026-12-28, subtask 1.4)
+- **Why:** the AI assistant that wrote 290 of the 360 messages also writes the detector, so its messages may be easier for that detector. The 70 written by a person are a useful cross-check, and we can score them separately.

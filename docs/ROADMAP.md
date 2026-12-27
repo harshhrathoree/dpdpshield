@@ -14,7 +14,7 @@ Writing the exam before the answers keeps the final score honest.
 - [x] 1.1 Aadhaar checksum (Verhoeff)
 - [x] 1.2 Fill message templates with fake values
 - [x] 1.3 Development messages, used for tuning: 60 Hinglish and Hindi, 15 English
-- [ ] 1.4 Test messages, then frozen: 300 Hinglish and Hindi, 60 English
+- [x] 1.4 Test messages, then frozen: 300 Hinglish and Hindi, 60 English
 
 ## Phase 2: Detect and mask
 - [ ] 2.1 PAN and IFSC
