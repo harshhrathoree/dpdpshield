@@ -5,7 +5,7 @@
 **Status:** in progress. This page becomes a full guide when the phase ends.
 
 - [x] 1.1 Aadhaar checksum (Verhoeff)
-- [ ] 1.2 Fill message templates with fake values
+- [x] 1.2 Fill message templates with fake values
 - [ ] 1.3 60 development messages, used for tuning
 - [ ] 1.4 300 test messages, then frozen
 
@@ -78,7 +78,92 @@ Three rules: exactly 12 digits, doesn't start with 0 or 1, and the last digit fi
 - `CHECKED_ELSEWHERE` holds 13 numbers whose last digits come from a separate library. Together they use every entry in both tables, so any mistyped entry makes a test fail.
 - `@pytest.mark.parametrize` runs the same test once for each value in a list.
 
+## `eval/fill_values.py` (1.2)
+
+**What it does:** turns a template into a message with fake PII, and records exactly where each value is.
+
+**Why we need it:** to score a detector we need the right answers. Marking them by hand in 300 messages would be slow and full of mistakes.
+
+```
+template:  mera adhar {AADHAAR:spaced} hai
+message:   mera adhar 6939 3603 9587 hai
+answer:    AADHAAR, text[11:25]
+```
+
+### Lists at the top
+
+| Name | Meaning |
+|---|---|
+| `STYLES` | Which typing styles each type allows |
+| `GROUPS` | Where to cut a value when it is spaced or dashed |
+| `NAMES`, `UPI_HANDLES`, `BANK_CODES` | Parts used to build UPI IDs and IFSC codes |
+| `HINDI_DIGITS` | Turns 0-9 into ०-९ |
+| `PLACEHOLDER` | The pattern that finds `{TYPE}` or `{TYPE:style}` |
+
+`PLACEHOLDER` is a **regular expression** (regex), a small language for describing text patterns. In `\{([A-Z]+)(?::([a-z]+))?\}`:
+- `\{` and `\}` are the curly brackets.
+- `([A-Z]+)` is one or more capital letters: the type.
+- `(?::([a-z]+))?` is a colon and small letters: the style. The last `?` makes it optional.
+
+### Styles
+
+| Style | Example | Copies |
+|---|---|---|
+| `plain` | `968766329531` | Normal typing |
+| `spaced` | `9687 6632 9531` | The way it is printed on a card |
+| `dashed` | `9687-6632-9531` | Dashes instead of spaces |
+| `messy` | `69393 60 39 587` | Uneven groups |
+| `lower` | `qxuhp6329n` | No capital letters |
+| `hindi` | `९६८७६६३२९५` | Hindi digits |
+| `typo` | `968766329533` | An Aadhaar with a wrong last digit |
+| `phone` | `8410291704@ybl` | A UPI ID made from a phone number |
+
+A prefix such as `+91` goes in the template, not in the value: `+91 {PHONE}`. Leaving `+91` unmasked doesn't reveal anyone's number.
+
+### Functions
+
+| Function | Job |
+|---|---|
+| `random_digits`, `random_letters` | Small helpers |
+| `make_plain_value` | Makes one fake value, written the official way |
+| `split_into_groups` | Cuts a value into pieces |
+| `make_value` | Makes a value, then applies the style |
+| `fill` | Builds the whole message and its answer key |
+| `load_messages` | Reads a file of templates and fills each one |
+
+The most important lines are in `fill`:
+
+```python
+    rng = random.Random(f"dpdp-shield {message_id}")
+```
+
+`rng` is a random number generator. Starting it from the message ID (a **seed**) means the same ID always gives the same values. Everyone gets the same exam, and editing one message never changes another.
+
+```python
+        answers.append(
+            {"type": pii_type, "value": value, "start": len(text), "end": len(text) + len(value)}
+        )
+        text += value
+```
+
+`text` is the message built so far, so its length is exactly where the next value starts. We note the answer first, then add the value.
+
+```python
+    if "{" in text or "}" in text:
+        raise ValueError(f"Mistyped placeholder in message {message_id}")
+```
+
+A leftover bracket means a spelling mistake such as `{pan}`. We stop, so a broken message can't end up in the exam.
+
+## `tests/test_fill_values.py` (1.2)
+
+**What it does:** checks that every type and style looks right, that answers point to the exact place, and that mistakes in templates are refused. If the answer key were wrong, every score would be wrong too.
+
 ## New terms
 
 - **Checksum:** an extra digit worked out from the others, used to spot typing mistakes.
 - **Verhoeff:** the checksum formula used by Aadhaar, named after Jacobus Verhoeff.
+- **Template:** a message with gaps to fill in.
+- **Answer key (labels):** the correct answers we compare a detector with.
+- **Seed:** the starting point of a random generator. The same seed gives the same "random" values.
+- **Regular expression (regex):** a small language for describing text patterns.

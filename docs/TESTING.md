@@ -116,3 +116,16 @@ uv run pytest tests/test_checksum.py -v
 - **Do the tests catch mistakes?** We changed every table entry to every wrong value, 1,620 changes in all.
   - First version of the tests: 931 changes went unnoticed, because one example number uses only part of the tables.
   - After adding 13 numbers that use every entry, and checking all ten last digits: 0 unnoticed.
+
+## 1.2 Fake values and answer key (2026-12-28): PASSED
+
+**Why:** if the answer key is wrong, every later score is wrong.
+
+```bash
+uv run pytest tests/test_fill_values.py -v
+```
+
+- **Result:** all tests passed (67 in the whole project). Every type and style is tried 200 times.
+- **First run:** 2 tests failed. The code was right; the test did not expect Hindi digits. We fixed the test.
+- **Same exam everywhere:** Python 3.11, 3.12 and 3.15 gave identical output for 500 message IDs. We checked this before changing the `messy` style from groups of 1-5 to groups of 2-5.
+- **Do the tests catch mistakes?** We broke the code in 10 ways in temporary copies, such as shifting an answer by one character. All 10 were caught.

@@ -77,3 +77,13 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 19. Test numbers that can't belong to anyone (2026-12-28, subtask 1.1)
 - **Why:** a made-up Aadhaar with a correct last digit could match a real person's number by chance.
 - Where a test allows it, we use numbers starting with 0 or 1, which are never given out. The main example, `2345 6789 0124`, is an obvious counting pattern.
+
+## 20. Templates instead of hand-marked messages (2026-12-28, subtask 1.2)
+- **Why:** the code knows exactly where it put each value, so the answer key can't have human mistakes. The dataset files also contain no full ID numbers.
+- **Cost:** the typing styles are ones we thought of. Real people may type in ways we missed, so scores on real messages could be lower.
+
+## 21. The message ID decides the random values (2026-12-28, subtask 1.2)
+- **Why:** everyone gets the same exam, and editing one message leaves the others unchanged.
+
+## 22. The +91 prefix is not part of the answer (2026-12-28, subtask 1.2)
+- **Why:** "+91 [PHONE_1]" reveals nothing about the person. Counting it as a miss would make the score misleading.
