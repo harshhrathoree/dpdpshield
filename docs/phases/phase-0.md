@@ -13,12 +13,19 @@
 | `pyproject.toml` | Names the project and lists the libraries it needs, with pytest settings | 0.2 |
 | `uv.lock` | Records the exact version of every library. uv writes it; never edit it by hand | 0.2 |
 | `.python-version` | Tells uv to use Python 3.12 | 0.2 |
+| `shield/config.py` | Reads and checks the settings, in one place | 0.3 |
+| `.env.example` | Public template of the settings, with placeholder values | 0.3 |
+| `.env` | Your real settings. Stays on your computer; git ignores it | 0.3 |
+| `shield/main.py` | Creates the web app and its addresses | 0.3 |
+| `tests/conftest.py` | Runs before the tests and sets a fake key | 0.3 |
+| `tests/test_config.py` | Tests for `config.py` | 0.3 |
+| `tests/test_main.py` | Tests for `main.py` | 0.3 |
 
 ## Subtasks
 
 - [x] 0.1 Git repo, `.gitignore`, Docker check
 - [x] 0.2 Python project with uv
-- [ ] 0.3 Settings and `GET /health`
+- [x] 0.3 Settings and `GET /health`
 - [ ] 0.4 Starter docs and README
 - [ ] 0.5 Publish to GitHub
 
@@ -30,3 +37,6 @@
 - **Library (package):** code other people wrote that we reuse.
 - **Virtual environment (`.venv/`):** a private folder of libraries for this project only, so projects don't disturb each other.
 - **Lock file:** the exact list of versions, so every computer installs the same thing.
+- **Environment variable:** a named value given to a program from outside, so secrets stay out of the code.
+- **Endpoint:** one address of a web app, such as `GET /health`.
+- **Status code:** a number that says how a request went. 200 means OK, 404 means not found.

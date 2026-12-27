@@ -50,3 +50,11 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 12. httpx2, not httpx (2026-12-28, subtask 0.2)
 - **Why:** FastAPI's test client now prefers `httpx2` and warns that `httpx` is deprecated. We read this in the Starlette source code; FastAPI's testing page still says `httpx`.
 - It is a developer library for now. It becomes an app library in Phase 3, when we call the LLM.
+
+## 13. Refuse to start with a missing or weak key (2026-12-28, subtask 0.3)
+- **Why:** a mistake found at startup is safer than one found by a stranger calling an open proxy.
+- The key needs at least 32 characters, so the template's placeholder is refused too.
+
+## 14. Never print secrets (2026-12-28, subtask 0.3)
+- **Why:** errors and logs are often copied, shared or sent to other tools.
+- `SecretStr` hides the key when printed, and `hide_input_in_errors` keeps it out of error messages.

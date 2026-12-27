@@ -42,3 +42,37 @@ uv run pytest
 
 - **Expected:** the first three commands succeed. pytest starts but finds no tests yet.
 - **Result:** 24 packages reinstalled from the lock file. Python 3.12.9, FastAPI 0.169.1, Uvicorn 0.58.0 and pytest 9.2.0 all import. FastAPI's test client imports with no warnings. pytest exited with code 5, which means "no tests found".
+
+## 0.3 Settings and health check (2026-12-28): PASSED
+
+**Automated tests**
+
+```bash
+uv run pytest -v
+```
+
+| Test | What it proves |
+|---|---|
+| `test_good_key_is_accepted` | A 32-character key loads |
+| `test_missing_key_is_refused` | No key means no app |
+| `test_short_key_is_refused_without_printing_it` | A bad key is refused, and the error doesn't show it |
+| `test_printing_settings_hides_the_key` | Printing the settings shows stars, not the key |
+| `test_health_says_ok` | `GET /health` replies `{"status": "ok"}` |
+
+- **Result:** 5 passed.
+- **Does the test really catch the problem?** We set `hide_input_in_errors=False` in a temporary copy. `test_short_key_is_refused_without_printing_it` failed, as it should.
+
+**Real server**
+
+```bash
+uv run uvicorn shield.main:app --reload
+curl localhost:8000/health      # in a second terminal
+```
+
+- **Expected:** `{"status":"ok"}`
+- **Result:** the same, with status 200. We used port 8123 for our run. An unknown address gave 404.
+
+**Refusing to start**
+
+- **No key:** stopped with "Field required".
+- **Placeholder `change-me`:** stopped with "Value should have at least 32 items".
