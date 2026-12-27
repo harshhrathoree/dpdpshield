@@ -69,3 +69,11 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 17. A full code guide for every phase (2026-12-28, after phase 0)
 - **Why:** anyone new to the project, or to AI engineering, can learn what each piece of code does and why it is there.
 - **Cost:** guides can go out of date, so each one says it shows the code as it was at the end of its phase.
+
+## 18. Write the Verhoeff checksum ourselves (2026-12-28, subtask 1.1)
+- **Why:** it is a few lines plus two fixed tables, and you can explain every step of it.
+- **Rejected:** adding `python-stdnum` as a dependency. We used it once, to check that our answers match.
+
+## 19. Test numbers that can't belong to anyone (2026-12-28, subtask 1.1)
+- **Why:** a made-up Aadhaar with a correct last digit could match a real person's number by chance.
+- Where a test allows it, we use numbers starting with 0 or 1, which are never given out. The main example, `2345 6789 0124`, is an obvious counting pattern.

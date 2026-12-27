@@ -11,7 +11,7 @@ Each subtask is explained, built, tested, documented and committed before the ne
 
 ## Phase 1: Test messages, before any detector
 Writing the exam before the answers keeps the final score honest.
-- [ ] 1.1 Aadhaar checksum (Verhoeff)
+- [x] 1.1 Aadhaar checksum (Verhoeff)
 - [ ] 1.2 Fill message templates with fake values
 - [ ] 1.3 60 development messages, used for tuning
 - [ ] 1.4 300 test messages, then frozen

@@ -101,3 +101,18 @@ uv run pytest
 - **Fresh clone without logging in:** installed, and 5 tests passed.
 - **Public pages:** the repo, README and architecture pages gave status 200. `.env` gave 404, meaning it isn't there.
 - **GitHub secret scanning and push protection:** both on. They help catch known kinds of keys, but may not recognise our own `SHIELD_API_KEY`.
+
+## 1.1 Aadhaar checksum (2026-12-28): PASSED
+
+**Why:** if the formula is wrong, we would miss real Aadhaar numbers and make wrong test data.
+
+```bash
+uv run pytest tests/test_checksum.py -v
+```
+
+- **Result:** all tests passed (30 in the whole project).
+- **Compared with another library:** 100,000 random numbers checked against `python-stdnum`, with 0 differences. We used it only for this check; the project doesn't depend on it.
+- **How much it filters:** 10.0% of those random 12-digit numbers passed the checksum, so it rules out about 9 in 10.
+- **Do the tests catch mistakes?** We changed every table entry to every wrong value, 1,620 changes in all.
+  - First version of the tests: 931 changes went unnoticed, because one example number uses only part of the tables.
+  - After adding 13 numbers that use every entry, and checking all ten last digits: 0 unnoticed.
