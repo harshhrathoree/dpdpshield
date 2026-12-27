@@ -38,3 +38,15 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 9. Private commit email (2026-12-28, subtask 0.1)
 - **Why:** every commit in a public repo shows its author's email. GitHub's `noreply` address keeps the real one private and still links commits to the profile.
 - It is set for this project only, with `git config --local user.email`.
+
+## 10. uv for Python setup (2026-12-28, subtask 0.2)
+- **Why:** one tool creates the environment, installs libraries and records exact versions in `uv.lock`.
+- **Rejected:** pip with `requirements.txt`. It works, but needs extra tools to lock every version.
+
+## 11. Python 3.12 (2026-12-28, subtask 0.2)
+- **Why:** it was already installed, and every library we chose supports it.
+- `.python-version` makes uv pick 3.12 even when a newer Python is on the computer.
+
+## 12. httpx2, not httpx (2026-12-28, subtask 0.2)
+- **Why:** FastAPI's test client now prefers `httpx2` and warns that `httpx` is deprecated. We read this in the Starlette source code; FastAPI's testing page still says `httpx`.
+- It is a developer library for now. It becomes an app library in Phase 3, when we call the LLM.

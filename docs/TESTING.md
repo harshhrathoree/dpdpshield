@@ -28,3 +28,17 @@ docker run --rm hello-world
 - **Fix:** removed the app, kept its data folder, and installed Docker Desktop 4.103.0.
 - **Second try, passed:** engine 29.10.2 answered, and `hello-world` printed "Hello from Docker!".
 - **If it freezes again:** check free disk space first. The disk was 98% full at the time. That may have been the cause, but we did not prove it.
+
+## 0.2 Python project (2026-12-28): PASSED
+
+**Why:** anyone who downloads the project should get exactly the same library versions.
+
+```bash
+uv lock --check       # does uv.lock match pyproject.toml?
+rm -rf .venv          # delete the installed libraries (safe: the next line rebuilds them)
+uv sync --locked      # reinstall the exact versions from uv.lock
+uv run pytest
+```
+
+- **Expected:** the first three commands succeed. pytest starts but finds no tests yet.
+- **Result:** 24 packages reinstalled from the lock file. Python 3.12.9, FastAPI 0.169.1, Uvicorn 0.58.0 and pytest 9.2.0 all import. FastAPI's test client imports with no warnings. pytest exited with code 5, which means "no tests found".
