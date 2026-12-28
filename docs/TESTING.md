@@ -940,3 +940,21 @@ uv run uvicorn demo.main:app --port 8001
 - **Safari on your own computer** doesn't show the stored record, because it refuses our protected cookie without HTTPS. With HTTPS it worked.
 - **Do the tests catch mistakes?** We broke the page in 8 ways. All were caught.
 - **Not tested yet:** a real phone, and the page with real Groq answers. Both belong to 7.6.
+
+## 7.5 Put it online (2026-12-29): PASSED
+
+**Why:** a server on the internet has other settings, another computer and a real database, so tests on our own computer aren't enough.
+
+```bash
+curl https://dpdpshield-tau.vercel.app/health
+curl https://dpdpshield-tau.vercel.app/demo/preview -H 'content-type: application/json' -d '{"text":"pan ABCPK1234F"}'
+```
+
+- **One whole visit with made-up data and a real Groq call:** preview, consent, answer with the real PAN put back, stored rows, erasure. After erasing, no rows were left. The answer took 0.7 seconds.
+- **The database connection is encrypted** and checks who the server is. Without that, the app would not have started.
+- **Nothing extra is public:** 10 addresses that must not exist, such as `/.env`, `/demo/main.py` and `/v1/chat/completions`, answer 404.
+- **Vercel's log:** we sent a made-up word and searched for it. The log had our requests, but no typed text and no visitor ID. Our first search proved nothing, because it asked for a longer time than the free plan keeps.
+- **Seen, not fixed yet:** Groq answered a Hinglish message in Hindi script, although we ask for the user's own script.
+- **Not tested yet:** the live page in a real browser and on a phone, the wait after a quiet period, and the message at Groq's limit. All belong to 7.6.
+
+To put a new version online: `npx vercel deploy --prod`

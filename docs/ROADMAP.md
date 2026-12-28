@@ -63,5 +63,5 @@ Writing the exam before the answers keeps the final score honest.
 - [x] 7.2 The demo's server part: preview, send, stored rows, erase
 - [x] 7.3 Limits, and cleanup after one day
 - [x] 7.4 The page, for phone and computer
-- [ ] 7.5 Put it online
+- [x] 7.5 Put it online
 - [ ] 7.6 Test the live link, and write the guide
