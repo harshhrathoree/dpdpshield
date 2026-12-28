@@ -205,18 +205,18 @@ def test_errors_and_logs_never_repeat_the_message(visitor, monkeypatch, caplog):
     assert visitor.cookies["visitor"] not in caplog.text
 
 
-@pytest.mark.parametrize("path", ["/", "/page.css", "/page.js"])
+@pytest.mark.parametrize("path", ["/", *(f"/files/{name}" for name in demo.PAGE_FILES)])
 def test_page_files_are_safe_to_show(visitor, path):
     response = visitor.get(path)
     assert response.status_code == 200
     rules = response.headers["content-security-policy"].split("; ")
-    for rule in ("default-src 'none'", "script-src 'self'", "frame-ancestors 'none'"):
+    for rule in ("default-src 'none'", "script-src 'self'", "font-src 'self'", "frame-ancestors 'none'"):
         assert rule in rules
     assert response.headers["x-content-type-options"] == "nosniff"
     # Looking at the page sets no cookie, and the page contains no key.
     assert "set-cookie" not in response.headers
     for key in (shield.settings.shield_api_key, shield.settings.llm_api_key):
-        assert key.get_secret_value() not in response.text
+        assert key.get_secret_value().encode() not in response.content
 
 
 def test_page_has_no_code_that_the_browser_would_block(visitor):
@@ -226,22 +226,44 @@ def test_page_has_no_code_that_the_browser_would_block(visitor):
 
 
 def test_page_never_turns_text_into_html(visitor):
-    script = visitor.get("/page.js").text
+    script = visitor.get("/files/page.js").text
     for danger in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
         assert danger not in script
 
 
 def test_page_marks_every_kind_of_label(visitor):
     # A new type in the shield must also be added to the page.
-    [types] = re.findall(r"\(\?:([A-Z|]+)\)", visitor.get("/page.js").text)
+    [types] = re.findall(r"\(\?:([A-Z|]+)\)", visitor.get("/files/page.js").text)
     assert sorted(types.split("|")) == sorted(TYPES.split("|"))
 
 
 def test_every_detail_in_the_examples_is_hidden(visitor):
-    script = visitor.get("/page.js").text
+    script = visitor.get("/files/page.js").text
     examples = re.findall(r'^  "(.+)",$', script, re.MULTILINE)
     masked = [visitor.post("/demo/preview", json={"text": text}).json()["masked"] for text in examples]
     labels = [re.findall(rf"\[({TYPES})_1\]", text) for text in masked]
     assert labels == [["AADHAAR", "PAN", "UPI"], ["ACCOUNT", "IFSC", "PHONE"], ["PHONE", "ACCOUNT"]]
     # Apart from the numbers in the labels, no digit is left.
     assert not re.search(r"\d", re.sub(r"\[\w+\]", "", "".join(masked)))
+
+
+@pytest.mark.parametrize("name", ["main.py", "../main.py", "..%2Fmain.py", "anek-license.txt", ".env"])
+def test_other_files_can_not_be_downloaded(visitor, name):
+    assert visitor.get(f"/files/{name}").status_code == 404
+
+
+def test_page_loads_nothing_from_other_websites(visitor):
+    html = visitor.get("/").text
+    loaded = re.findall(r'<(?:link|script|img)[^>]+(?:href|src)="([^"]+)"', html)
+    loaded += re.findall(r"url\(([^)]+)\)", visitor.get("/files/page.css").text)
+    names = [path.removeprefix("/files/") for path in loaded]
+    assert names and set(names) <= set(demo.PAGE_FILES)
+
+
+def test_dots_show_the_score_of_the_exam(visitor):
+    # One dot for each value: 375 in the exam, 13 of them leaked (docs/TESTING.md, 6.1).
+    html = visitor.get("/").text
+    [leaked] = re.findall(r'class="leaked" d="([^"]+)"', html)
+    assert (html.count("h0"), leaked.count("h0")) == (375, 13)
+    hidden = [int(number) for number in re.findall(r"<strong>(\d+) of \d+</strong>", html)]
+    assert sum(hidden) == 375 - 13

@@ -1,12 +1,14 @@
 # DPDP Shield
 
+[![Your Aadhaar is none of the AI's business. A rubber stamp covers personal details in a chat message.](demo/files/share.png)](https://dpdpshield-tau.vercel.app)
+
+**[Try the live demo](https://dpdpshield-tau.vercel.app)** · [How it works](docs/ARCHITECTURE.md) · [Test results](docs/TESTING.md) · [Decisions](DECISIONS.md) · [Roadmap](docs/ROADMAP.md)
+
 A proxy that hides Indian personal data before it reaches an LLM (an AI model such as the ones behind chatbots).
 
 [![Tests](https://github.com/harshhrathoree/dpdpshield/actions/workflows/tests.yml/badge.svg)](https://github.com/harshhrathoree/dpdpshield/actions/workflows/tests.yml)
 
-**[Try the demo](https://dpdpshield-tau.vercel.app)** with made-up data. Nothing to install.
-
-> **Status:** all seven planned phases are done. This is a learning project. **Don't use it with real personal data:** in our final test, 1 in 5 bank account numbers leaked. See [the score](#how-well-does-it-work) and [the limits](#limits).
+> **Status:** all eight phases are done. This is a learning project. **Don't use it with real personal data:** in our final test, 1 in 5 bank account numbers leaked. See [the score](#how-well-does-it-work) and [the limits](#limits).
 
 ## The problem
 
@@ -22,7 +24,18 @@ Most apps send that exact text to an outside LLM company. That causes three prob
 | **No proof** | Rahul asks who allowed this, and the app has no record |
 | **No clean delete** | Rahul asks to be deleted, and nobody knows everywhere his data went |
 
-India's Digital Personal Data Protection (DPDP) Act covers how companies handle data like this.
+### Why it matters now
+
+India's Digital Personal Data Protection (DPDP) law covers how companies handle data like this. These are official sources:
+
+| Source | What it says |
+|---|---|
+| [DPDP Rules 2025](https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf), rule 6(1)(a) | Minimum protections include "encryption, obfuscation, masking or the use of virtual tokens mapped to that personal data" |
+| [DPDP Act 2023](https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf), sections 6 and 12, and the Schedule | Consent for a specified purpose, a right to erasure, and fines of up to 250 crore rupees for not taking reasonable security safeguards |
+| [Government press release, 2026](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353332&lang=2&reg=48) | The main duties and rights are due to start on 13 May 2027 |
+| [Reserve Bank guidance on AI in finance](https://rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13782), paragraph 118 | Before giving data to an outside AI service, understand how it will be "collected, processed, stored, retained" |
+
+This is a learning project. Nobody has certified it, and this is not legal advice.
 
 ## The solution
 
@@ -183,4 +196,8 @@ uv run pytest
 - [Roadmap](docs/ROADMAP.md): what is done and what is next
 - [Decisions](DECISIONS.md): what we chose and why
 - [Testing log](docs/TESTING.md): what we tested and the real results
-- Phase guides, with what we achieved and every file's code explained: [Phase 0](docs/phases/phase-0.md), [Phase 1](docs/phases/phase-1.md), [Phase 2](docs/phases/phase-2.md), [Phase 3](docs/phases/phase-3.md), [Phase 4](docs/phases/phase-4.md), [Phase 5](docs/phases/phase-5.md), [Phase 6](docs/phases/phase-6.md), [Phase 7](docs/phases/phase-7.md)
+- Phase guides, with what we achieved and every file's code explained: [Phase 0](docs/phases/phase-0.md), [Phase 1](docs/phases/phase-1.md), [Phase 2](docs/phases/phase-2.md), [Phase 3](docs/phases/phase-3.md), [Phase 4](docs/phases/phase-4.md), [Phase 5](docs/phases/phase-5.md), [Phase 6](docs/phases/phase-6.md), [Phase 7](docs/phases/phase-7.md), [Phase 8](docs/phases/phase-8.md)
+
+## Licence
+
+The code is under the [MIT licence](LICENSE): anyone may use, change and share it, if they keep the copyright notice. It comes without any warranty. The font Anek in `demo/files/` has its own [open licence](demo/files/anek-license.txt).

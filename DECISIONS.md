@@ -374,3 +374,23 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 - **Why:** "the language and script of the user" was too vague. The model answered Hinglish in Hindi script, which many people who type Hinglish don't expect.
 - **How:** the instruction now names the case, gives an example in English letters, and allows Devanagari only if the user writes it.
 - **Cost:** the instruction is a little longer, and an LLM can still ignore it.
+
+## 87. Host our own font (2026-12-29, subtask 8.1)
+- **Which:** Anek, by the Indian foundry Ek Type. It has Latin and Hindi letters that belong together, and its licence allows us to include it.
+- **How:** two files in `demo/files/`. The Hindi one is large (258 KB), so the browser loads it only if there is Hindi text on the page.
+- **Rejected:** loading it from Google. Every visitor's internet address would go to one more company, on a page about privacy.
+- This replaces the part of decision 83 that said the page has no fonts or pictures. They still never come from other websites.
+
+## 88. Colours with a meaning (2026-12-29, subtask 8.1)
+- **How:** violet, like a stamp pad, always means "hidden". Red always means "leaked".
+- **Why:** the results show 375 dots, one for each value of the exam. The 13 red ones say more than "96.5%", and nobody can overlook them.
+
+## 89. Quote the official text, not articles about it (2026-12-29, subtask 8.1)
+- **Why:** we read the Act, the Rules, two government press releases and the Reserve Bank's guidance on the official websites. Articles disagreed about dates.
+- **What we don't say:** that DPDP Shield makes anyone compliant. The page says what the law asks, what we do, and the one-year log rule that we haven't built.
+- **Cost:** the law can change. Someone must check the dates again, at the latest before 13 May 2027.
+
+## 90. MIT licence (2026-12-29)
+- **Why:** without a licence, people could read the code but had no clear permission to use it. MIT is short, common and easy to understand.
+- **Cost:** anyone may use the code in a closed product too. They only have to keep the copyright notice.
+- The font Anek keeps its own licence, the SIL Open Font License.
