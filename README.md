@@ -46,7 +46,7 @@ cp .env.example .env
 uv run python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-Open `.env` and put the key printed by the last command after `SHIELD_API_KEY=`. You can leave the three `LLM_` lines as they are for now, because the server doesn't call an LLM yet. Then start the server:
+Open `.env` and put the key printed by the last command after `SHIELD_API_KEY=`. You can leave the three `LLM_` lines as they are for now, until you want to connect a real LLM. Then start the server:
 
 ```bash
 uv run uvicorn shield.main:app --reload

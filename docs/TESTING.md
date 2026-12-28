@@ -387,3 +387,19 @@ uv run pytest tests/test_llm_client.py tests/test_config.py -v
 - **Without the developer libraries:** the app still loads, so `httpx2` is now in the right list.
 - **Do the tests catch mistakes?** We broke the code in 24 ways. Three went unnoticed at first. Two showed that a line of our code did nothing, so we removed it. For the third we added a check, and it is now caught.
 - **Not tested yet:** a real LLM provider (3.6).
+
+## 3.2 `POST /v1/chat/completions` (2026-12-28): PASSED with a pretend LLM
+
+**Why:** this is the first time all the parts work together.
+
+```bash
+uv run pytest tests/test_main.py -v
+```
+
+- **Result:** 389 tests passed in the whole project.
+- **Practice messages:** all 75 sent through the server. None of their values reached the pretend LLM.
+- **If masking fails:** the LLM is not called.
+- **With a real server and OpenAI's own Python library:** the app got its real PAN and phone number back, and the pretend LLM saw only `[PAN_1]` and `[PHONE_1]`.
+- **200 requests, 50 at a time, each with a different PAN:** all 200 got their own PAN back.
+- **Do the tests catch mistakes?** We broke the code in 11 ways. 10 were caught. The last one showed that a piece of our code did nothing, so we removed it.
+- **Not safe to put online yet:** the server doesn't check the API key (3.3), silently ignores fields it doesn't know (3.4), and answers an LLM failure with a plain "Internal Server Error" (3.5).

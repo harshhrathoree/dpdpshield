@@ -5,7 +5,7 @@
 **Status:** in progress. This page becomes a full guide when the phase ends.
 
 - [x] 3.1 LLM client
-- [ ] 3.2 `POST /v1/chat/completions`
+- [x] 3.2 `POST /v1/chat/completions`
 - [ ] 3.3 API key check
 - [ ] 3.4 Refuse anything we can't mask safely
 - [ ] 3.5 Clear errors, with no PII in server logs
@@ -69,18 +69,64 @@
         raise LLMError(f"The LLM answered with status {response.status_code}")
 
     try:
-        text = response.json()["choices"][0]["message"]["content"]
+        choice = response.json()["choices"][0]
+        text = choice["message"]["content"]
+        finish_reason = choice.get("finish_reason")
     except (ValueError, KeyError, IndexError, TypeError):
         raise LLMError("The LLM's reply had an unexpected form") from None
     if not isinstance(text, str):
         raise LLMError("The LLM's reply had no text")
-    return text
+    return text, finish_reason
 ```
 
 - Every problem becomes one kind of error, `LLMError`. The rest of the app only has to handle that.
 - A timeout is also a `RequestError`, so it must be checked first.
 - `from None` leaves out the original error. It can hold the LLM's full reply, and errors often end up in logs.
 - `["choices"][0]["message"]["content"]` is where OpenAI's format puts the text.
+- `finish_reason` says why the LLM stopped: `"stop"` means it was finished, and `"length"` means the reply was cut off. `.get` gives `None` if the LLM didn't send one.
+
+## `shield/main.py` (3.2)
+
+**What it does:** connects all the parts. One request goes through these steps:
+
+```
+app  -->  check the form  -->  mask()  -->  ask_llm()  -->  restore()  -->  app
+```
+
+### The form of a request
+
+```python
+class Message(BaseModel):
+    role: Literal["system", "user", "assistant"]
+    content: str
+
+
+class ChatRequest(BaseModel):
+    messages: list[Message] = Field(min_length=1)
+```
+
+- `BaseModel` comes from Pydantic. FastAPI compares each request with it, and answers 422 ("I can't use this") if it doesn't fit.
+- `Literal` allows only the listed words. `system` holds the app's instructions, `user` is the person, and `assistant` is an earlier reply of the LLM.
+- `min_length=1` refuses an empty list.
+
+### `chat_completions(request)`
+
+```python
+    masked_texts, values = mask([message.content for message in request.messages])
+    masked_messages = [
+        {"role": message.role, "content": text}
+        for message, text in zip(request.messages, masked_texts, strict=True)
+    ]
+
+    text, finish_reason = ask_llm(llm, settings.llm_model, masked_messages)
+```
+
+- All messages are masked together, so the same PAN gets the same label in each.
+- `zip` walks through two lists side by side. `strict=True` gives an error if one is longer, so a message can never go missing unnoticed.
+- We build the list for the LLM from scratch, with only the role and the masked text. Nothing else from the request can slip through.
+- `values` exists only inside this function. When the request ends, it is gone. That is also why two users can't get each other's values.
+
+The answer has the same form as OpenAI's own, so an existing app only needs to change its address.
 
 ## New terms
 
@@ -89,3 +135,6 @@
 - **Timeout:** how long we wait before giving up.
 - **Status code:** the number a server answers with. 200 means OK, 401 a wrong key, 429 too many requests, and 500 a problem on their side.
 - **Mock (pretend LLM):** a stand-in used in tests, so that no real request is sent.
+- **Endpoint:** one address of a server, such as `POST /v1/chat/completions`.
+- **Fixture:** a function that prepares something for a test, such as the pretend LLM.
+- **End-to-end test:** a test of the whole path, from the app to the LLM and back.

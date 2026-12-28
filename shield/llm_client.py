@@ -29,9 +29,10 @@ def make_client(settings, transport=None):
 
 
 def ask_llm(client, model, messages):
-    """Sends the messages and returns the text of the reply.
+    """Sends the messages. Returns the text of the reply, and why the LLM stopped.
 
     messages: [{"role": "user", "content": "..."}], already masked.
+    The reason is usually "stop" (it was finished) or "length" (the reply was cut off).
     """
     # "from None" leaves out the original error, which may hold parts of the reply.
     try:
@@ -45,10 +46,12 @@ def ask_llm(client, model, messages):
         raise LLMError(f"The LLM answered with status {response.status_code}")
 
     try:
-        text = response.json()["choices"][0]["message"]["content"]
+        choice = response.json()["choices"][0]
+        text = choice["message"]["content"]
+        finish_reason = choice.get("finish_reason")
     except (ValueError, KeyError, IndexError, TypeError):
         raise LLMError("The LLM's reply had an unexpected form") from None
     # For example, content is empty (null) when the LLM wants to call a tool.
     if not isinstance(text, str):
         raise LLMError("The LLM's reply had no text")
-    return text
+    return text, finish_reason

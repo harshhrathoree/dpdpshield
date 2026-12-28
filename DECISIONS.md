@@ -187,3 +187,10 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 
 ## 45. The LLM's address must use https (2026-12-28, subtask 3.1)
 - **Why:** with `http`, anyone on the way could read the messages and our key. A model on the same computer may use `http`, because nothing leaves the machine.
+
+## 46. Our settings choose the model, not the app (2026-12-28, subtask 3.2)
+- **Why:** the key and the bill belong to whoever runs the proxy, so an app shouldn't be able to pick an expensive model.
+- An app may still send a model name, because OpenAI's library always does. The answer says which model was really used.
+
+## 47. Mask every message, not only the user's (2026-12-28, subtask 3.2)
+- **Why:** apps often put customer details into the system message, and older replies contain restored values.

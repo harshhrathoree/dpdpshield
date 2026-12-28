@@ -29,7 +29,7 @@ Writing the exam before the answers keeps the final score honest.
 
 ## Phase 3: The proxy
 - [x] 3.1 LLM client
-- [ ] 3.2 `POST /v1/chat/completions`
+- [x] 3.2 `POST /v1/chat/completions`
 - [ ] 3.3 API key check
 - [ ] 3.4 Refuse anything we can't mask safely
 - [ ] 3.5 Clear errors, with no PII in server logs

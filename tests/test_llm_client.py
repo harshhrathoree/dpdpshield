@@ -19,7 +19,8 @@ def ask(pretend_llm):
 
 
 def reply_with(text):
-    return httpx2.Response(200, json={"choices": [{"message": {"content": text}}]})
+    choice = {"message": {"content": text}, "finish_reason": "stop"}
+    return httpx2.Response(200, json={"choices": [choice]})
 
 
 def test_sends_the_right_request_and_returns_the_reply():
@@ -29,7 +30,7 @@ def test_sends_the_right_request_and_returns_the_reply():
         requests.append(request)
         return reply_with("[PAN_1] mil gaya")
 
-    assert ask(pretend_llm) == "[PAN_1] mil gaya"
+    assert ask(pretend_llm) == ("[PAN_1] mil gaya", "stop")
     [request] = requests  # exactly one request
     assert request.method == "POST"
     assert str(request.url) == "https://llm.example.com/v1/chat/completions"
@@ -47,6 +48,11 @@ def test_address_may_end_with_a_slash(monkeypatch):
 
     ask(pretend_llm)
     assert urls == ["https://llm.example.com/v1beta/openai/chat/completions"]
+
+
+def test_missing_finish_reason_is_none():
+    body = {"choices": [{"message": {"content": "ok"}}]}
+    assert ask(lambda request: httpx2.Response(200, json=body)) == ("ok", None)
 
 
 @pytest.mark.parametrize("status", [302, 400, 401, 404, 429, 500])
