@@ -988,3 +988,21 @@ uv run pytest tests/test_demo.py -v
 - **Upload:** 25 files, all of them needed. Other files, such as `/.env`, answer 404.
 - **Do the tests catch mistakes?** We broke the page in 6 ways. All were caught.
 - **Not tested:** a real phone, a screen reader, and how the link looks on LinkedIn.
+
+## 9.1 and 9.2 The calmer page (2026-12-29): PASSED
+
+**Why:** the scene at the top never stops, so we checked that it really starts again, that people can pause it, and that it shows only what the shield can do.
+
+```bash
+uv run pytest tests/test_demo.py -v
+```
+
+- **Result:** 577 tests passed in the whole project, 1 of them new: it sends the five messages of the scene to the real shield.
+- **Does that test catch mistakes?** We broke the scenes in 3 ways. All were caught.
+- **Endless:** on the live page in Chrome, all five messages played and the first one came again. The same in WebKit on our own computer. One round takes about a minute.
+- **Pause and Play** work. With "less motion" set on the device, the scene stands still until someone presses Play.
+- **The card** appears at the results, stays away from the tool and the end of the page, and doesn't return after it was closed.
+- **Live, in Chrome and WebKit,** with made-up data and real Groq answers: all 10 checks of the whole visit passed in both, without any browser error.
+- **Sizes:** looked at in 390, 820 and 1280 pixels, and in dark mode. Nothing scrolls sideways.
+- **Contrast:** 9 pairs of text and background calculated. The lowest is 4.7 to 1; the common standard asks for 4.5.
+- **Not tested:** a real phone, a screen reader, and how the link looks on LinkedIn.

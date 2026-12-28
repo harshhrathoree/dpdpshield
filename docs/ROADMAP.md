@@ -70,3 +70,7 @@ Writing the exam before the answers keeps the final score honest.
 - [x] 8.1 The page: drawings, problem and solution, results, and the law
 - [x] 8.2 GitHub: links, description, and a README with a picture
 - [x] 8.3 Put it online
+
+## Phase 9: A calmer page that moves
+- [x] 9.1 Fewer colours, an endless scene at the top, a marker for what matters, and a card with the GitHub account
+- [x] 9.2 Put it online

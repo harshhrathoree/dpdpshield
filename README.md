@@ -8,7 +8,7 @@ A proxy that hides Indian personal data before it reaches an LLM (an AI model su
 
 [![Tests](https://github.com/harshhrathoree/dpdpshield/actions/workflows/tests.yml/badge.svg)](https://github.com/harshhrathoree/dpdpshield/actions/workflows/tests.yml)
 
-> **Status:** all eight phases are done. This is a learning project. **Don't use it with real personal data:** in our final test, 1 in 5 bank account numbers leaked. See [the score](#how-well-does-it-work) and [the limits](#limits).
+> **Status:** all nine phases are done. This is a learning project. **Don't use it with real personal data:** in our final test, 1 in 5 bank account numbers leaked. See [the score](#how-well-does-it-work) and [the limits](#limits).
 
 ## The problem
 
@@ -196,7 +196,7 @@ uv run pytest
 - [Roadmap](docs/ROADMAP.md): what is done and what is next
 - [Decisions](DECISIONS.md): what we chose and why
 - [Testing log](docs/TESTING.md): what we tested and the real results
-- Phase guides, with what we achieved and every file's code explained: [Phase 0](docs/phases/phase-0.md), [Phase 1](docs/phases/phase-1.md), [Phase 2](docs/phases/phase-2.md), [Phase 3](docs/phases/phase-3.md), [Phase 4](docs/phases/phase-4.md), [Phase 5](docs/phases/phase-5.md), [Phase 6](docs/phases/phase-6.md), [Phase 7](docs/phases/phase-7.md), [Phase 8](docs/phases/phase-8.md)
+- Phase guides, with what we achieved and every file's code explained: [Phase 0](docs/phases/phase-0.md), [Phase 1](docs/phases/phase-1.md), [Phase 2](docs/phases/phase-2.md), [Phase 3](docs/phases/phase-3.md), [Phase 4](docs/phases/phase-4.md), [Phase 5](docs/phases/phase-5.md), [Phase 6](docs/phases/phase-6.md), [Phase 7](docs/phases/phase-7.md), [Phase 8](docs/phases/phase-8.md), [Phase 9](docs/phases/phase-9.md)
 
 ## Licence
 

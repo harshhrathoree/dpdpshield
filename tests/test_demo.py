@@ -267,3 +267,16 @@ def test_dots_show_the_score_of_the_exam(visitor):
     assert (html.count("h0"), leaked.count("h0")) == (375, 13)
     hidden = [int(number) for number in re.findall(r"<strong>(\d+) of \d+</strong>", html)]
     assert sum(hidden) == 375 - 13
+
+
+def test_scenes_at_the_top_show_what_the_shield_really_does(visitor):
+    script = visitor.get("/files/page.js").text
+    scenes = re.findall(r'{ text: "(.+?)", labels: \[(.+?)\], reply: "(.+?)" }', script)
+    assert len(scenes) == script.count("{ text: ") == 5
+    for text, labels, reply in scenes:
+        labels = json.loads(f"[{labels}]")
+        real = re.sub(r"{(.+?)}", r"\1", text)
+        shown = re.sub(r"{.+?}", lambda _, left=iter(labels): f"[{next(left)}]", text)
+        assert visitor.post("/demo/preview", json={"text": real}).json() == {"masked": shown}
+        # The answer uses only labels that the message had.
+        assert set(re.findall(r"{(.+?)}", reply)) <= set(labels)
