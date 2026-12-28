@@ -638,3 +638,11 @@ We also ran the real server and searched places that a test doesn't reach. We lo
 - **Can this search find anything?** We saved one made-up PAN and deleted it again. The search still found it in the raw files.
 
 **Important for Phase 5:** deleting a row doesn't remove it from Postgres's raw files straight away. An erased user ID can stay there for a while.
+
+## 5.1 Check the log retention rule (2026-12-28): DONE
+
+**Why:** the law might forbid the erasure that we planned.
+
+- **How:** we downloaded the Act and the Rules from meity.gov.in and read the English text. Articles about them disagreed on the dates, so we didn't rely on those.
+- **Result:** from about May 2027, logs must be kept for at least one year, even if the user deletes their account. Decision 68 has the rules, the links and what we chose.
+- **Not checked:** we aren't lawyers. How the right to erasure and the one-year rule fit together is still being debated.

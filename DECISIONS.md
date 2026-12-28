@@ -278,3 +278,14 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 67. Count PII, don't describe it (2026-12-28, subtask 4.5)
 - **Why:** `{"PAN": 1}` shows what kind of data was involved, and tells nobody whose PAN it was. We don't save the length of the message, or a fingerprint of it, either.
 - It counts different values, so the same PAN written twice counts once.
+
+## 68. Erase everything now, although a one-year rule is coming (2026-12-28, subtask 5.1)
+- **What the law says:** we read both texts on the ministry's own website.
+  - [The Act](https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf), section 12(3): erase on request, unless a law requires keeping the data.
+  - [The Rules, G.S.R. 846(E)](https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf), rule 8(3): keep personal data and logs of the processing for at least one year, for the purposes in the Seventh Schedule, which are uses by the State. The rule's own example says "even if X deletes her account".
+  - Rule 6(1)(e) also asks for one year of logs, to investigate unauthorised access.
+- **When:** rule 1(4) starts rules 5 to 16 eighteen months after publication in November 2025, so around the middle of May 2027. We found no notified change of that date, but we can't rule one out.
+- **We chose:** `DELETE /users` removes all rows of the user at once, as planned.
+- **Why:** the rule isn't in force yet, and this project holds no real data.
+- **Cost:** once the rule applies, erasing at once may break it. Whoever uses this for real people must ask a lawyer first, and will probably need a one-year hold. We haven't built that.
+- **Rejected:** keeping the call log without the user ID. It would no longer show whose data it was, so it probably wouldn't meet the rule either.
