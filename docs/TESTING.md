@@ -310,3 +310,16 @@ uv run pytest tests/test_detectors.py -v
 - **Practice messages:** the seven extra matches are gone. The test now demands exactly the answer key: every value, the right place, and nothing else. It skips nothing any more.
 - **Random messages:** about 300,000 messages made of random pieces. Matches never overlapped, and no digit or letter of any possible match stayed visible.
 - **Do the tests catch mistakes?** We broke the new step in 14 ways. After adding examples, 13 were caught. The last one is a safety line that made no difference in any random message we tried. We keep it, because it guarantees that matches can't overlap.
+
+## 2.7 Mask values with labels (2026-12-28): PASSED
+
+**Why:** this is the step that keeps PII away from the LLM.
+
+```bash
+uv run pytest tests/test_masking.py -v
+```
+
+- **Result:** all tests passed (295 in the whole project).
+- **Practice messages:** after masking, none of the 79 values is visible in its message.
+- **Do the tests catch mistakes?** We broke the masking code in 7 ways in a temporary copy. All 7 were caught.
+- **A speed problem we fixed:** the first version counted from 1 for every new label. A message with 2,000 PANs took 0.62 seconds, and twice the values took about four times as long. It now takes 0.02 seconds.

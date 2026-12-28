@@ -148,3 +148,8 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 - In a tie, the more certain type wins: a passed checksum or a fixed shape beats a word close by.
 - **Cost:** a number next to PII is sometimes hidden too, such as the 15 in "2345 6789 0124 15 din".
 - **Cost:** a 10-digit account number starting with 6 to 9 is labelled as a phone number. It is still hidden.
+
+## 37. Mask all messages of a request together (2026-12-28, subtask 2.7)
+- **Why:** the same value gets the same label everywhere, so the LLM can tell that two messages are about the same PAN.
+- "Same" means typed the same way. `2345 6789 0124` and `234567890124` get two labels, so that each one is restored exactly as it was typed.
+- If a user typed `[PAN_1]` themselves, we skip that label. Otherwise the reply could put a real PAN where they only wrote those letters.
