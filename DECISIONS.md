@@ -232,3 +232,49 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 - **Rejected:** Groq's Llama models. Its deprecations page gives them a shutdown date in August 2026.
 - **Good to know:** Groq's docs say it doesn't keep inputs by default, but may log them for up to 30 days to investigate errors or abuse. "Zero Data Retention" in its Data Controls settings is offered to all customers. Its servers for stored data are in the United States.
 - This is only a setting in `.env`. Another provider needs no code change.
+
+## 57. Postgres 18, not 19 (2026-12-28, subtask 4.1)
+- **Why:** Postgres 19 came out only a month ago. Version 18 has had seven rounds of fixes, and is supported until November 2030.
+
+## 58. A separate database for tests (2026-12-28, subtask 4.1)
+- **Why:** tests delete everything between two checks. With their own database, they can never delete real data.
+- It lives in memory, so it is fast and always starts empty.
+- **Rejected:** a pretend database. It would accept SQL that the real Postgres refuses.
+
+## 59. The database is only reachable from this computer (2026-12-28, subtask 4.1)
+- **Why:** Docker opens a port to the whole network unless we write `127.0.0.1` in front of it.
+
+## 60. psycopg with a connection pool (2026-12-28, subtask 4.2)
+- psycopg is the library that connects Python to Postgres.
+- **Why:** it lets us write plain SQL (decision 3), and its pool shares a few open connections between all requests.
+- We use its ready-made "binary" version, because it needs no extra tools to install.
+
+## 61. The app creates its own tables (2026-12-28, subtask 4.2)
+- **Why:** one step less to forget. Every line of `schema.sql` can be repeated safely.
+- **Cost:** this can only add tables. Changing an existing table later needs a separate step.
+
+## 62. No database, no start (2026-12-28, subtask 4.2)
+- **Why:** without the database we can't check consent, so the app could only refuse everything.
+- If the database goes away later, the app answers 503 and recovers by itself.
+
+## 63. User and purpose travel in headers (2026-12-28, subtask 4.3)
+- **Why:** web servers log addresses, so a user ID doesn't belong in one. And OpenAI's library can add headers to a chat request, but its fixed form has no place for our own fields.
+
+## 64. Refuse a user ID that is personal data (2026-12-28, subtask 4.3)
+- **Why:** we save the ID. If an app used the phone number as the ID, we would be storing PII.
+- **How:** letters, digits, `-` and `_` only, and no ID that is mostly a phone number, PAN or Aadhaar.
+- **Cost:** IDs made only of 10 or 12 digits are a problem, because they can't be told apart from a phone number or an Aadhaar. In a test, 45% of random 10-digit IDs and 9% of random 12-digit IDs were refused. Such an app needs a letter-rich or random ID.
+- **Rejected:** refusing every ID in which our detector finds something. That refused up to 7% of short random IDs.
+
+## 65. Keep withdrawn consent (2026-12-28, subtask 4.3)
+- **Why:** the project should be able to answer "who allowed this, and when?", also after the user changed their mind.
+- Erasing a user completely comes in Phase 5.
+
+## 66. Save the record before calling the LLM (2026-12-28, subtask 4.5)
+- **Why:** if saving fails, nothing is sent. So there can't be a call without a record.
+- If the app crashes during a call, the row stays "started". That means: it was probably sent, and we don't know how it ended.
+- If only the end can't be noted, the user still gets the reply. The call is already on record.
+
+## 67. Count PII, don't describe it (2026-12-28, subtask 4.5)
+- **Why:** `{"PAN": 1}` shows what kind of data was involved, and tells nobody whose PAN it was. We don't save the length of the message, or a fingerprint of it, either.
+- It counts different values, so the same PAN written twice counts once.

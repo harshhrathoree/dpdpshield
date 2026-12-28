@@ -489,7 +489,7 @@ Start the server in one terminal:
 uv run uvicorn shield.main:app
 ```
 
-Send a made-up message from another one. This is a real call to the LLM in your `.env`:
+Send a made-up message from another one. This is a real call to the LLM in your `.env`. (Since 4.4 this needs consent and two more headers. The README has the current commands.)
 
 ```bash
 curl -s localhost:8000/v1/chat/completions \
@@ -508,3 +508,133 @@ We sent 8 made-up messages to Groq (`openai/gpt-oss-120b`) through the real serv
 **What surprised us:** the model refused 2 of the 8 messages. Both only asked it to repeat a PAN or an Aadhaar. With a system message saying that words such as `[PAN_1]` are placeholders, it answered both. Realistic tasks, such as writing a letter to the bank, worked without that note. We tried each message only once, so this is a hint and not a measurement.
 
 **Not measured yet:** how often a real LLM copies a label wrongly. 8 messages are too few to say.
+
+## 4.1 Postgres with Docker Compose (2026-12-28): PASSED
+
+**Why:** consent and the call log must still be there after a restart.
+
+```bash
+docker compose up -d --wait                  # the real database
+docker compose up -d --wait postgres-test    # the one for tests
+docker compose ps
+```
+
+- **Expected:** both services show `(healthy)`, on ports 5435 and 5436 of this computer only.
+- **After removing and starting the containers again:** a row in the real database was still there. The test database was empty.
+- **Without `POSTGRES_PASSWORD` in `.env`:** Docker refuses to start and says which setting is missing.
+
+## 4.2 Tables, connection pool, `GET /ready` (2026-12-28): PASSED
+
+**Why:** the app must notice a missing database, and recover when it comes back.
+
+```bash
+docker compose up -d --wait postgres-test
+uv run pytest tests/test_database.py -v
+```
+
+- **Result:** 464 tests passed in the whole project. From now on, tests need the test database.
+
+With the real server, we stopped and started Postgres:
+
+| Situation | `/health` | `/ready` |
+|---|---|---|
+| Postgres is running | 200 | 200 |
+| Postgres is stopped | 200 | 503 after 5 seconds, "The database is not available" |
+| Postgres is back | 200 | 200, without restarting the app |
+
+- **Starting with a wrong password:** the app stops after about 6 seconds. The log says "password authentication failed", without the password.
+
+## 4.3 Give and withdraw consent (2026-12-28): PASSED
+
+**Why:** everything that follows depends on knowing who agreed to what.
+
+```bash
+uv run pytest tests/test_consent.py -v
+```
+
+- **Result:** 498 tests passed in the whole project.
+- **Consent counts only** for the same user and the same purpose. Giving it twice, or 40 times at the same moment, saves one row.
+- **History:** withdrawing keeps the row and adds the time. Agreeing again makes a new row.
+- **Do the tests catch mistakes?** We broke the code in 15 ways. Three went unnoticed at first, so we added exact examples. Now all are caught.
+
+**Which user IDs are refused?** We measured 40,000 random IDs of each kind:
+
+| Kind of ID | Refused because it looks like PII |
+|---|---|
+| UUID, with or without dashes | None. IDs of 32 or more characters skip the check |
+| Letters and digits, 8 to 21 characters | 0 to 19, so at most 0.05% |
+| Only digits, 6, 8 or 19 of them | None |
+| Only digits, 10 of them | 17,832 (45%) |
+| Only digits, 12 of them | 3,753 (9%) |
+
+## 4.4 Block calls without consent (2026-12-28): PASSED
+
+**Why:** this is the main promise of the project: no consent, no LLM call.
+
+```bash
+uv run pytest tests/test_main.py -v
+```
+
+- **Result:** 505 tests passed in the whole project.
+
+With the real server, OpenAI's own library and a pretend LLM:
+
+| Situation | The app gets | LLM called? |
+|---|---|---|
+| No `X-User-Id` or `X-Purpose` | 422 | No |
+| The user never agreed | 403 | No |
+| The user agreed | 200 | Yes |
+| The user agreed, but to another purpose | 403 | No |
+| The user withdrew consent | 403 | No |
+| Postgres is switched off | 503 | No |
+| Postgres is back | 200 | Yes |
+
+- **The server log** had no PII and no user ID.
+- **Do the tests catch mistakes?** We broke the code in 7 ways. All were caught.
+
+## 4.5 Log every call and its purpose (2026-12-28): PASSED
+
+**Why:** when a user asks "who used my data, and why?", there must be an answer.
+
+```bash
+uv run pytest tests/test_main.py -v
+```
+
+To see the log of your own database:
+
+```bash
+docker compose exec postgres psql -U shield -c "SELECT * FROM calls ORDER BY id DESC LIMIT 10"
+```
+
+- **Result:** 511 tests passed in the whole project.
+- **Every request with the right form is recorded,** also a refused one (`no_consent`) and a failed one (`llm_failed`).
+- **The row exists before the LLM is called.** The pretend LLM looked into the database and found it there.
+- **A crash during a call:** we killed the server while the LLM was answering. The row stayed as `started`.
+- **200 requests, 50 at a time:** all got their own PAN back, in 0.8 seconds, with a pretend LLM that takes 0.05 seconds.
+- **Do the tests catch mistakes?** We broke the code in 13 ways. One went unnoticed at first, so we made a test stricter. Now all are caught.
+
+## 4.6 Prove no PII is stored (2026-12-28): PASSED on the second try
+
+**Why:** "we don't save it" is a promise. This checks it.
+
+```bash
+uv run pytest tests/test_no_pii_stored.py -v
+```
+
+- **Result:** 513 tests passed in the whole project.
+- **The test** sends all 75 practice messages three times: before the user agrees, while they agree, and after they withdraw. Then it reads every row of every table. No value and no message is in there.
+- **A guard for later:** a test lists all columns. Adding one makes it fail, so nobody adds a place for PII without thinking about it.
+
+We also ran the real server and searched places that a test doesn't reach. We looked for 354 texts: every value and message of the practice set, and 201 more made-up PANs.
+
+| Place | Found | User ID there? |
+|---|---|---|
+| All tables, as an SQL dump | 0 | Yes, by design |
+| Postgres's raw files (66 MB) | 0 | Yes |
+| Postgres's own log | 0 | No |
+| Our server log | 0 | No |
+
+- **First try, failed:** the raw files held 79 of the texts. They came from our own experiment: minutes before, we had broken the code on purpose so that it saved real values. With a fresh database, the same run found none.
+- **Can this search find anything?** We saved one made-up PAN and deleted it again. The search still found it in the raw files.
+
+**Important for Phase 5:** deleting a row doesn't remove it from Postgres's raw files straight away. An erased user ID can stay there for a while.

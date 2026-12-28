@@ -25,6 +25,11 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr = Field(min_length=1)
     llm_model: str = Field(min_length=1)
 
+    # Our Postgres database. compose.yaml starts it, and sets the same password and port.
+    postgres_password: SecretStr = Field(min_length=16)
+    postgres_host: str = "127.0.0.1"
+    postgres_port: int = 5435
+
     @field_validator("llm_base_url")
     @classmethod
     def must_be_encrypted(cls, url):

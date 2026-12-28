@@ -5,15 +5,21 @@ import secrets
 import time
 import traceback
 import uuid
+from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, HTTPException
+import psycopg
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
+from shield.call_log import finish_call, log_call
 from shield.config import Settings
+from shield.consent import give_consent, has_consent, withdraw_consent
+from shield.database import create_tables, make_pool
+from shield.detectors import find_pii
 from shield.llm_client import LLMError, ask_llm, make_client
 from shield.masking import mask, restore
 
@@ -25,7 +31,22 @@ settings = Settings()
 # 100,000 bytes with status 413. A plain English letter is 1 byte, a Hindi one is 3.
 MAX_REQUEST_BYTES = 100_000
 
-app = FastAPI(title="DPDP Shield", max_body_size=MAX_REQUEST_BYTES)
+pool = make_pool(settings)
+
+
+@asynccontextmanager
+async def lifespan(app):
+    """Runs once: the part before "yield" at startup, the rest when the app stops."""
+    # If Postgres can't be reached, this fails and the app doesn't start.
+    pool.open()
+    try:
+        create_tables(pool)
+        yield
+    finally:
+        pool.close()
+
+
+app = FastAPI(title="DPDP Shield", max_body_size=MAX_REQUEST_BYTES, lifespan=lifespan)
 
 llm = make_client(settings)
 
@@ -60,6 +81,13 @@ def llm_failed(request, error):
     return JSONResponse({"detail": str(error)}, 502)
 
 
+@app.exception_handler(psycopg.OperationalError)
+def database_failed(request, error):
+    """Answers when Postgres is down or too slow. The error's text may hold values."""
+    log.error("The database failed: %s", type(error).__name__)
+    return JSONResponse({"detail": "The database is not available"}, 503)
+
+
 @app.exception_handler(RequestValidationError)
 def wrong_form(request, error):
     """Says what is wrong and where, but doesn't repeat what was sent.
@@ -83,6 +111,28 @@ def check_api_key(sent: Annotated[HTTPAuthorizationCredentials, Depends(bearer)]
     # because it can't compare text with letters such as é.
     if not secrets.compare_digest(sent.credentials.encode(), real_key.encode()):
         raise HTTPException(401, "Wrong API key", headers={"WWW-Authenticate": "Bearer"})
+
+
+def refuse_pii(user_id):
+    """Stops an app from using a phone number, PAN or Aadhaar as the user ID.
+
+    We save the ID, so it must not be personal data itself. A random ID can contain
+    something that looks like PII by chance, so we only refuse if it is more than half.
+    UUIDs, a common kind of random ID, have at least 32 characters and are always fine.
+    """
+    for match in find_pii(user_id) if len(user_id) < 32 else []:
+        length = match["end"] - match["start"]
+        if match["type"] in ("PHONE", "PAN", "AADHAAR") and length > len(user_id) / 2:
+            raise ValueError("The user ID looks like personal data. Use a random ID instead")
+    return user_id
+
+
+# The two headers that say who the request is about, and why. An email doesn't fit the
+# pattern of the ID. A purpose has no digits, so nobody can put a number there.
+UserId = Annotated[
+    str, Header(alias="X-User-Id", pattern="^[A-Za-z0-9_-]{1,64}$"), AfterValidator(refuse_pii)
+]
+Purpose = Annotated[str, Header(alias="X-Purpose", pattern="^[a-z_]{1,50}$")]
 
 
 class Message(BaseModel):
@@ -111,9 +161,52 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/ready")
+def ready():
+    """Says whether the app can do its work, which needs the database."""
+    with pool.connection() as connection:
+        connection.execute("SELECT 1")
+    return {"status": "ready"}
+
+
+@app.post("/consents", dependencies=[Depends(check_api_key)])
+def give(user_id: UserId, purpose: Purpose):
+    """The app tells us that this user agreed to this purpose."""
+    with pool.connection() as connection:
+        give_consent(connection, user_id, purpose)
+    return {"purpose": purpose, "consent": True}
+
+
+@app.delete("/consents", dependencies=[Depends(check_api_key)])
+def withdraw(user_id: UserId, purpose: Purpose):
+    """The app tells us that this user no longer agrees to this purpose."""
+    with pool.connection() as connection:
+        withdraw_consent(connection, user_id, purpose)
+    return {"purpose": purpose, "consent": False}
+
+
+def note_end(call_id, status):
+    """Notes how a call ended. The LLM has already answered, so a problem here is only
+    logged. The user still gets the reply, and the row stays "started"."""
+    try:
+        with pool.connection() as connection:
+            finish_call(connection, call_id, status)
+    except psycopg.OperationalError as error:
+        log.error("Could not note the end of a call: %s", type(error).__name__)
+
+
 @app.post("/v1/chat/completions", dependencies=[Depends(check_api_key)])
-def chat_completions(request: ChatRequest):
-    """Masks the messages, asks the LLM, and puts the real values back in its reply."""
+def chat_completions(request: ChatRequest, user_id: UserId, purpose: Purpose):
+    """Checks consent, masks the messages, asks the LLM, and puts the real values back."""
+    # If the database fails here, the error stops us before the LLM is called.
+    with pool.connection() as connection:
+        allowed = has_consent(connection, user_id, purpose)
+        if not allowed:
+            log_call(connection, user_id, purpose, "no_consent")
+    # Not inside "with": an error in there would undo the row we just saved.
+    if not allowed:
+        raise HTTPException(403, "This user has not agreed to this purpose")
+
     # "values" holds real PII. It lives only in this function, so it is gone when the
     # request ends. If masking fails, the error stops us here, before the LLM is called.
     masked_texts, values = mask([message.content for message in request.messages])
@@ -122,7 +215,16 @@ def chat_completions(request: ChatRequest):
         for message, text in zip(request.messages, masked_texts, strict=True)
     ]
 
-    text, finish_reason = ask_llm(llm, settings.llm_model, masked_messages)
+    # Saved before the call. If saving fails, nothing is sent, so no call goes unrecorded.
+    with pool.connection() as connection:
+        call_id = log_call(connection, user_id, purpose, "started", values)
+
+    try:
+        text, finish_reason = ask_llm(llm, settings.llm_model, masked_messages)
+    except LLMError:
+        note_end(call_id, "llm_failed")
+        raise
+    note_end(call_id, "answered")
 
     # The same form as OpenAI's own answer, so existing apps can read it.
     return {

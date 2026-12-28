@@ -32,9 +32,11 @@ def test_short_key_is_refused_without_printing_it(monkeypatch):
 def test_printing_settings_hides_the_key(monkeypatch):
     monkeypatch.setenv("SHIELD_API_KEY", "a" * 32)
     monkeypatch.setenv("LLM_API_KEY", "b" * 32)
+    monkeypatch.setenv("POSTGRES_PASSWORD", "c" * 32)
     printed = str(load_settings())
     assert "a" * 32 not in printed
     assert "b" * 32 not in printed
+    assert "c" * 32 not in printed
 
 
 @pytest.mark.parametrize("name", ["LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"])
@@ -44,6 +46,16 @@ def test_missing_or_empty_llm_setting_is_refused(monkeypatch, name, value):
         monkeypatch.delenv(name)
     else:
         monkeypatch.setenv(name, value)
+    with pytest.raises(ValidationError):
+        load_settings()
+
+
+@pytest.mark.parametrize("password", [None, "", "change-me"])
+def test_missing_or_weak_database_password_is_refused(monkeypatch, password):
+    if password is None:
+        monkeypatch.delenv("POSTGRES_PASSWORD")
+    else:
+        monkeypatch.setenv("POSTGRES_PASSWORD", password)
     with pytest.raises(ValidationError):
         load_settings()
 

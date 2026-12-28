@@ -9,6 +9,7 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.169.1",           # the web framework: turns functions into URLs
     "httpx2>=2.18.2",             # sends our requests to the LLM
+    "psycopg[binary,pool]>=3.3.11",  # talks to Postgres, with a pool of connections
     "pydantic-settings>=2.16.4",  # reads settings from .env and checks them
     "uvicorn>=0.58.0",            # the web server that runs our FastAPI app
 ]

@@ -1,0 +1,46 @@
+# Starts the databases in Docker: docker compose up -d --wait
+
+services:
+  # Keeps consent and the call log.
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: shield
+      POSTGRES_DB: shield
+      # Docker reads this from .env. Without it, Docker stops and shows the text after ":?".
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Add POSTGRES_PASSWORD to .env}
+    ports:
+      # 127.0.0.1 means only this computer can connect. Port 5432 is often taken already.
+      - 127.0.0.1:5435:5432
+    volumes:
+      # Keeps the data when the container is removed or updated.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      # "--wait" uses this to know when Postgres is ready.
+      test: pg_isready --host 127.0.0.1 --username shield --dbname shield
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # An empty database for tests. It lives in memory, so it forgets everything when it stops.
+  postgres-test:
+    image: postgres:18.7-alpine
+    # A service with a profile only starts when we name it:
+    # docker compose up -d --wait postgres-test
+    profiles: [test]
+    environment:
+      POSTGRES_USER: shield
+      POSTGRES_DB: shield
+      POSTGRES_PASSWORD: fake-password-for-tests
+    ports:
+      - 127.0.0.1:5436:5432
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: pg_isready --host 127.0.0.1 --username shield --dbname shield
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres-data:
