@@ -21,14 +21,14 @@ def found(text):
         ("mera pan ABCPK1234F hai", "ABCPK1234F"),
         ("mera pan abcpk1234f hai", "abcpk1234f"),
         ("pan ABCPK 1234 F hai", "ABCPK 1234 F"),
-        ("pan ABCPK-1234-F hai", "ABCPK-1234-F"),
+        ("kyc ABCPK-1234-F hai", "ABCPK-1234-F"),
         ("PAN:ABCPK1234F,naam galat hai", "ABCPK1234F"),
         # Other text touching the value.
         ("panABCPK1234Fhai", "ABCPK1234F"),
         ("मेरा पैनABCPK1234Fहै", "ABCPK1234F"),
         ("पैनABCPK 1234 Fहै", "ABCPK 1234 F"),
         ("pan ABCPK१२३४F hai", "ABCPK१२३४F"),
-        ("pan abcpk१२३४f hai", "abcpk१२३४f"),
+        ("kyc abcpk१२३४f hai", "abcpk१२३४f"),
         # A GSTIN (business tax number) contains the owner's PAN.
         ("gst no 27ABCPK1234F1Z5", "ABCPK1234F"),
     ],
@@ -93,6 +93,7 @@ def test_leaves_other_text_alone(text):
         ("kyc 2345-6789-0124 hai", "2345-6789-0124"),
         ("kyc 2345 - 6789 - 0124 hai", "2345 - 6789 - 0124"),
         ("kyc 23 45678 901 24 hai", "23 45678 901 24"),
+        ("kyc 2345.6789.0124 hai", "2345.6789.0124"),
         ("kyc २३४५६७८९०१२४ hai", "२३४५६७८९०१२४"),
         ("no234567890124hai", "234567890124"),
         # Other numbers next to it.
@@ -119,8 +120,11 @@ def test_finds_mistyped_aadhaar_near_the_word(word):
         "udhar 234567890123",  # udhar means a loan
         "aadhar bhej diya. " + "x" * 50 + " order 234567890123",  # the word is too far
         "order 234567890123 " + "x" * 50 + " aadhar bhej diya",
-        "aadhar 23456789012",  # 11 digits
-        "aadhar 2345678901240",  # 13 digits
+        "aadhar 12345678901",  # 11 digits, but an Aadhaar never starts with 1
+        "aadhar 23456789012345",  # 14 digits
+        "aadhar wala number +97150123456",  # a phone number from another country
+        "tracking id 23456789012",  # 11 digits and no Aadhaar word
+        "aadhar bhej diya. 2345. 6789 0123 baje",  # a dot and a space end a sentence
     ],
 )
 def test_leaves_numbers_that_are_not_aadhaar(text):
@@ -135,6 +139,7 @@ def test_leaves_numbers_that_are_not_aadhaar(text):
         ("call 98765-43210 pe", "98765-43210"),
         ("call 98 765 4321 0 pe", "98 765 4321 0"),
         ("call 98765 - 43210 pe", "98765 - 43210"),
+        ("call 98765.43210 pe", "98765.43210"),
         ("call ९८७६५४३२१० pe", "९८७६५४३२१०"),
         # The prefix is not part of the value.
         ("+919876543210", "9876543210"),
@@ -208,6 +213,8 @@ def test_finds_a_mobile_number_next_to_an_aadhaar():
         ("id rahul.k-9_2@ybl hai", "rahul.k-9_2@ybl"),
         ("id rahul92 @ ybl hai", "rahul92 @ ybl"),
         ("id rahul92@ ybl hai", "rahul92@ ybl"),
+        ("id rahul92 @ybl hai", "rahul92 @ybl"),
+        ("id r.k9 @ybl hai", "r.k9 @ybl"),
         # Text touching it.
         ("upi:rahul92@okaxis,jaldi", "rahul92@okaxis"),
         ("bhejo ...rahul92@okaxis", "rahul92@okaxis"),
@@ -251,6 +258,9 @@ def test_finds_upi_id_made_from_a_phone_number(value):
         "help@sbi.bank.in",
         "@paytm mera paisa wapas karo",
         "follow @paytm",
+        "order 45821 @paytm mera paisa do",
+        "rahul92 @newbank",
+        "rahul92 @paytmcare",
         "meeting @ office",
         "10kg @ paytmmall",
         "2kg@rs 50",
@@ -332,6 +342,33 @@ def test_phone_number_with_plus_91_is_not_an_account():
     assert found("account ka mobile +919876543210") == [("PHONE", "9876543210")]
 
 
+@pytest.mark.parametrize("digits", ["23456789012", "2345678901240", "२३४५६७८९०१२"])
+def test_finds_aadhaar_with_a_digit_missing_or_added(digits):
+    assert found(f"mera aadhar {digits} hai") == [("AADHAAR", digits)]
+
+
+@pytest.mark.parametrize("value", ["abcpk 1234 f", "Abcpk 1234 F", "abcpk-1234-f", "abcpk 1234f"])
+def test_finds_pan_in_small_letters_with_gaps_near_the_word(value):
+    for text in (f"pan {value} hai", f"{value} mera PAN hai", f"पैन {value} है"):
+        assert found(text) == [("PAN", value)]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "abcpk 1234 f",  # no word
+        "japan abcpk 1234 f",  # "pan" inside another word
+        "panvel abcpk 1234 f",
+        "pan card " + "x" * 50 + " abcpk 1234 f",  # the word is too far
+        "pan ka approach 2026 k",  # part of a longer word
+        "pan march 2026 ke baad",
+        "pan april 2026 k baad",  # i is not a kind of PAN holder
+    ],
+)
+def test_leaves_small_letters_with_gaps_that_are_not_a_pan(text):
+    assert found(text) == []
+
+
 def test_finds_two_aadhaar_numbers_side_by_side():
     text = "2345 6789 0124 2345 6789 0124"
     assert [(m["start"], m["end"]) for m in find_pii(text)] == [(0, 14), (15, 29)]
@@ -346,7 +383,8 @@ def test_finds_two_aadhaar_numbers_side_by_side():
         # The last 12 digits pass the Aadhaar checksum by luck.
         ("a/c 1000 2345 6789 0124", [("ACCOUNT", "1000 2345 6789 0124")]),
         # Ties: the same digits fit two types.
-        ("account band hai, 2345 6789 0124", [("AADHAAR", "2345 6789 0124")]),
+        ("aadhar aur account, 2345 6789 0124", [("AADHAAR", "2345 6789 0124")]),
+        ("a/c 2345 6789 0124 me", [("ACCOUNT", "2345 6789 0124")]),
         ("acc check karo ya 98765 43210 pe call", [("PHONE", "98765 43210")]),
         ("aadhar link karo, account 123456789012", [("ACCOUNT", "123456789012")]),
         # Partly shared digits: the leftovers are hidden too, on the right or the left.
@@ -374,7 +412,7 @@ def test_says_exactly_where_each_value_is_in_order():
         assert text[match["start"] : match["end"]] == match["value"]
 
 
-@pytest.mark.parametrize("piece", ["a", "a.", "a@", "a @ ", "9 ", "9876 ", "ABCP ", ".", "a/c 1234 5678 9 ", "98765 63210 "])
+@pytest.mark.parametrize("piece", ["a", "a.", "a@", "a @ ", "9 ", "9876 ", "ABCP ", ".", "a/c 1234 5678 9 ", "98765 63210 ", "a1 @", "pan abcpk 1234 f "])
 def test_long_awkward_messages_are_quick(piece):
     # A badly written pattern can take very long on text like this and freeze the server.
     # It normally takes well under a second. The limit is loose, for slow computers.

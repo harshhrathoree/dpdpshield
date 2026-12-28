@@ -7,6 +7,7 @@ Their patterns have two parts:
    because people forget spaces ("panABCPK1234F hai").
 2. Spaced: ABCPK 1234 F. Capitals only, and it must stand alone. Otherwise
    ordinary words would match, such as "total 5000 h" ("the total is 5000").
+   In small letters, a PAN with gaps needs the word "pan" close by.
 
 Aadhaar is only 12 digits, like many order numbers, so it needs a second check:
 the checksum, or the word "aadhaar" close by.
@@ -44,6 +45,13 @@ PAN = re.compile(
     re.VERBOSE,
 )
 
+# The same shape with gaps, in capitals or small letters. It only counts with PAN_WORD
+# close by.
+PAN_WITH_GAPS = re.compile(
+    r"(?<![A-Z0-9])[A-Z]{3}[ABCFGHJLPT][A-Z][ -]?\d{4}[ -]?[A-Z](?![A-Z0-9])", re.IGNORECASE
+)
+PAN_WORD = re.compile(r"(?<![a-z])pan(?![a-z])|पैन", re.IGNORECASE)
+
 # An IFSC is 4 letters for the bank, a zero, then 6 letters or digits for the branch.
 # (?!\d) means "no digit just after". Without it, "call09309129256" would match,
 # although that is a phone number.
@@ -58,12 +66,17 @@ IFSC = re.compile(
     re.VERBOSE,
 )
 
-# 12 digits, with up to 3 spaces or dashes between them ("2345 - 6789 - 0124").
+# 12 digits, with up to 3 spaces or dashes between them ("2345 - 6789 - 0124"), or one
+# dot ("2345.6789.0124"). A dot and a space is usually the end of a sentence.
 # No digit may touch either end, and no "+" may come first: +91 98765 43210 has
 # 12 digits too, but it is a phone number.
 # (?= ... ) looks ahead without moving on, so we also get numbers that overlap.
 # We need them all: in "otp 4829 2345 6789 0124" the Aadhaar is not the first one.
-TWELVE_DIGITS = re.compile(r"(?<![\d+])(?=(\d(?:[ -]{0,3}\d){11})(?!\d))")
+TWELVE_DIGITS = re.compile(r"(?<![\d+])(?=(\d(?:(?:[ -]{0,3}|\.)\d){11})(?!\d))")
+
+# An Aadhaar typed with one digit too few or too many. It only counts in one piece and
+# with AADHAAR_WORD close by. An Aadhaar never starts with 0 or 1.
+WRONG_LENGTH = re.compile(r"(?<![\d+])[2-9२-९]\d{10}(?:\d\d)?(?!\d)")
 
 # The common spellings: aadhaar, aadhar, adhar, adhaar, adhr and आधार.
 AADHAAR_WORD = re.compile(r"a+dh+a*r|आधार", re.IGNORECASE)
@@ -80,7 +93,7 @@ MOBILE = re.compile(
     (?<!\d)
     (?=
         (?: [9९][1१] | [0०]{2}[9९][1१] | [0०] )?
-        ( [6-9६-९] (?: [ -]{0,3}\d ){9} )
+        ( [6-9६-९] (?: (?: [ -]{0,3} | \. ) \d ){9} )
         (?!\d)
     )
     """,
@@ -103,11 +116,12 @@ KNOWN_HANDLES = """
 """.split()
 
 # The name before the @ can have letters, digits, dots, dashes and underscores.
-# Then we accept one of two things:
+# Then we accept one of three things:
 # 1. A known handle, joined or with spaces: "kavita49 @ ybl". It may not be the start of
-#    an email or web address, such as help@paytm.com. We don't accept "follow @paytm",
-#    with a space only before the @, because that is a social media name.
-# 2. Any other word of 3 or more letters, but only joined, and with no dot and letter
+#    an email or web address, such as help@paytm.com.
+# 2. The same with a space only before the @, if the name has letters and then a digit:
+#    "kavita49 @ybl". Without a digit it could be a social media name: "follow @paytm".
+# 3. Any other word of 3 or more letters, but only joined, and with no dot and letter
 #    after it, because neha@example.com is an email.
 UPI = re.compile(
     rf"""
@@ -121,6 +135,8 @@ UPI = re.compile(
             |
             @[A-Z]{{3,}} (?! [\dA-Z-] | \.[A-Z] )
         )
+        |
+        [A-Z][A-Z._-]*\d[\dA-Z._-]* [ ]{{1,3}}@ (?: {"|".join(KNOWN_HANDLES)} ) (?! [\dA-Z] )
     )
     """,
     re.VERBOSE | re.IGNORECASE,
@@ -149,24 +165,53 @@ ACCOUNT_WORD = re.compile(
 )
 
 
-def find_aadhaar(text):
-    """Returns two lists of (start, end): numbers that pass the checksum, and mistyped ones."""
-    passing = []
-    mistyped = []
-    for match in TWELVE_DIGITS.finditer(text):
-        start, end = match.span(1)
-        digits = re.sub("[ -]", "", match.group(1))
-        if is_valid_aadhaar(digits):
-            passing.append((start, end))
-        # One wrong digit fails the checksum, but the other 11 still say a lot about
-        # the person. So we also accept a number with the word "aadhaar" close by.
-        elif AADHAAR_WORD.search(text[max(0, start - NEARBY) : end + NEARBY]):
-            mistyped.append((start, end))
+def has_clue(word, text, start, end):
+    """Says whether the word is close to text[start:end], before or after it."""
+    before = text[max(0, start - NEARBY) : start]
+    after = text[end : end + NEARBY]
+    return bool(word.search(before) or word.search(after))
 
-    # A number that shares digits with a real Aadhaar is not a mistyped one.
-    used = {position for start, end in passing for position in range(start, end)}
-    mistyped = [span for span in mistyped if used.isdisjoint(range(*span))]
-    return passing, mistyped
+
+def find_pan(text):
+    """Returns the (start, end) of every PAN."""
+    spans = [match.span() for match in PAN.finditer(text)]
+    for match in PAN_WITH_GAPS.finditer(text):
+        if has_clue(PAN_WORD, text, *match.span()):
+            spans.append(match.span())
+    return spans
+
+
+def find_aadhaar(text):
+    """Returns two lists of (start, end): sure ones and unsure ones.
+
+    There are two clues: the checksum, and the word "aadhaar" close by. Sure means both.
+    Unsure means only one. The checksum alone can be luck: about 1 in 12 random 12-digit
+    numbers passes.
+    """
+    sure = []
+    only_checksum = []
+    only_word = []
+    for match in TWELVE_DIGITS.finditer(text):
+        span = match.span(1)
+        passes = is_valid_aadhaar(re.sub("[ .-]", "", match.group(1)))
+        word_nearby = has_clue(AADHAAR_WORD, text, *span)
+        if passes and word_nearby:
+            sure.append(span)
+        elif passes:
+            only_checksum.append(span)
+        # One wrong digit fails the checksum, but the other 11 still say a lot about
+        # the person. So the word alone is enough too.
+        elif word_nearby:
+            only_word.append(span)
+    for match in WRONG_LENGTH.finditer(text):
+        if has_clue(AADHAAR_WORD, text, *match.span()):
+            only_word.append(match.span())
+
+    # In "aadhar otp 4829 2345 6789 0124", the wrong guess "4829 2345 6789" shares digits
+    # with the real Aadhaar. So we drop guesses that overlap a number with the checksum.
+    used = {position for span in sure + only_checksum for position in range(*span)}
+    only_word = [span for span in only_word if used.isdisjoint(range(*span))]
+    return sure, only_checksum + only_word
 
 
 def find_mobile(text):
@@ -190,10 +235,7 @@ def find_account(text):
     for match in ACCOUNT_DIGITS.finditer(text):
         start, end = match.span()
         digits = re.sub("[ -]", "", match.group())
-        before = text[max(0, start - NEARBY) : start]
-        after = text[end : end + NEARBY]
-        has_clue = ACCOUNT_WORD.search(before) or ACCOUNT_WORD.search(after)
-        if len(digits) >= 9 and has_clue:
+        if len(digits) >= 9 and has_clue(ACCOUNT_WORD, text, start, end):
             spans.append((start, end))
     return spans
 
@@ -238,17 +280,17 @@ def find_pii(text):
     Each match gives the type, the value, and where it is: text[start:end].
     This is the same form as the answer key in eval/, so the two can be compared.
     """
-    passing, mistyped = find_aadhaar(text)
+    sure_aadhaar, unsure_aadhaar = find_aadhaar(text)
 
-    # The order decides ties, so the types we are most sure of come first. An account
-    # and a mistyped Aadhaar come last, because they rest only on a word close by.
-    places = [("AADHAAR", *span) for span in passing]
-    places += [("PAN", *match.span()) for match in PAN.finditer(text)]
+    # The order decides ties, so the types we are most sure of come first. An unsure
+    # Aadhaar comes after an account: "a/c" close by says more than a lucky checksum.
+    places = [("AADHAAR", *span) for span in sure_aadhaar]
+    places += [("PAN", *span) for span in find_pan(text)]
     places += [("IFSC", *match.span()) for match in IFSC.finditer(text)]
     places += [("UPI", *match.span(1)) for match in UPI.finditer(text)]
     places += [("PHONE", *span) for span in find_mobile(text)]
     places += [("ACCOUNT", *span) for span in find_account(text)]
-    places += [("AADHAAR", *span) for span in mistyped]
+    places += [("AADHAAR", *span) for span in unsure_aadhaar]
 
     matches = settle_overlaps(text, places)
     for match in matches:

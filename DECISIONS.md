@@ -158,3 +158,16 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 - `[pan_1]`, `[PAN 1]` and `PAN_1` all count as `[PAN_1]`. Otherwise the user would see a label instead of their own number.
 - **Rejected:** "PAN 1" without brackets, because it could be ordinary text.
 - A label we never gave out stays as it is. Guessing could show the wrong person's data.
+
+## 39. Score "hidden" as well as recall (2026-12-28, subtask 2.9)
+- Recall counts a value only if the type and the place are exactly right. "Hidden" asks only whether any letter or digit stayed visible.
+- **Why:** an account labelled as a phone number is a mistake, but not a leak. One number for both would mix up two different problems.
+
+## 40. An account word beats a lucky checksum (2026-12-28, subtask 2.9)
+- An Aadhaar has two clues: the checksum and the word "aadhaar" close by. With both, it wins a tie. With only one, an account word close by wins.
+- **Why:** 1.8% of the bank accounts in our refilled practice messages were labelled as Aadhaar, because 12-digit account numbers sometimes pass the checksum by luck.
+- **Cost:** a real Aadhaar next to the word "account", without the word "aadhaar", is labelled as an account. It is still hidden.
+
+## 41. Fix four known leaks, and leave the others (2026-12-28, subtask 2.9)
+- **Fixed:** a PAN in small letters with gaps, `kavita49 @ybl`, dots between groups, and an Aadhaar with a digit missing or added.
+- **Left:** cases where a fix would hide too much ordinary text, such as an account number with no clue. They are listed in `docs/TESTING.md`.

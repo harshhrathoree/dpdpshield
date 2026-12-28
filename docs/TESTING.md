@@ -337,3 +337,38 @@ uv run pytest tests/test_masking.py -v
 - **Do the tests catch mistakes?** We broke the code in 15 ways in a temporary copy. All 15 were caught.
 - **A crash we prevented:** Python refuses to read a number with more than 4,300 digits, so a label like `[PAN_999...]` could have stopped the app. Labels now have at most 6 digits.
 - **Not tested yet:** a real LLM. We wrote the replies ourselves. How often a real LLM changes a label is still unknown (Phase 3).
+
+## 2.9 Measure and fix misses (2026-12-28): PASSED
+
+**Why:** a detector is only as good as its measured score, and we already knew about some leaks.
+
+```bash
+uv run python -m eval.score eval/messages_dev.jsonl
+uv run pytest
+```
+
+- **Result:** 344 tests passed.
+- **Practice messages:** 100% hidden, 100% recall and 100% precision, for every type and both language groups. **This is not the final score.** We built the detector while looking at these messages. The exam was not used.
+- **The same messages with new random values:** we refilled the 75 templates 200 times, which gives 15,000 messages.
+  - First run: nothing leaked, but 47 of 2,600 bank accounts (1.8%) were labelled as Aadhaar.
+  - After decision 40: no mistakes. The sentences are still the ones we tuned on, so this only shows that lucky or unlucky numbers don't change the result.
+- **Leaks we fixed:** a PAN in small letters with gaps near the word "pan", `kavita49 @ybl`, one dot between groups in an Aadhaar or phone number, and an Aadhaar with one digit missing or added near the word "aadhaar".
+- **Random messages:** about 120,000. No overlaps, and nothing left visible.
+- **Do the tests catch mistakes?** We broke the detector in 149 ways. Seven went unnoticed. Two were harmless leftovers from 2.5, one was the safety line from 2.6, and four showed weak examples, which we replaced. After the last code change we repeated the 64 breakages it could affect, and all were caught except the safety line.
+- **Speed:** the most awkward message of 100,000 characters took about 2 seconds. The time grows in step with the length. Phase 3 should limit how long a request may be.
+
+**Limits that remain after Phase 2**
+
+| Text | What happens |
+|---|---|
+| `93453372310 me paise nahi aaye` | Leak: an account number with no clue close by |
+| `2345 6789 0123 mera number` | Leak: a mistyped Aadhaar without the word "aadhaar" |
+| `kavita49 @ newbank` | Leak: spaces, and a handle that is not on our list |
+| `98765/43210`, or a line break or special space inside a number | Leak: we only join digits across normal spaces, dashes and single dots |
+| `a/c 1234.5678.9012` | Leak: dots in an account number |
+| `SBINO123456` | Missed: the letter O typed instead of zero |
+| `pan card march 2026 k baad` | `march 2026 k` is wrongly hidden as a PAN |
+| `98765 63210 10000 bhejo` | The amount 10000 is hidden with the phone number |
+| `order 8524163097` | A 10-digit order number starting with 6 to 9 is hidden as a phone number |
+| `aadhar nahi mila, order 784512369012` | An order number close to the word "aadhaar" is hidden |
+| `paisa nikala @ sbi atm se` | `nikala @ sbi` is wrongly hidden as a UPI ID |
