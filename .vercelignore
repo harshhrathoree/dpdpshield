@@ -1,0 +1,10 @@
+# Upload nothing to Vercel, except what the demo needs to run.
+# So .env, private notes and tests can't get there by accident.
+/*
+!/demo
+!/shield
+!/pyproject.toml
+!/uv.lock
+!/.python-version
+!/vercel.json
+__pycache__

@@ -359,3 +359,13 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 - **Why:** if someone types code into the box, it can't run, even if we make a mistake in one of the two places.
 - **Rejected:** React or another library. The page has a few buttons, and every library is more code to trust and to learn.
 - **Cost:** no fonts, pictures or visitor counters from other websites. For a page about privacy, that is a good thing.
+
+## 84. Upload only a short list of files to Vercel (2026-12-29, subtask 7.5)
+- **How:** `.vercelignore` keeps everything out except the app, its settings files and the list of libraries. A dry run, which uploads nothing, showed exactly 20 files.
+- **Why:** we deploy from our own computer, so private notes in the project folder could be uploaded too. A list of what is allowed can't forget a new secret file.
+- **Rejected for now:** letting Vercel read the project from GitHub. It would start with `main`, which doesn't have the demo yet.
+
+## 85. Server and database in Singapore (2026-12-29, subtask 7.5)
+- **Why:** Neon has no region in India, and Singapore is the nearest. The server asks the database several times for each message, so they should be close to each other. Vercel's default is Washington.
+- **How:** `vercel.json` sets the region. It also says that this is a FastAPI app, because Vercel didn't recognise it: the dry run said "Other".
+- We use Neon's direct address, not the one with `-pooler`. The app gives each connection a time limit of 5 seconds when it starts, and Neon's pooler doesn't keep that setting for one user only.
