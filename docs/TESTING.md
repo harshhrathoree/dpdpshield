@@ -522,3 +522,24 @@ docker compose ps
 - **Expected:** both services show `(healthy)`, on ports 5435 and 5436 of this computer only.
 - **After removing and starting the containers again:** a row in the real database was still there. The test database was empty.
 - **Without `POSTGRES_PASSWORD` in `.env`:** Docker refuses to start and says which setting is missing.
+
+## 4.2 Tables, connection pool, `GET /ready` (2026-12-28): PASSED
+
+**Why:** the app must notice a missing database, and recover when it comes back.
+
+```bash
+docker compose up -d --wait postgres-test
+uv run pytest tests/test_database.py -v
+```
+
+- **Result:** 464 tests passed in the whole project. From now on, tests need the test database.
+
+With the real server, we stopped and started Postgres:
+
+| Situation | `/health` | `/ready` |
+|---|---|---|
+| Postgres is running | 200 | 200 |
+| Postgres is stopped | 200 | 503 after 5 seconds, "The database is not available" |
+| Postgres is back | 200 | 200, without restarting the app |
+
+- **Starting with a wrong password:** the app stops after about 6 seconds. The log says "password authentication failed", without the password.

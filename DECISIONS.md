@@ -243,3 +243,16 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 
 ## 59. The database is only reachable from this computer (2026-12-28, subtask 4.1)
 - **Why:** Docker opens a port to the whole network unless we write `127.0.0.1` in front of it.
+
+## 60. psycopg with a connection pool (2026-12-28, subtask 4.2)
+- psycopg is the library that connects Python to Postgres.
+- **Why:** it lets us write plain SQL (decision 3), and its pool shares a few open connections between all requests.
+- We use its ready-made "binary" version, because it needs no extra tools to install.
+
+## 61. The app creates its own tables (2026-12-28, subtask 4.2)
+- **Why:** one step less to forget. Every line of `schema.sql` can be repeated safely.
+- **Cost:** this can only add tables. Changing an existing table later needs a separate step.
+
+## 62. No database, no start (2026-12-28, subtask 4.2)
+- **Why:** without the database we can't check consent, so the app could only refuse everything.
+- If the database goes away later, the app answers 503 and recovers by itself.

@@ -5,7 +5,7 @@
 **Status:** in progress. This page becomes a full guide when the phase ends.
 
 - [x] 4.1 Postgres with Docker Compose
-- [ ] 4.2 Tables, connection pool, `GET /ready`
+- [x] 4.2 Tables, connection pool, `GET /ready`
 - [ ] 4.3 Give and withdraw consent
 - [ ] 4.4 Block calls without consent
 - [ ] 4.5 Log every call and its purpose

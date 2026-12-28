@@ -11,5 +11,5 @@ os.environ["LLM_API_KEY"] = "fake-llm-key"
 os.environ["LLM_MODEL"] = "fake-model"
 # The test database in compose.yaml, never the real one.
 os.environ["POSTGRES_PASSWORD"] = "fake-password-for-tests"
-os.environ["POSTGRES_HOST"] = "localhost"
+os.environ["POSTGRES_HOST"] = "127.0.0.1"
 os.environ["POSTGRES_PORT"] = "5436"

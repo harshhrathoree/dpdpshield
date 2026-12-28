@@ -5,8 +5,10 @@ import secrets
 import time
 import traceback
 import uuid
+from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
+import psycopg
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -14,6 +16,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
 from shield.config import Settings
+from shield.database import create_tables, make_pool
 from shield.llm_client import LLMError, ask_llm, make_client
 from shield.masking import mask, restore
 
@@ -25,7 +28,22 @@ settings = Settings()
 # 100,000 bytes with status 413. A plain English letter is 1 byte, a Hindi one is 3.
 MAX_REQUEST_BYTES = 100_000
 
-app = FastAPI(title="DPDP Shield", max_body_size=MAX_REQUEST_BYTES)
+pool = make_pool(settings)
+
+
+@asynccontextmanager
+async def lifespan(app):
+    """Runs once: the part before "yield" at startup, the rest when the app stops."""
+    # If Postgres can't be reached, this fails and the app doesn't start.
+    pool.open()
+    try:
+        create_tables(pool)
+        yield
+    finally:
+        pool.close()
+
+
+app = FastAPI(title="DPDP Shield", max_body_size=MAX_REQUEST_BYTES, lifespan=lifespan)
 
 llm = make_client(settings)
 
@@ -58,6 +76,13 @@ def llm_failed(request, error):
     """Tells the app why there is no reply. An LLMError never contains message text."""
     log.warning("%s", error)
     return JSONResponse({"detail": str(error)}, 502)
+
+
+@app.exception_handler(psycopg.OperationalError)
+def database_failed(request, error):
+    """Answers when Postgres is down or too slow. The error's text may hold values."""
+    log.error("The database failed: %s", type(error).__name__)
+    return JSONResponse({"detail": "The database is not available"}, 503)
 
 
 @app.exception_handler(RequestValidationError)
@@ -109,6 +134,14 @@ class ChatRequest(BaseModel):
 def health():
     """Says the app is running. Monitoring tools call this every few seconds."""
     return {"status": "ok"}
+
+
+@app.get("/ready")
+def ready():
+    """Says whether the app can do its work, which needs the database."""
+    with pool.connection() as connection:
+        connection.execute("SELECT 1")
+    return {"status": "ready"}
 
 
 @app.post("/v1/chat/completions", dependencies=[Depends(check_api_key)])

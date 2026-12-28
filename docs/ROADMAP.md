@@ -37,7 +37,7 @@ Writing the exam before the answers keeps the final score honest.
 
 ## Phase 4: Postgres, consent and purpose log
 - [x] 4.1 Postgres with Docker Compose
-- [ ] 4.2 Tables, connection pool, `GET /ready`
+- [x] 4.2 Tables, connection pool, `GET /ready`
 - [ ] 4.3 Give and withdraw consent
 - [ ] 4.4 Block calls without consent
 - [ ] 4.5 Log every call and its purpose

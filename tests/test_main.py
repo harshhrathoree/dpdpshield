@@ -18,6 +18,13 @@ client = TestClient(main.app, headers={"Authorization": f"Bearer {KEY}"})
 stranger = TestClient(main.app)  # sends no key
 
 
+@pytest.fixture(autouse=True, scope="module")
+def running_app():
+    """Starts the app before the first test in this file, and stops it after the last."""
+    with client:
+        yield
+
+
 class PretendLLM:
     """Remembers every request it gets, and always gives the same reply."""
 
@@ -88,10 +95,16 @@ def test_wrong_key_is_noticed_before_a_wrong_form():
     assert stranger.post("/v1/chat/completions", json={}).status_code == 401
 
 
-def test_every_address_except_health_needs_a_key():
+def test_ready_says_ready_even_without_a_key():
+    response = stranger.get("/ready")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ready"}
+
+
+def test_only_health_and_ready_work_without_a_key():
     # This also covers addresses we add later, in case someone forgets the check.
     routes = [route for route in main.app.routes if isinstance(route, APIRoute)]
-    protected = [route for route in routes if route.path != "/health"]
+    protected = [route for route in routes if route.path not in ("/health", "/ready")]
     assert protected
     for route in protected:
         for method in route.methods:
