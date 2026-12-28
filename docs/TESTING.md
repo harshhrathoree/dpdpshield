@@ -673,3 +673,37 @@ uv run pytest tests/test_erasure.py -v
 - **No receipt, no erasure:** if the receipt can't be saved, nothing is deleted.
 - **A mistake in our test:** it compared the receipt's time with the computer's clock, and failed once. The database's clock can differ by some milliseconds. Now the test asks the database for the time.
 - **Do the tests catch mistakes?** We broke the code in 6 ways, for example by adding a user ID to the receipts table. All were caught.
+
+## 5.4 Prove the user is gone (2026-12-28): PASSED, with two limits
+
+**Why:** "deleted" should mean that nobody can find the user again.
+
+```bash
+uv run pytest tests/test_no_pii_stored.py -v
+```
+
+- **Result:** 526 tests passed in the whole project.
+- **The test** erases a user who has 225 calls, and then reads every row of every table, also of tables that we add later. The user ID is nowhere. Another user is still there.
+
+**On the real server, during heavy traffic.** Two users sent 100 requests each, together 41 at a time, and we erased one of them in the middle. We did this 8 times, each time at another moment:
+
+| Question | Result |
+|---|---|
+| Was an allowed call of the erased user left behind? | No, in none of the 8 rounds |
+| Did a message reach the LLM after the erasure had answered? | No |
+| Did the other user lose anything? | No, 800 of 800 requests were answered |
+
+**Limit 1: stop first, then erase.** Requests that arrive after the erasure are refused, but each refusal is recorded with the user ID. In the last round that made 17 new rows. A second erasure removed them.
+
+**Limit 2: Postgres's raw files.** We searched all files of the database for the erased ID:
+
+| When | Tables and indexes | Journal (WAL) |
+|---|---|---|
+| Right after erasing | 0 files | 1 file |
+| After `VACUUM` | 4 files | 1 file |
+| After `VACUUM FULL` | 0 files | 1 file |
+| After a lot more writing | 0 files | 0 files |
+
+- The first 0 only means that Postgres hadn't written the tables to disk yet.
+- An SQL dump, Postgres's own log and our server log didn't contain the ID at any point we checked, which was right after erasing.
+- Someone who can read the raw files could find the ID until Postgres overwrites it. The commands to clean the tables are in the Phase 5 guide.

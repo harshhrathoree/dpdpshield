@@ -47,7 +47,7 @@ Writing the exam before the answers keeps the final score honest.
 - [x] 5.1 Check the log retention rule in the official Gazette
 - [x] 5.2 `DELETE /users`
 - [x] 5.3 Erasure receipt
-- [ ] 5.4 Prove the user is gone
+- [x] 5.4 Prove the user is gone
 
 ## Phase 6: Final score and release
 - [ ] 6.1 Run the frozen test once, and score each language separately
