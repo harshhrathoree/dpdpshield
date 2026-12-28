@@ -20,6 +20,7 @@ from shield.config import Settings
 from shield.consent import give_consent, has_consent, withdraw_consent
 from shield.database import create_tables, make_pool
 from shield.detectors import find_pii
+from shield.erasure import erase_user
 from shield.llm_client import LLMError, ask_llm, make_client
 from shield.masking import mask, restore
 
@@ -185,6 +186,26 @@ def withdraw(user_id: UserId, purpose: Purpose):
     return {"purpose": purpose, "consent": False}
 
 
+@app.delete("/users", dependencies=[Depends(check_api_key)])
+def erase(user_id: UserId):
+    """Removes everything we store about this user, and returns a receipt."""
+    # The receipt leaves this function after "with", so only once the deletion is final.
+    with pool.connection() as connection:
+        receipt = erase_user(connection, user_id)
+    return receipt
+
+
+NO_CONSENT = "This user has not agreed to this purpose"
+
+
+def check_consent(connection, user_id, purpose):
+    """Says whether the user agrees to this purpose. If not, records the refusal."""
+    allowed = has_consent(connection, user_id, purpose)
+    if not allowed:
+        log_call(connection, user_id, purpose, "no_consent")
+    return allowed
+
+
 def note_end(call_id, status):
     """Notes how a call ended. The LLM has already answered, so a problem here is only
     logged. The user still gets the reply, and the row stays "started"."""
@@ -200,12 +221,10 @@ def chat_completions(request: ChatRequest, user_id: UserId, purpose: Purpose):
     """Checks consent, masks the messages, asks the LLM, and puts the real values back."""
     # If the database fails here, the error stops us before the LLM is called.
     with pool.connection() as connection:
-        allowed = has_consent(connection, user_id, purpose)
-        if not allowed:
-            log_call(connection, user_id, purpose, "no_consent")
+        allowed = check_consent(connection, user_id, purpose)
     # Not inside "with": an error in there would undo the row we just saved.
     if not allowed:
-        raise HTTPException(403, "This user has not agreed to this purpose")
+        raise HTTPException(403, NO_CONSENT)
 
     # "values" holds real PII. It lives only in this function, so it is gone when the
     # request ends. If masking fails, the error stops us here, before the LLM is called.
@@ -216,8 +235,13 @@ def chat_completions(request: ChatRequest, user_id: UserId, purpose: Purpose):
     ]
 
     # Saved before the call. If saving fails, nothing is sent, so no call goes unrecorded.
+    # We ask for consent again, because the user may have been erased during the masking.
     with pool.connection() as connection:
-        call_id = log_call(connection, user_id, purpose, "started", values)
+        allowed = check_consent(connection, user_id, purpose)
+        if allowed:
+            call_id = log_call(connection, user_id, purpose, "started", values)
+    if not allowed:
+        raise HTTPException(403, NO_CONSENT)
 
     try:
         text, finish_reason = ask_llm(llm, settings.llm_model, masked_messages)

@@ -38,5 +38,5 @@ def running_app():
 def database(running_app):
     """A connection to the test database, with empty tables. Needs postgres-test to run."""
     with psycopg.connect(**main.pool.kwargs, autocommit=True) as connection:
-        connection.execute("TRUNCATE consents, calls")
+        connection.execute("TRUNCATE consents, calls, receipts")
         yield connection

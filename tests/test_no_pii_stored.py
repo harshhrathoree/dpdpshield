@@ -1,4 +1,4 @@
-"""Proves that nothing from a message ends up in the database."""
+"""Proves that nothing from a message ends up in the database, and that an erased user is gone."""
 
 import httpx2
 import psycopg
@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from eval.fill_values import load_messages
 from shield import main
+from shield.consent import give_consent
 from shield.llm_client import make_client
 
 HEADERS = {
@@ -83,6 +84,15 @@ def test_nothing_from_a_message_is_stored(used_database):
             assert isinstance(count, int)
 
 
+def test_erased_user_is_in_no_table(used_database):
+    give_consent(used_database, "user-2", "loan_support")
+    assert "user-1" in everything_in(used_database)
+    assert client.delete("/users").status_code == 200
+    stored = everything_in(used_database)
+    assert "user-1" not in stored
+    assert "user-2" in stored
+
+
 def test_no_new_column_without_thinking(database):
     # If this fails, you added a column. Make sure it can't hold PII, then add it here.
     columns = database.execute(
@@ -103,4 +113,8 @@ def test_no_new_column_without_thinking(database):
         ("consents", "purpose"),
         ("consents", "given_at"),
         ("consents", "withdrawn_at"),
+        ("receipts", "id"),
+        ("receipts", "erased_at"),
+        ("receipts", "consents"),
+        ("receipts", "calls"),
     ]
