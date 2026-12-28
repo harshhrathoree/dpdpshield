@@ -369,3 +369,8 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 - **Why:** Neon has no region in India, and Singapore is the nearest. The server asks the database several times for each message, so they should be close to each other. Vercel's default is Washington.
 - **How:** `vercel.json` sets the region. It also says that this is a FastAPI app, because Vercel didn't recognise it: the dry run said "Other".
 - We use Neon's direct address, not the one with `-pooler`. The app gives each connection a time limit of 5 seconds when it starts, and Neon's pooler doesn't keep that setting for one user only.
+
+## 86. Say exactly which script the AI should use (2026-12-29, subtask 7.6)
+- **Why:** "the language and script of the user" was too vague. The model answered Hinglish in Hindi script, which many people who type Hinglish don't expect.
+- **How:** the instruction now names the case, gives an example in English letters, and allows Devanagari only if the user writes it.
+- **Cost:** the instruction is a little longer, and an LLM can still ignore it.

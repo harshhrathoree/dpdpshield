@@ -2,7 +2,7 @@
 
 How DPDP Shield fits together. We update this file at the end of every phase.
 
-## What exists today (after Phase 6)
+## What exists today (after Phase 7)
 
 ```
 Your app
@@ -59,6 +59,27 @@ compose.yaml  -->  app (built from the Dockerfile)  -->  postgres  -->  a volume
 
 Both can be reached only from this computer. The settings come from `.env` when the app starts, and are not in the image. GitHub runs the tests after every push (`.github/workflows/tests.yml`).
 
+## The online demo
+
+A second, small app in `demo/`, at https://dpdpshield-tau.vercel.app. It calls the functions of `shield/main.py` directly, so the steps above are the same. The proxy's own addresses don't exist there.
+
+```
+Browser  -->  Vercel, Singapore: demo/main.py  -->  shield/  -->  Neon, Singapore (Postgres)
+(page.html, page.css, page.js)                              -->  Groq, USA (the LLM)
+```
+
+| Address | Job |
+|---|---|
+| `GET /` | The page |
+| `POST /demo/preview` | Show the masked text. Saves nothing, sends nothing on |
+| `POST /demo/send` | Needs the visitor's consent. Masks, asks the LLM, returns the reply |
+| `GET /demo/stored` | Every row about this visitor |
+| `DELETE /demo/me` | Erase this visitor, and return a receipt |
+
+- A random ID in a cookie says who the visitor is. Scripts can't read it.
+- `demo/limits.py` allows 5 messages a day for each visitor and 90 for everyone, and deletes the demo's rows after one day.
+- The keys are in Vercel's settings. A new version goes online with `npx vercel deploy --prod`.
+
 ## Parts
 
 | File | Job | Status |
@@ -76,6 +97,9 @@ Both can be reached only from this computer. The settings come from `.env` when 
 | `compose.yaml` | Start the app and Postgres in Docker | Built |
 | `.github/workflows/tests.yml` | Run the tests on GitHub | Built |
 | `shield/erasure.py` | Delete a user, and write a receipt | Built |
+| `demo/main.py`, `demo/limits.py` | The online demo: addresses, limits, cleanup | Built |
+| `demo/page.html`, `.css`, `.js` | The page | Built |
+| `vercel.json`, `.vercelignore` | How Vercel runs the demo, and which files it gets | Built |
 | `eval/` | Measure how much PII we catch | Built. The exam was used on 2026-12-28 |
 
 ## Where personal data can be

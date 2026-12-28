@@ -958,3 +958,17 @@ curl https://dpdpshield-tau.vercel.app/demo/preview -H 'content-type: applicatio
 - **Not tested yet:** the live page in a real browser and on a phone, the wait after a quiet period, and the message at Groq's limit. All belong to 7.6.
 
 To put a new version online: `npx vercel deploy --prod`
+
+## 7.6 The live link (2026-12-29): PASSED
+
+**Why:** this is what visitors get, so we tested the public link itself, with made-up data and real Groq answers.
+
+To repeat it, open https://dpdpshield-tau.vercel.app and make one whole visit: preview, consent, answer, stored rows, erase.
+
+- **In Chrome and WebKit** (the engine of Safari), on a computer-sized and a phone-sized screen: all 10 checks passed in both.
+- **Wrong script, fixed:** all 3 Hinglish messages were answered in Hindi script. With a clearer instruction, all 3 came back in English letters, and the English and Hindi messages stayed right. That is 5 messages, so it can still go wrong sometimes.
+- **After 7 quiet minutes,** the first answer took 1.0 seconds, and the next one 0.3. Measured once. After a longer break it may take more.
+- **Vercel's log:** our requests were there, but no typed text.
+- **The two limit messages,** on our own computer: when Groq refuses, the page says "The AI is busy". After 90 messages in a day, it says that the limit is reached. The preview still works then.
+- **All 565 automated tests passed.**
+- **Not tested:** a real phone, many visitors at once on the live link, and Groq's real daily limit.

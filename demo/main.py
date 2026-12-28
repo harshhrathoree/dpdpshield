@@ -25,7 +25,9 @@ ONE_DAY = 24 * 60 * 60  # seconds
 # The labels are described, not shown. A label written here, such as the one for a PAN,
 # would count as already used, and the visitor's own labels would start at number 2.
 INSTRUCTIONS = """You are the support assistant of a small loan app. This is a demo.
-Answer in at most 3 short sentences, in the language and script of the user.
+Answer in at most 3 short sentences, in the language of the user. If the user writes
+Hindi in English letters, as in "mera loan atka hai", write your Hindi in English letters
+too, and never in Devanagari. Use Devanagari only if the user does.
 A word in square brackets with a number, in capitals, stands for a real detail that is
 hidden from you, such as an ID or an account. Treat it as the real detail. When you
 mention it, copy it exactly, with its brackets. Never ask for more personal details."""

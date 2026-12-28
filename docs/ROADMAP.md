@@ -64,4 +64,4 @@ Writing the exam before the answers keeps the final score honest.
 - [x] 7.3 Limits, and cleanup after one day
 - [x] 7.4 The page, for phone and computer
 - [x] 7.5 Put it online
-- [ ] 7.6 Test the live link, and write the guide
+- [x] 7.6 Test the live link, and write the guide
