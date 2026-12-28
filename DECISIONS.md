@@ -98,3 +98,76 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 
 ## 25. Record who wrote each exam message (2026-12-28, subtask 1.4)
 - **Why:** the AI assistant that wrote 290 of the 360 messages also writes the detector, so its messages may be easier for that detector. The 70 written by a person are a useful cross-check, and we can score them separately.
+
+## 26. Find a PAN or IFSC even when other text touches it (2026-12-28, subtask 2.1)
+- **Why:** people forget spaces ("panABCPK1234F"), and a GSTIN, the tax number of a business, contains the owner's whole PAN.
+- **Cost:** a username such as `kumar1990k` has the shape of a PAN, so it is found too.
+
+## 27. A PAN or IFSC with gaps must be in capitals (2026-12-28, subtask 2.1)
+- **Why:** in small letters, ordinary Hinglish has the same shape: "total 5000 h" means "the total is 5000".
+- **Cost:** we miss "abcpk 1234 f". We look at this again in 2.9.
+
+## 28. Accept a mistyped Aadhaar when the word is close by (2026-12-28, subtask 2.2)
+- **Why:** one wrong digit fails the checksum, but the other 11 digits would still reach the LLM.
+- "Close by" means within 50 characters. We chose this number by judgment; in the one practice message with a mistyped Aadhaar, the word is about 30 characters away.
+- **Cost:** "aadhar nahi mila, order 784512369012" hides the order number too.
+
+## 29. Allow other numbers next to an Aadhaar (2026-12-28, subtask 2.2)
+- **Why:** in "otp 4829 2345 6789 0124", refusing numbers with neighbours would miss the real Aadhaar.
+- **Cost:** part of a longer number, such as a bank account written in groups, can pass by luck. Subtasks 2.5 and 2.6 will deal with this.
+
+## 30. Treat any 10 digits starting with 6 to 9 as a phone number (2026-12-28, subtask 2.3)
+- **Why:** people often send a number with no word such as "mobile" near it. A missed phone number is worse than a hidden order number.
+- **Cost:** a 10-digit order number starting with 6 to 9 is hidden too.
+
+## 31. Skip a PNR, but only right after the word "pnr" (2026-12-28, subtask 2.3)
+- **Why:** a train PNR also has 10 digits, and only the word before it tells the two apart.
+- **Rejected:** also skipping numbers after "order". It would miss "order 9876543210 pe call karke dena" ("deliver the order after calling 9876543210").
+
+## 32. Accept UPI handles we don't know, but only when joined (2026-12-28, subtask 2.4)
+- A handle is the part after the @, such as `okaxis`.
+- **Why:** new handles keep appearing, so a list alone would miss them. With spaces around the @, an unknown word could be anything ("meeting @ office"), so there we need a known handle.
+- **Cost:** `Neha@home`, perhaps a password, is found as a UPI ID.
+
+## 33. Take the list of handles from Wikipedia (2026-12-28, subtask 2.4)
+- **Why:** NPCI, which runs UPI, has an official page, but its website refused our automated request.
+- **Rejected:** using only the 8 handles in `eval/fill_values.py`. The exam uses the same 8, so the detector would look better than it is.
+- **Cost:** the list may be incomplete. Compare it with NPCI's page by hand before the release.
+
+## 34. An account number needs a clue close by (2026-12-28, subtask 2.5)
+- **Why:** it has no checksum and no fixed length, so the digits alone prove nothing. Without a clue, every order or transaction number would be hidden.
+- The clue is an account word, or an IFSC, within 50 characters. People often send an account and an IFSC with no other words.
+- **Cost:** an account number sent alone is missed.
+
+## 35. Accept 9 to 18 digits (2026-12-28, subtask 2.5)
+- **Why:** several banks and payment companies give this range. We found no official rule: an old RBI committee report says each bank chooses its own length.
+- For numbers typed in groups there is no upper limit. Hiding a few digits too many is better than leaving some visible.
+
+## 36. The longer match wins, and leftovers are hidden (2026-12-28, subtask 2.6)
+- **Why:** a UPI ID beats the phone number inside it. In "85000 98765 43210" we can't tell which 10 digits are the phone number, so we hide all of it.
+- In a tie, the more certain type wins: a passed checksum or a fixed shape beats a word close by.
+- **Cost:** a number next to PII is sometimes hidden too, such as the 15 in "2345 6789 0124 15 din".
+- **Cost:** a 10-digit account number starting with 6 to 9 is labelled as a phone number. It is still hidden.
+
+## 37. Mask all messages of a request together (2026-12-28, subtask 2.7)
+- **Why:** the same value gets the same label everywhere, so the LLM can tell that two messages are about the same PAN.
+- "Same" means typed the same way. `2345 6789 0124` and `234567890124` get two labels, so that each one is restored exactly as it was typed.
+- If a user typed `[PAN_1]` themselves, we skip that label. Otherwise the reply could put a real PAN where they only wrote those letters.
+
+## 38. Accept labels the LLM copied slightly wrong (2026-12-28, subtask 2.8)
+- `[pan_1]`, `[PAN 1]` and `PAN_1` all count as `[PAN_1]`. Otherwise the user would see a label instead of their own number.
+- **Rejected:** "PAN 1" without brackets, because it could be ordinary text.
+- A label we never gave out stays as it is. Guessing could show the wrong person's data.
+
+## 39. Score "hidden" as well as recall (2026-12-28, subtask 2.9)
+- Recall counts a value only if the type and the place are exactly right. "Hidden" asks only whether any letter or digit stayed visible.
+- **Why:** an account labelled as a phone number is a mistake, but not a leak. One number for both would mix up two different problems.
+
+## 40. An account word beats a lucky checksum (2026-12-28, subtask 2.9)
+- An Aadhaar has two clues: the checksum and the word "aadhaar" close by. With both, it wins a tie. With only one, an account word close by wins.
+- **Why:** 1.8% of the bank accounts in our refilled practice messages were labelled as Aadhaar, because 12-digit account numbers sometimes pass the checksum by luck.
+- **Cost:** a real Aadhaar next to the word "account", without the word "aadhaar", is labelled as an account. It is still hidden.
+
+## 41. Fix four known leaks, and leave the others (2026-12-28, subtask 2.9)
+- **Fixed:** a PAN in small letters with gaps, `kavita49 @ybl`, dots between groups, and an Aadhaar with a digit missing or added.
+- **Left:** cases where a fix would hide too much ordinary text, such as an account number with no clue. They are listed in `docs/TESTING.md`.

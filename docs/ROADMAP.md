@@ -17,15 +17,15 @@ Writing the exam before the answers keeps the final score honest.
 - [x] 1.4 Test messages, then frozen: 300 Hinglish and Hindi, 60 English
 
 ## Phase 2: Detect and mask
-- [ ] 2.1 PAN and IFSC
-- [ ] 2.2 Aadhaar
-- [ ] 2.3 Phone
-- [ ] 2.4 UPI ID
-- [ ] 2.5 Bank account
-- [ ] 2.6 Overlapping matches
-- [ ] 2.7 Mask values with labels
-- [ ] 2.8 Restore values in replies
-- [ ] 2.9 Measure on the development messages and fix misses
+- [x] 2.1 PAN and IFSC
+- [x] 2.2 Aadhaar
+- [x] 2.3 Phone
+- [x] 2.4 UPI ID
+- [x] 2.5 Bank account
+- [x] 2.6 Overlapping matches
+- [x] 2.7 Mask values with labels
+- [x] 2.8 Restore values in replies
+- [x] 2.9 Measure on the development messages and fix misses
 
 ## Phase 3: The proxy
 - [ ] 3.1 LLM client

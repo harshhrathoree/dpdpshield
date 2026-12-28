@@ -2,7 +2,7 @@
 
 How DPDP Shield fits together. We update this file at the end of every phase.
 
-## What exists today (after Phase 1)
+## What exists today (after Phase 2)
 
 ```
 Browser or app  -->  Uvicorn (web server)  -->  shield/main.py  -->  GET /health
@@ -12,15 +12,23 @@ Browser or app  -->  Uvicorn (web server)  -->  shield/main.py  -->  GET /health
 
 `main.py` loads the settings first. If they are missing or wrong, the app doesn't start.
 
-Separate from the app, we have the material for measuring it:
+Masking and restoring work too, but the app doesn't use them yet. Phase 3 connects them.
 
 ```
-eval/messages_*.jsonl  -->  eval/fill_values.py  -->  messages + answer key
-(templates)                       |
-                          shield/checksum.py
+messages     -->  masking.py: mask()     -->  masked messages + (label -> real value)
+                      |
+                  detectors.py  -->  checksum.py
+
+LLM's reply  -->  masking.py: restore()  -->  reply with real values
 ```
 
-The detector that will be measured comes in Phase 2.
+Separate from the app, we measure the detector:
+
+```
+eval/messages_*.jsonl  -->  eval/fill_values.py  -->  messages + answer key  -->  eval/score.py
+(templates)                                                                            |
+                                                                             shield/detectors.py
+```
 
 ## The finished design
 
@@ -46,14 +54,14 @@ If step 2, 3 or 4 fails, nothing is sent to the LLM. This is called **failing cl
 |---|---|---|
 | `shield/config.py` | Read and check settings | Built |
 | `shield/main.py` | Web addresses, and the order of the steps above | Health check only |
-| `shield/checksum.py` | Check Aadhaar's last digit | Built, used by the detector from Phase 2 |
-| `shield/detectors.py` | Find PII in text | Phase 2 |
-| `shield/masking.py` | Swap PII for labels, and back again | Phase 2 |
+| `shield/checksum.py` | Check Aadhaar's last digit | Built |
+| `shield/detectors.py` | Find PII in text | Built, not connected to the app yet |
+| `shield/masking.py` | Swap PII for labels, and back again | Built, not connected to the app yet |
 | `shield/llm_client.py` | Call the LLM | Phase 3 |
 | `shield/database.py`, `shield/schema.sql` | Connect to Postgres; define the tables | Phase 4 |
 | `shield/consent.py` | Give, withdraw and check consent | Phase 4 |
 | `shield/erasure.py` | Delete a user | Phase 5 |
-| `eval/` | Measure how much PII we catch | Messages built; scoring comes in Phase 2 |
+| `eval/` | Measure how much PII we catch | Built. The exam runs in Phase 6 |
 
 ## Where personal data can be
 
