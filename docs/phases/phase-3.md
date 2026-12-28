@@ -7,7 +7,7 @@
 - [x] 3.1 LLM client
 - [x] 3.2 `POST /v1/chat/completions`
 - [x] 3.3 API key check
-- [ ] 3.4 Refuse anything we can't mask safely
+- [x] 3.4 Refuse anything we can't mask safely
 - [ ] 3.5 Clear errors, with no PII in server logs
 - [ ] 3.6 One real LLM call
 
@@ -85,12 +85,12 @@
 - `["choices"][0]["message"]["content"]` is where OpenAI's format puts the text.
 - `finish_reason` says why the LLM stopped: `"stop"` means it was finished, and `"length"` means the reply was cut off. `.get` gives `None` if the LLM didn't send one.
 
-## `shield/main.py` (3.2 and 3.3)
+## `shield/main.py` (3.2 to 3.4)
 
 **What it does:** connects all the parts. One request goes through these steps:
 
 ```
-app  -->  check the key  -->  check the form  -->  mask()  -->  ask_llm()  -->  restore()  -->  app
+app  -->  check the size  -->  check the key  -->  check the form  -->  mask()  -->  ask_llm()  -->  restore()  -->  app
 ```
 
 ### The API key (3.3)
@@ -121,17 +121,33 @@ This line protects the address. If `check_api_key` raises an error, `chat_comple
 
 ```python
 class Message(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     role: Literal["system", "user", "assistant"]
     content: str
 
 
 class ChatRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     messages: list[Message] = Field(min_length=1)
+    model: str | None = None
+    stream: Literal[False] | None = None
 ```
 
 - `BaseModel` comes from Pydantic. FastAPI compares each request with it, and answers 422 ("I can't use this") if it doesn't fit.
 - `Literal` allows only the listed words. `system` holds the app's instructions, `user` is the person, and `assistant` is an earlier reply of the LLM.
 - `min_length=1` refuses an empty list.
+- `extra="forbid"` (3.4) refuses fields we didn't list. Without it, Pydantic ignores them silently.
+- `model` is accepted but not used, and `stream` may only be `false`.
+
+### The size limit (3.4)
+
+```python
+app = FastAPI(title="DPDP Shield", max_body_size=MAX_REQUEST_BYTES)
+```
+
+FastAPI stops reading after 100,000 bytes and answers 413.
 
 ### `chat_completions(request)`
 
@@ -152,6 +168,38 @@ class ChatRequest(BaseModel):
 
 The answer has the same form as OpenAI's own, so an existing app only needs to change its address.
 
+## Two leaks closed (3.4)
+
+### `find_everywhere(texts)` in `shield/masking.py`
+
+An account number is only recognised with a clue such as "account" close by. So we now work in two rounds:
+
+1. Search every message as before, and remember each value we find.
+2. Search all messages again for exactly those values, with or without a clue.
+
+```python
+    known = {
+        plain(match["value"]).translate(TO_CORE): match["type"]
+        for matches in found
+        for match in matches
+    }
+```
+
+- `TO_CORE` turns a value into its core: small letters, without spaces, dashes or dots. So `1234-5678 901` and `12345678901` count as the same number.
+- `find_repeats` looks for these cores. The list `positions` remembers where each character was in the real text, so we hide the right place.
+- `settle_overlaps` from Phase 2 then makes sure that no two matches share a character.
+
+### `plain(text)` in `shield/detectors.py`
+
+```python
+def plain(text):
+    return text.translate(PLAIN)
+```
+
+- `translate` swaps single characters, using a table. Ours turns odd spaces and dashes into plain ones.
+- One character always becomes one character, so every position stays the same.
+- We only use the plain text for searching. The value itself comes from the original text, so restoring gives it back exactly.
+
 ## New terms
 
 - **Client:** code that sends requests to a server.
@@ -165,3 +213,6 @@ The answer has the same form as OpenAI's own, so an existing app only needs to c
 - **Endpoint:** one address of a server, such as `POST /v1/chat/completions`.
 - **Fixture:** a function that prepares something for a test, such as the pretend LLM.
 - **End-to-end test:** a test of the whole path, from the app to the LLM and back.
+- **413:** the status code for "your request is too big".
+- **422:** the status code for "I understand the request, but it doesn't have the right form".
+- **Non-breaking space:** a space that looks normal but is a different character. Websites use it to keep a number on one line.

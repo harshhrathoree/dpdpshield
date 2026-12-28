@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from shield.config import Settings
 from shield.llm_client import ask_llm, make_client
@@ -17,7 +17,11 @@ from shield.masking import mask, restore
 # instead of causing a confusing error on the first request.
 settings = Settings()
 
-app = FastAPI(title="DPDP Shield")
+# Checking a very long message for PII takes seconds, so we refuse requests over
+# 100,000 bytes with status 413. A plain English letter is 1 byte, a Hindi one is 3.
+MAX_REQUEST_BYTES = 100_000
+
+app = FastAPI(title="DPDP Shield", max_body_size=MAX_REQUEST_BYTES)
 
 llm = make_client(settings)
 
@@ -38,6 +42,9 @@ def check_api_key(sent: Annotated[HTTPAuthorizationCredentials, Depends(bearer)]
 
 
 class Message(BaseModel):
+    # An unknown field could hold PII, or ask for something we don't do, so we refuse it.
+    model_config = ConfigDict(extra="forbid")
+
     role: Literal["system", "user", "assistant"]
     content: str
 
@@ -45,7 +52,13 @@ class Message(BaseModel):
 class ChatRequest(BaseModel):
     """What an app sends us. FastAPI refuses a request that doesn't fit this form."""
 
+    model_config = ConfigDict(extra="forbid")
+
     messages: list[Message] = Field(min_length=1)
+    # OpenAI's library always sends a model name. We accept it, but use our own setting.
+    model: str | None = None
+    # Some apps say "no streaming" themselves. That is fine, because we don't stream.
+    stream: Literal[False] | None = None
 
 
 @app.get("/health")

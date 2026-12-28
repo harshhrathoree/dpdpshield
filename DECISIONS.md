@@ -202,3 +202,16 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 49. Only `/health` and the API docs pages work without a key (2026-12-28, subtask 3.3)
 - `/health` says only "ok". The pages at `/docs` describe the addresses, which are public on GitHub anyway.
 - A test tries every address of the app without a key, so a new one can't be left open by mistake.
+
+## 50. Refuse fields we don't know (2026-12-28, subtask 3.4)
+- **Why:** a field such as `user` could hold PII, and a field such as `stream` asks for something we don't do. Before, both were dropped without a word.
+- **Cost:** apps that send common options, such as `temperature` or `max_tokens`, get status 422 until we support them.
+- **Accepted:** `model`, because OpenAI's library always sends it, and `stream: false`.
+
+## 51. At most 100,000 bytes per request (2026-12-28, subtask 3.4)
+- **Why:** the most awkward request of that size took 2.13 seconds to check, and an ordinary one 0.08. Longer ones would let one app keep the server busy.
+- **Cost:** a very long chat is refused with status 413. A Hindi letter takes 3 bytes, so Hindi reaches the limit after about 33,000 letters.
+
+## 52. A value found once is hidden in the whole request (2026-12-28, subtask 3.4)
+- **Why:** "mera account 12345678901 hai" was masked, but the next message, "12345678901 galat hai", went to the LLM as it was.
+- **Cost:** if we take an order number for an account number once, it is hidden everywhere in that request.

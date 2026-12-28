@@ -426,3 +426,18 @@ def test_practice_messages_match_the_answer_key():
     # Every value found, in the right place, and nothing else. Never use the exam here.
     for message in load_messages("eval/messages_dev.jsonl"):
         assert find_pii(message["text"]) == message["answers"], message["id"]
+
+
+@pytest.mark.parametrize(
+    "gap", ["\u00a0", "\u2009", "\u202f", "\u200b", "\u2060", "\ufeff", "\u2011", "\u2013", "\u2212"]
+)
+@pytest.mark.parametrize(
+    "parts, pii_type",
+    [(["98765", "43210"], "PHONE"), (["ABCPK", "1234F"], "PAN"), (["2345", "6789", "0124"], "AADHAAR")],
+)
+def test_odd_spaces_and_dashes_are_found(gap, parts, pii_type):
+    value = gap.join(parts)
+    # The value keeps its odd characters, so that restoring gives back the same text.
+    assert find_pii(f"dekho {value} hai") == [
+        {"type": pii_type, "start": 6, "end": 6 + len(value), "value": value}
+    ]

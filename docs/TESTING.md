@@ -418,3 +418,35 @@ uv run pytest tests/test_main.py -v
 - **Do the tests catch mistakes?** We broke the code in 12 ways in a temporary copy. All 12 were caught.
 - **Good to know:** a request that is not valid JSON gets 422 even without a key, because FastAPI reads the text first. The answer reveals nothing, and the LLM is not called.
 - **Not covered:** nothing limits how many keys someone may try. A random key of 43 characters can't be guessed in practice.
+
+## 3.4 Refuse anything we can't mask safely (2026-12-28): PASSED
+
+**Why:** we should say no clearly instead of ignoring something, or letting it through unmasked.
+
+```bash
+uv run pytest tests/test_main.py tests/test_masking.py tests/test_detectors.py -v
+```
+
+- **Result:** 453 tests passed in the whole project. The practice score didn't change.
+- **Refused without calling the LLM:** unknown fields (422) and requests over 100,000 bytes (413).
+
+**Two leaks we found and fixed:**
+
+| Message | Before | Now |
+|---|---|---|
+| `mera account 12345678901 hai`, then `12345678901 galat hai kya?` | The second number was visible | Both are `[ACCOUNT_1]` |
+| `98765 43210` with a non-breaking space, a long dash or an invisible character in the gap | Visible | `[PHONE_1]` |
+
+- **With a real server and OpenAI's own library:** the pretend LLM saw only labels in both cases, and the server log had no PII.
+- **Random requests:** in 60,494 requests built from random pieces, no value we had found stayed visible anywhere, and restoring always gave back the same text.
+- **Do the tests catch mistakes?** We broke the code in 27 ways. Five went unnoticed at first. We added tests for four. The fifth showed that a condition wasn't needed, so we removed it.
+- **Speed:** 100,000 awkward characters took 2.13 seconds, and 100,000 ordinary ones 0.08.
+
+**Still not covered:**
+
+| Case | What happens |
+|---|---|
+| A number split over two lines, or by a tab | Not found |
+| An account number with no clue anywhere in the request | Not found |
+| Names, addresses and dates of birth | Not looked for |
+| A refused request | The 422 answer repeats the refused part to the app that sent it. 3.5 looks at this |

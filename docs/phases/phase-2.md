@@ -47,6 +47,8 @@ Separately, `eval/score.py` runs `find_pii()` on the practice messages and compa
 
 ## `shield/detectors.py` (2.1 to 2.6, and 2.9)
 
+> Subtask 3.4 changed this file a little. The code below is from the end of Phase 2. See [Phase 3](phase-3.md).
+
 **What it does:** finds PII in a message and says exactly where it is.
 
 **The main idea:** the less a value proves about itself, the more help we need from the words around it.
@@ -350,6 +352,8 @@ The result has the same form as the answer key from Phase 1, so the two can be c
 ---
 
 ## `shield/masking.py` (2.7 and 2.8)
+
+> Subtask 3.4 changed this file a little. The code below is from the end of Phase 2. See [Phase 3](phase-3.md).
 
 **What it does:** swaps PII for labels, and back again.
 

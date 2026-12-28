@@ -165,6 +165,55 @@ def test_wrong_form_is_refused_without_calling_the_llm(llm, body):
     assert llm.received == []
 
 
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"stream": True},
+        {"tools": []},
+        {"temperature": 0.5},
+        {"user": "ABCPK1234F"},
+        {"metadata": {"pan": "ABCPK1234F"}},
+    ],
+)
+def test_unknown_field_is_refused_without_calling_the_llm(llm, extra):
+    body = {"messages": [{"role": "user", "content": "hello"}]} | extra
+    assert client.post("/v1/chat/completions", json=body).status_code == 422
+    assert llm.received == []
+
+
+def test_unknown_field_in_a_message_is_refused(llm):
+    message = {"role": "user", "content": "hello", "name": "ABCPK1234F"}
+    response = client.post("/v1/chat/completions", json={"messages": [message]})
+    assert response.status_code == 422
+    assert llm.received == []
+
+
+def test_model_name_and_no_streaming_are_accepted(llm):
+    body = {"messages": [{"role": "user", "content": "hello"}], "model": "any", "stream": False}
+    assert client.post("/v1/chat/completions", json=body).status_code == 200
+    # Neither is passed on: our own settings choose the model.
+    assert llm.received == [{"model": "fake-model", "messages": body["messages"]}]
+
+
+@pytest.mark.parametrize("too_many_bytes, status", [(0, 200), (1, 413)])
+def test_too_long_request_is_refused(llm, too_many_bytes, status):
+    start, end = b'{"messages": [{"role": "user", "content": "', b'"}]}'
+    letters = main.MAX_REQUEST_BYTES - len(start) - len(end) + too_many_bytes
+    response = client.post(
+        "/v1/chat/completions",
+        content=start + b"a" * letters + end,
+        headers={"Content-Type": "application/json"},
+    )
+    assert response.status_code == status
+    assert len(llm.received) == (1 if status == 200 else 0)
+
+
+def test_value_is_hidden_even_where_it_has_no_clue(llm):
+    chat(("user", "mera account 12345678901 hai"), ("user", "12345678901 galat hai kya?"))
+    sent = [message["content"] for message in llm.received[0]["messages"]]
+    assert sent == ["mera account [ACCOUNT_1] hai", "[ACCOUNT_1] galat hai kya?"]
+
+
 def test_no_practice_value_reaches_the_llm(llm):
     # Never use the exam here.
     for message in load_messages("eval/messages_dev.jsonl"):
