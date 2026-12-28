@@ -335,3 +335,11 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 78. Check who the database is, not only encrypt (2026-12-28, subtask 7.1)
 - **Why:** over the internet, encryption alone doesn't help if the other side is an impostor. `verify-full` also checks the server's certificate and its name.
 - **How:** we tested it against Neon's public address with made-up login details. With the database library's own certificate path, even the real server was refused. With the computer's path, the real server was accepted, and a wrong server name was refused.
+
+## 79. The demo is an app of its own (2026-12-28, subtask 7.2)
+- **Why:** the proxy's addresses are not on the public website at all, so nobody can try to guess its key there. The demo calls the proxy's functions directly, so it still runs the same consent check, masking, log and erasure.
+- **Rejected:** letting the page call the proxy. The browser would then need the API key, and every visitor could read it.
+
+## 80. Show first, then send (2026-12-28, planning)
+- **Why:** visitors will type real data, whatever we write above the box, and our detector misses some of it. So they see exactly what the LLM would get, before anything is sent or saved.
+- **Rejected:** letting them pick ready-made messages only. Then nobody could really try it.

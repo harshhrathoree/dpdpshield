@@ -889,3 +889,17 @@ uv run pytest tests/test_database.py tests/test_llm_client.py tests/test_main.py
 - **Result:** 532 tests passed in the whole project.
 - **No silent fallback:** if encryption is switched on and the database can't encrypt, the app refuses to connect.
 - **Nothing changes** for people who use Docker: all new settings are optional.
+
+## 7.2 The demo's server part (2026-12-28): PASSED
+
+**Why:** strangers will use this, so every promise on the page needs a test.
+
+```bash
+uv run pytest tests/test_demo.py -v
+```
+
+- **Preview:** saves nothing, sends nothing, and even works without a database.
+- **Send:** only with the visitor's consent. The LLM gets exactly the text that the preview showed.
+- **Visitors are kept apart:** they see and erase only their own rows.
+- **No key to guess:** the proxy's addresses answer 404 on the demo.
+- **Do the tests catch mistakes?** We broke the code in 9 ways. All were caught.
