@@ -707,3 +707,103 @@ uv run pytest tests/test_no_pii_stored.py -v
 - The first 0 only means that Postgres hadn't written the tables to disk yet.
 - An SQL dump, Postgres's own log and our server log didn't contain the ID at any point we checked, which was right after erasing.
 - Someone who can read the raw files could find the ID until Postgres overwrites it. The commands to clean the tables are in the Phase 5 guide.
+
+## 6.1 The exam (2026-12-28): target reached, but bank accounts are weak
+
+**Why:** the practice score of 100% proves little, because we built the detector on those messages. These 360 are new to it.
+
+```bash
+uv run python -m eval.score eval/messages_test.jsonl
+```
+
+- **Run once,** with the detector of commit `d942615`, unchanged. The rules were committed first (decision 72).
+- **Hidden:** no letter or digit of the value stays visible, even if the label is wrong. This is what protects the user.
+- **Recall:** found in exactly the right place, with the right label.
+- **Precision:** of everything we masked, how much was right.
+
+**Hinglish and Hindi: 300 messages**
+
+| Type | Values | Hidden | Recall | Precision |
+|---|---|---|---|---|
+| AADHAAR | 50 | 100.0% | 98.0% | 98.0% |
+| PAN | 52 | 100.0% | 98.1% | 98.1% |
+| PHONE | 54 | 100.0% | 100.0% | 96.4% |
+| UPI | 51 | 100.0% | 100.0% | 100.0% |
+| ACCOUNT | 52 | 80.8% | 78.8% | 97.6% |
+| IFSC | 52 | 100.0% | 100.0% | 98.1% |
+
+**English: 60 messages**
+
+| Type | Values | Hidden | Recall | Precision |
+|---|---|---|---|---|
+| AADHAAR | 11 | 100.0% | 100.0% | 100.0% |
+| PAN | 11 | 100.0% | 100.0% | 100.0% |
+| PHONE | 11 | 100.0% | 100.0% | 91.7% |
+| UPI | 10 | 100.0% | 100.0% | 100.0% |
+| ACCOUNT | 11 | 72.7% | 72.7% | 100.0% |
+| IFSC | 10 | 100.0% | 100.0% | 100.0% |
+
+**Target: 97% recall on Aadhaar, PAN and UPI, in both groups. Reached.** The lowest of the six numbers is 98.0%.
+
+**Bank accounts:** 13 of 63 leaked, in both groups together. We had no target for them, but this is a real weakness.
+
+**By language and by author**
+
+**Only Hinglish: 265 messages**
+
+| Type | Values | Hidden | Recall | Precision |
+|---|---|---|---|---|
+| AADHAAR | 44 | 100.0% | 97.7% | 97.7% |
+| PAN | 45 | 100.0% | 97.8% | 97.8% |
+| PHONE | 47 | 100.0% | 100.0% | 95.9% |
+| UPI | 45 | 100.0% | 100.0% | 100.0% |
+| ACCOUNT | 47 | 78.7% | 76.6% | 97.3% |
+| IFSC | 46 | 100.0% | 100.0% | 97.9% |
+
+**Only Hindi: 35 messages**
+
+| Type | Values | Hidden | Recall | Precision |
+|---|---|---|---|---|
+| AADHAAR | 6 | 100.0% | 100.0% | 100.0% |
+| PAN | 7 | 100.0% | 100.0% | 100.0% |
+| PHONE | 7 | 100.0% | 100.0% | 100.0% |
+| UPI | 6 | 100.0% | 100.0% | 100.0% |
+| ACCOUNT | 5 | 100.0% | 100.0% | 100.0% |
+| IFSC | 6 | 100.0% | 100.0% | 100.0% |
+
+**Written by the AI: 290 messages**
+
+| Type | Values | Hidden | Recall | Precision |
+|---|---|---|---|---|
+| AADHAAR | 52 | 100.0% | 98.1% | 98.1% |
+| PAN | 59 | 100.0% | 98.3% | 98.3% |
+| PHONE | 53 | 100.0% | 100.0% | 94.6% |
+| UPI | 51 | 100.0% | 100.0% | 100.0% |
+| ACCOUNT | 52 | 90.4% | 88.5% | 97.9% |
+| IFSC | 55 | 100.0% | 100.0% | 98.2% |
+
+**Written by the owner: 70 messages**
+
+| Type | Values | Hidden | Recall | Precision |
+|---|---|---|---|---|
+| AADHAAR | 9 | 100.0% | 100.0% | 100.0% |
+| PAN | 4 | 100.0% | 100.0% | 100.0% |
+| PHONE | 12 | 100.0% | 100.0% | 100.0% |
+| UPI | 10 | 100.0% | 100.0% | 100.0% |
+| ACCOUNT | 11 | 27.3% | 27.3% | 100.0% |
+| IFSC | 7 | 100.0% | 100.0% | 100.0% |
+
+- **The AI's messages were easier,** as decision 25 feared. The same AI wrote them and the detector. It found 88.5% of the accounts in its own messages, and 27.3% in the owner's (3 of 11).
+
+**How sure are these numbers?** Not very, because the exam is small. If we could repeat it with other messages of the same kind, the true recall would probably be in this range (95% Wilson interval, all languages together):
+
+| Type | Recall | Likely range |
+|---|---|---|
+| Aadhaar | 60 of 61 | 91% to 100% |
+| PAN | 62 of 63 | 92% to 100% |
+| Phone | 65 of 65 | 94% to 100% |
+| UPI | 61 of 61 | 94% to 100% |
+| Account | 49 of 63 | 66% to 86% |
+| IFSC | 62 of 62 | 94% to 100% |
+
+So we reached 97% on this exam, but we can't promise 97% on real messages.

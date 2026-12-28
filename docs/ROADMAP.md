@@ -50,7 +50,7 @@ Writing the exam before the answers keeps the final score honest.
 - [x] 5.4 Prove the user is gone
 
 ## Phase 6: Final score and release
-- [ ] 6.1 Run the frozen test once, and score each language separately
+- [x] 6.1 Run the frozen test once, and score each language separately
 - [ ] 6.2 Study the misses
 - [ ] 6.3 Dockerfile and full Compose setup
 - [ ] 6.4 Tests run on every push

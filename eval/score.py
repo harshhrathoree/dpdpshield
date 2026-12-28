@@ -2,7 +2,8 @@
 
 uv run python -m eval.score eval/messages_dev.jsonl
 
-Don't run this on eval/messages_test.jsonl before Phase 6. That is the exam.
+eval/messages_test.jsonl is the exam. It was used on 2026-12-28, and docs/TESTING.md has
+the result under 6.1. Never tune the detector on it. A new detector needs a new exam.
 """
 
 import json
