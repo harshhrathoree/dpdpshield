@@ -2,7 +2,7 @@
 
 How DPDP Shield fits together. We update this file at the end of every phase.
 
-## What exists today (after Phase 4)
+## What exists today (after Phase 5)
 
 ```
 Your app
@@ -11,7 +11,8 @@ Your app
 1. Check size, API key, form and headers   -> 413 / 401 / 422 if bad
 2. Check consent for user + purpose        -> 403 if missing (the refusal is logged)
 3. Mask PII; keep label -> real value in memory for this request only
-4. Write the call log to Postgres (PII counts only, never message text)
+4. Check consent again, and in the same step write the call log to Postgres
+   (PII counts only, never message text)   -> 403 if the user was erased meanwhile
 5. Send the masked messages to the LLM     -> 502 if it fails
 6. Save the final status, put real values back into the reply, return it
 ```
@@ -25,13 +26,15 @@ Other addresses:
 | Address | Job | Key needed? |
 |---|---|---|
 | `POST /consents`, `DELETE /consents` | A user agrees to a purpose, or no longer agrees | Yes |
+| `DELETE /users` | Delete everything about a user, and return a receipt | Yes |
 | `GET /health` | The app is running | No |
 | `GET /ready` | The app can also reach the database | No |
 
 Which file does what:
 
 ```
-main.py  -->  consent.py, call_log.py  -->  database.py  -->  Postgres (compose.yaml)
+main.py  -->  consent.py, call_log.py,
+              erasure.py               -->  database.py  -->  Postgres (compose.yaml)
          -->  masking.py               -->  detectors.py  -->  checksum.py
          -->  llm_client.py            -->  the LLM
          -->  config.py                <--  .env
@@ -49,7 +52,6 @@ eval/messages_*.jsonl  -->  eval/fill_values.py  -->  messages + answer key  -->
 
 ## Still planned
 
-- **Phase 5:** `DELETE /users` removes everything about one user, and gives a receipt.
 - **Phase 6:** the exam, and the app itself in Docker.
 
 ## Parts
@@ -66,7 +68,7 @@ eval/messages_*.jsonl  -->  eval/fill_values.py  -->  messages + answer key  -->
 | `shield/consent.py` | Give, withdraw and check consent | Built |
 | `shield/call_log.py` | Record every call, without its content | Built |
 | `compose.yaml` | Start Postgres in Docker | Built |
-| `shield/erasure.py` | Delete a user | Phase 5 |
+| `shield/erasure.py` | Delete a user, and write a receipt | Built |
 | `eval/` | Measure how much PII we catch | Built. The exam runs in Phase 6 |
 
 ## Where personal data can be
@@ -78,7 +80,7 @@ eval/messages_*.jsonl  -->  eval/fill_values.py  -->  messages + answer key  -->
 | Server logs | No | No |
 | LLM provider | No, except anything the detector misses | No |
 
-Automated tests check what reaches Postgres, the server logs and the LLM provider. "Until erased" is still a plan, for Phase 5.
+Automated tests check what reaches Postgres, the server logs and the LLM provider. They also check that an erased user is in no table. Deleted rows stay in Postgres's raw files until it overwrites them. The [Phase 5 guide](phases/phase-5.md) says how to clean them.
 
 The user ID must not be personal data itself, so an ID that is mostly a phone number, PAN or Aadhaar is refused.
 

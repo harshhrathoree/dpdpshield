@@ -2,7 +2,7 @@
 
 A proxy that hides Indian personal data before it reaches an LLM (an AI model such as the ones behind chatbots).
 
-> **Status: being built in the open.** Today the proxy checks consent, masks six types of personal data, asks an LLM, puts the real values back in the reply, and records the call without its content. Erasing a user is planned, not built. Don't use it with real personal data yet. See the [roadmap](docs/ROADMAP.md).
+> **Status: being built in the open.** Today the proxy checks consent, masks six types of personal data, asks an LLM, puts the real values back in the reply, and records the call without its content. One call erases a user. The final accuracy score, and running the app itself in Docker, are planned, not done. Don't use it with real personal data yet. See the [roadmap](docs/ROADMAP.md).
 
 ## The problem
 
@@ -22,7 +22,7 @@ India's Digital Personal Data Protection (DPDP) Act covers how companies handle 
 
 ## The solution
 
-DPDP Shield sits between the app and the LLM, so every call gets the same protection. When finished, it will:
+DPDP Shield sits between the app and the LLM, so every call gets the same protection:
 
 1. **Check consent.** No consent for this purpose means the LLM is never called.
 2. **Mask personal data:** Aadhaar, PAN, phone, UPI ID, bank account and IFSC.
@@ -30,7 +30,7 @@ DPDP Shield sits between the app and the LLM, so every call gets the same protec
 4. **Restore real values** in the reply, so Rahul sees a normal answer.
 5. **Erase a user** with one call.
 
-Steps 1 to 4 work today. The LLM sees only this:
+All five work today. The LLM sees only this:
 
 > bhai mera loan atka hai, aadhar [AADHAAR_1], PAN [PAN_1], paisa [UPI_1] pe bhejna
 
@@ -91,6 +91,16 @@ docker compose exec postgres psql -U shield -c "SELECT * FROM calls"
 
 To withdraw consent, send the first command again with `DELETE` instead of `POST`.
 
+To erase everything about this user:
+
+```bash
+curl -s -X DELETE localhost:8000/users \
+  -H "Authorization: Bearer $(grep '^SHIELD_API_KEY=' .env | cut -d= -f2-)" \
+  -H "X-User-Id: demo-user"
+```
+
+You get a receipt with a number, the time, and how many rows were deleted. The app should stop sending requests for this user first, because refused requests are recorded too.
+
 An app that uses OpenAI's library needs three changes: `base_url="http://localhost:8000/v1"`, your `SHIELD_API_KEY` as its `api_key`, and the two headers in `extra_headers`. The user ID must be random, not a phone number or email. Only plain chat messages work so far. Streaming, tools and options such as `temperature` are refused with a clear error.
 
 ### See the masking
@@ -119,7 +129,9 @@ uv run pytest
 - No detector is perfect. We will publish measured results, including what it misses. The [testing log](docs/TESTING.md) already lists the misses we know about, under 2.9 and 3.4.
 - All apps share one key, and nothing limits how many requests they send.
 - The proxy believes the app when it says that a user agreed. Asking the user properly is the app's job.
-- Records are kept until someone deletes them. Erasing a user comes in Phase 5.
+- **Erasing may conflict with a coming rule.** From about May 2027, India's DPDP Rules ask companies to keep personal data and logs for at least one year, even if the user deletes their account. DPDP Shield erases at once. [Decision 68](DECISIONS.md) has the details. Ask a lawyer before using this for real people.
+- Erasing covers only what DPDP Shield stores, not the app's own data or what the LLM company keeps. Deleted rows also stay in Postgres's raw files for a while, as the [Phase 5 guide](docs/phases/phase-5.md) explains.
+- Records are kept until the user is erased. Nothing deletes old ones by itself.
 
 ## Documents
 
@@ -127,4 +139,4 @@ uv run pytest
 - [Roadmap](docs/ROADMAP.md): what is done and what is next
 - [Decisions](DECISIONS.md): what we chose and why
 - [Testing log](docs/TESTING.md): what we tested and the real results
-- Phase guides, with what we achieved and every file's code explained: [Phase 0](docs/phases/phase-0.md), [Phase 1](docs/phases/phase-1.md), [Phase 2](docs/phases/phase-2.md), [Phase 3](docs/phases/phase-3.md), [Phase 4](docs/phases/phase-4.md)
+- Phase guides, with what we achieved and every file's code explained: [Phase 0](docs/phases/phase-0.md), [Phase 1](docs/phases/phase-1.md), [Phase 2](docs/phases/phase-2.md), [Phase 3](docs/phases/phase-3.md), [Phase 4](docs/phases/phase-4.md), [Phase 5](docs/phases/phase-5.md)
