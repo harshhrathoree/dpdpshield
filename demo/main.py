@@ -72,15 +72,25 @@ Visitor = Annotated[
 ]
 
 
-# The browser may load scripts and styles only from us, talk only to us, and never show
-# this page inside another website.
+# The browser may load scripts, styles, fonts and pictures only from us, talk only to us,
+# and never show this page inside another website.
 PAGE_HEADERS = {
     "Content-Security-Policy": (
-        "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
-        "img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+        "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; "
+        "img-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; "
+        "frame-ancestors 'none'"
     ),
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
+}
+# Only these files can be downloaded, with their types. Nothing else in the folder can.
+PAGE_FILES = {
+    "page.css": "text/css",
+    "page.js": "text/javascript",
+    "icon.svg": "image/svg+xml",
+    "share.png": "image/png",
+    "anek-latin.woff2": "font/woff2",
+    "anek-devanagari.woff2": "font/woff2",
 }
 
 
@@ -89,14 +99,11 @@ def page():
     return FileResponse(FOLDER / "page.html", headers=PAGE_HEADERS)
 
 
-@app.get("/page.css")
-def page_style():
-    return FileResponse(FOLDER / "page.css", headers=PAGE_HEADERS)
-
-
-@app.get("/page.js")
-def page_script():
-    return FileResponse(FOLDER / "page.js", headers=PAGE_HEADERS)
+@app.get("/files/{name}")
+def page_file(name: str):
+    if name not in PAGE_FILES:
+        raise HTTPException(404)
+    return FileResponse(FOLDER / "files" / name, media_type=PAGE_FILES[name], headers=PAGE_HEADERS)
 
 
 @app.get("/health")

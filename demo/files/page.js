@@ -11,6 +11,12 @@ const EXAMPLES = [
 ];
 let nextExample = 0;
 
+function fillExample() {
+  get("text").value = EXAMPLES[nextExample];
+  nextExample = (nextExample + 1) % EXAMPLES.length;
+  textChanged();
+}
+
 function show(id, visible) {
   get(id).hidden = !visible;
 }
@@ -76,7 +82,7 @@ function showWithLabels(element, text) {
 function textChanged() {
   get("count").textContent = get("text").value.length;
   // The preview no longer belongs to this text, so it must not be sent.
-  get("masked").textContent = "Press “See what the AI gets”.";
+  get("masked").textContent = "Press “Hide the details”.";
   get("masked").classList.add("empty");
   get("found").textContent = "";
   get("agreed").checked = false;
@@ -113,11 +119,7 @@ async function showRecord() {
 
 get("text").addEventListener("input", textChanged);
 
-get("example").addEventListener("click", () => {
-  get("text").value = EXAMPLES[nextExample];
-  nextExample = (nextExample + 1) % EXAMPLES.length;
-  textChanged();
-});
+get("example").addEventListener("click", fillExample);
 
 get("write").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -169,8 +171,8 @@ get("erase").addEventListener("click", (event) => {
   });
 });
 
-// The browser may bring back an old text when the page is loaded again.
-textChanged();
+// Start with a made-up message, so that one press shows how it works.
+fillExample();
 // Someone who was here earlier today must be able to see and erase their record. If that
 // fails, a new visitor shouldn't start with an error message.
 showRecord().then(() => showProblem(""));

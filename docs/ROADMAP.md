@@ -65,3 +65,8 @@ Writing the exam before the answers keeps the final score honest.
 - [x] 7.4 The page, for phone and computer
 - [x] 7.5 Put it online
 - [x] 7.6 Test the live link, and write the guide
+
+## Phase 8: A page that explains itself
+- [x] 8.1 The page: drawings, problem and solution, results, and the law
+- [x] 8.2 GitHub: links, description, and a README with a picture
+- [x] 8.3 Put it online
