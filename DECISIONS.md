@@ -142,3 +142,9 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 35. Accept 9 to 18 digits (2026-12-28, subtask 2.5)
 - **Why:** several banks and payment companies give this range. We found no official rule: an old RBI committee report says each bank chooses its own length.
 - For numbers typed in groups there is no upper limit. Hiding a few digits too many is better than leaving some visible.
+
+## 36. The longer match wins, and leftovers are hidden (2026-12-28, subtask 2.6)
+- **Why:** a UPI ID beats the phone number inside it. In "85000 98765 43210" we can't tell which 10 digits are the phone number, so we hide all of it.
+- In a tie, the more certain type wins: a passed checksum or a fixed shape beats a word close by.
+- **Cost:** a number next to PII is sometimes hidden too, such as the 15 in "2345 6789 0124 15 din".
+- **Cost:** a 10-digit account number starting with 6 to 9 is labelled as a phone number. It is still hidden.

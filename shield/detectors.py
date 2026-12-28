@@ -58,8 +58,6 @@ IFSC = re.compile(
     re.VERBOSE,
 )
 
-PATTERNS = {"PAN": PAN, "IFSC": IFSC}
-
 # 12 digits, with up to 3 spaces or dashes between them ("2345 - 6789 - 0124").
 # No digit may touch either end, and no "+" may come first: +91 98765 43210 has
 # 12 digits too, but it is a phone number.
@@ -151,19 +149,8 @@ ACCOUNT_WORD = re.compile(
 )
 
 
-def remove_overlaps(spans):
-    """Keeps each (start, end), unless it shares characters with an earlier one."""
-    kept = []
-    used = set()  # positions in the text that are already taken
-    for start, end in spans:
-        if used.isdisjoint(range(start, end)):
-            kept.append((start, end))
-            used.update(range(start, end))
-    return kept
-
-
 def find_aadhaar(text):
-    """Returns the (start, end) of every Aadhaar number."""
+    """Returns two lists of (start, end): numbers that pass the checksum, and mistyped ones."""
     passing = []
     mistyped = []
     for match in TWELVE_DIGITS.finditer(text):
@@ -176,19 +163,20 @@ def find_aadhaar(text):
         elif AADHAAR_WORD.search(text[max(0, start - NEARBY) : end + NEARBY]):
             mistyped.append((start, end))
 
-    # Numbers that pass the checksum choose first, so a wrong guess can't take
-    # some of their digits and leave the rest in the message.
-    return remove_overlaps(passing + mistyped)
+    # A number that shares digits with a real Aadhaar is not a mistyped one.
+    used = {position for start, end in passing for position in range(start, end)}
+    mistyped = [span for span in mistyped if used.isdisjoint(range(*span))]
+    return passing, mistyped
 
 
 def find_mobile(text):
-    """Returns the (start, end) of every mobile number."""
+    """Returns the (start, end) of everything that could be a mobile number."""
     spans = []
     for match in MOBILE.finditer(text):
         start, end = match.span(1)
         if not PNR_JUST_BEFORE.search(text[max(0, start - NEARBY) : start]):
             spans.append((start, end))
-    return remove_overlaps(spans)
+    return spans
 
 
 def find_account(text):
@@ -210,22 +198,59 @@ def find_account(text):
     return spans
 
 
+def settle_overlaps(text, places):
+    """Makes sure that no two matches share a character.
+
+    Each place is (type, start, end). The longer match wins. In a tie, the one that
+    comes first in the list wins.
+    """
+    owner = {}  # position in the text -> the winner it belongs to
+    winners = []
+    losers = []
+    # sorted() keeps the order of places with the same length.
+    for pii_type, start, end in sorted(places, key=lambda place: place[1] - place[2]):
+        if any(position in owner for position in range(start, end)):
+            losers.append((start, end))
+            continue
+        winner = {"type": pii_type, "start": start, "end": end}
+        winners.append(winner)
+        for position in range(start, end):
+            owner[position] = winner
+
+    # In "85000 98765 43210" both "85000 98765" and "98765 43210" look like a mobile
+    # number. One wins, but the other may be the real one. So a loser's leftover digits
+    # join the winner beside them, and nothing stays visible.
+    for start, end in losers:
+        winner = next(owner[position] for position in range(start, end) if position in owner)
+        for position in range(start, end):
+            if position in owner:
+                winner = owner[position]
+            elif text[position].isalnum():
+                owner[position] = winner
+                winner["start"] = min(winner["start"], position)
+                winner["end"] = max(winner["end"], position + 1)
+    return winners
+
+
 def find_pii(text):
-    """Returns every match in the order it appears in the text.
+    """Returns every match in the order it appears in the text. Matches never overlap.
 
     Each match gives the type, the value, and where it is: text[start:end].
     This is the same form as the answer key in eval/, so the two can be compared.
     """
-    places = [("AADHAAR", start, end) for start, end in find_aadhaar(text)]
-    places += [("PHONE", start, end) for start, end in find_mobile(text)]
-    places += [("ACCOUNT", start, end) for start, end in find_account(text)]
-    places += [("UPI", *match.span(1)) for match in UPI.finditer(text)]
-    for pii_type, pattern in PATTERNS.items():
-        for match in pattern.finditer(text):
-            places.append((pii_type, match.start(), match.end()))
+    passing, mistyped = find_aadhaar(text)
 
-    places.sort(key=lambda place: place[1])  # place[1] is the start
-    return [
-        {"type": pii_type, "value": text[start:end], "start": start, "end": end}
-        for pii_type, start, end in places
-    ]
+    # The order decides ties, so the types we are most sure of come first. An account
+    # and a mistyped Aadhaar come last, because they rest only on a word close by.
+    places = [("AADHAAR", *span) for span in passing]
+    places += [("PAN", *match.span()) for match in PAN.finditer(text)]
+    places += [("IFSC", *match.span()) for match in IFSC.finditer(text)]
+    places += [("UPI", *match.span(1)) for match in UPI.finditer(text)]
+    places += [("PHONE", *span) for span in find_mobile(text)]
+    places += [("ACCOUNT", *span) for span in find_account(text)]
+    places += [("AADHAAR", *span) for span in mistyped]
+
+    matches = settle_overlaps(text, places)
+    for match in matches:
+        match["value"] = text[match["start"] : match["end"]]
+    return sorted(matches, key=lambda match: match["start"])

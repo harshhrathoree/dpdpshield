@@ -104,12 +104,6 @@ def test_finds_aadhaar_that_passes_the_checksum(text, value):
     assert found(text) == [("AADHAAR", value)]
 
 
-def test_finds_aadhaar_with_a_number_after_it():
-    # "6789 0124 15" also looks like a mobile number, so for now we get both.
-    # Choosing between overlapping matches is subtask 2.6.
-    assert ("AADHAAR", "2345 6789 0124") in found("kyc 2345 6789 0124 15 din se")
-
-
 @pytest.mark.parametrize(
     "word", ["aadhaar", "Aadhar", "ADHAR", "adhaar", "adhr", "aadhhar", "आधार"]
 )
@@ -243,8 +237,7 @@ def test_finds_common_handles_with_spaces(handle):
 
 @pytest.mark.parametrize("value", ["9876543210@ybl", "९८७६५४३२१०@ybl"])
 def test_finds_upi_id_made_from_a_phone_number(value):
-    # The phone number inside it is found too. Choosing one is subtask 2.6.
-    assert ("UPI", value) in found(f"refund {value} pe")
+    assert found(f"refund {value} pe") == [("UPI", value)]
 
 
 @pytest.mark.parametrize(
@@ -335,13 +328,42 @@ def test_leaves_numbers_that_are_not_accounts(text):
 
 
 def test_phone_number_with_plus_91_is_not_an_account():
-    assert ("ACCOUNT", "91 98765 43210") not in found("account ka mobile +91 98765 43210")
+    assert found("account ka mobile +91 98765 43210") == [("PHONE", "98765 43210")]
     assert found("account ka mobile +919876543210") == [("PHONE", "9876543210")]
 
 
 def test_finds_two_aadhaar_numbers_side_by_side():
     text = "2345 6789 0124 2345 6789 0124"
     assert [(m["start"], m["end"]) for m in find_pii(text)] == [(0, 14), (15, 29)]
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        # The longer match wins.
+        ("9876543210@ybl", [("UPI", "9876543210@ybl")]),
+        ("kumar1990k@okaxis", [("UPI", "kumar1990k@okaxis")]),
+        # The last 12 digits pass the Aadhaar checksum by luck.
+        ("a/c 1000 2345 6789 0124", [("ACCOUNT", "1000 2345 6789 0124")]),
+        # Ties: the same digits fit two types.
+        ("account band hai, 2345 6789 0124", [("AADHAAR", "2345 6789 0124")]),
+        ("acc check karo ya 98765 43210 pe call", [("PHONE", "98765 43210")]),
+        ("aadhar link karo, account 123456789012", [("ACCOUNT", "123456789012")]),
+        # Partly shared digits: the leftovers are hidden too, on the right or the left.
+        ("amount 85000 98765 43210", [("PHONE", "85000 98765 43210")]),
+        ("kyc 2345 6789 0124 15 din", [("AADHAAR", "2345 6789 0124 15")]),
+        ("98765 43210@ybl", [("PHONE", "98765 43210@ybl")]),
+        ("aadhar 1500 2345 6789 0123", [("AADHAAR", "1500 2345 6789 0123")]),
+        ("98765 43210 @ okaxis", [("UPI", "98765 43210 @ okaxis")]),
+        # Two losers share the leftover 63210. Only one winner may take it.
+        (
+            "9 2345 98765 63210 98765  @ ybl",
+            [("PHONE", "9 2345 98765 63210"), ("UPI", "98765  @ ybl")],
+        ),
+    ],
+)
+def test_settles_overlapping_matches(text, expected):
+    assert found(text) == expected
 
 
 def test_says_exactly_where_each_value_is_in_order():
@@ -352,7 +374,7 @@ def test_says_exactly_where_each_value_is_in_order():
         assert text[match["start"] : match["end"]] == match["value"]
 
 
-@pytest.mark.parametrize("piece", ["a", "a.", "a@", "a @ ", "9 ", "9876 ", "ABCP ", ".", "a/c 1234 5678 9 "])
+@pytest.mark.parametrize("piece", ["a", "a.", "a@", "a @ ", "9 ", "9876 ", "ABCP ", ".", "a/c 1234 5678 9 ", "98765 63210 "])
 def test_long_awkward_messages_are_quick(piece):
     # A badly written pattern can take very long on text like this and freeze the server.
     # It normally takes well under a second. The limit is loose, for slow computers.
@@ -363,16 +385,6 @@ def test_long_awkward_messages_are_quick(piece):
 
 
 def test_practice_messages_match_the_answer_key():
-    # Never use the exam file here.
+    # Every value found, in the right place, and nothing else. Never use the exam here.
     for message in load_messages("eval/messages_dev.jsonl"):
-        answers = message["answers"]
-        # Part of a value can look like another type: a phone number inside a UPI ID,
-        # or an Aadhaar inside a bank account. Until we choose between overlapping
-        # matches (2.6), we skip a match that sits inside an answer but isn't the answer.
-        matches = [
-            match
-            for match in find_pii(message["text"])
-            if match in answers
-            or not any(a["start"] <= match["start"] and match["end"] <= a["end"] for a in answers)
-        ]
-        assert matches == answers, message["id"]
+        assert find_pii(message["text"]) == message["answers"], message["id"]

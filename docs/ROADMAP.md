@@ -22,7 +22,7 @@ Writing the exam before the answers keeps the final score honest.
 - [x] 2.3 Phone
 - [x] 2.4 UPI ID
 - [x] 2.5 Bank account
-- [ ] 2.6 Overlapping matches
+- [x] 2.6 Overlapping matches
 - [ ] 2.7 Mask values with labels
 - [ ] 2.8 Restore values in replies
 - [ ] 2.9 Measure on the development messages and fix misses
