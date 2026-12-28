@@ -13,6 +13,7 @@ from typing import Annotated, Literal
 from fastapi import Cookie, FastAPI, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
 
+from demo.limits import create_table, delete_old_rows, take_turn
 from shield import main as shield
 
 PURPOSE = "demo_chat"
@@ -31,6 +32,9 @@ mention it, copy it exactly, with its brackets. Never ask for more personal deta
 async def lifespan(app):
     """Opens and closes the database together with the page."""
     async with shield.lifespan(app):
+        with shield.pool.connection() as connection:
+            create_table(connection)
+            delete_old_rows(connection, PURPOSE)
         yield
 
 
@@ -79,6 +83,12 @@ def preview(body: Text):
 def send(body: AgreedText, response: Response, visitor: Visitor = None):
     """Records the visitor's consent, and sends the masked message to the LLM."""
     visitor = visitor or str(uuid.uuid4())
+    with shield.pool.connection() as connection:
+        delete_old_rows(connection, PURPOSE)
+        refused = take_turn(connection, visitor, PURPOSE)
+    if refused:
+        raise HTTPException(429, refused)
+
     # The browser keeps the ID, but its scripts can't read it (httponly), other websites
     # can't make use of it (samesite), and it only travels encrypted (secure).
     response.set_cookie(

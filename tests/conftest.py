@@ -19,24 +19,25 @@ os.environ["POSTGRES_HOST"] = "127.0.0.1"
 os.environ["POSTGRES_PORT"] = "5436"
 
 
-from shield import main  # noqa: E402  (the settings above must come first)
+from demo import main as demo  # noqa: E402  (the settings above must come first)
+from shield import main  # noqa: E402
 
 
 @pytest.fixture(scope="session")
 def running_app():
-    """Starts the app once for all tests, and stops it at the end."""
+    """Starts the demo, and the proxy with it, once for all tests. Stops them at the end."""
     try:
         with psycopg.connect(**main.pool.kwargs):
             pass
     except psycopg.OperationalError:
         pytest.fail("Start the test database: docker compose up -d --wait postgres-test", False)
-    with TestClient(main.app):
-        yield main.app
+    with TestClient(demo.app):
+        yield
 
 
 @pytest.fixture
 def database(running_app):
     """A connection to the test database, with empty tables. Needs postgres-test to run."""
     with psycopg.connect(**main.pool.kwargs, autocommit=True) as connection:
-        connection.execute("TRUNCATE consents, calls, receipts")
+        connection.execute("TRUNCATE consents, calls, receipts, demo_sends")
         yield connection

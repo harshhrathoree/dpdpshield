@@ -2,6 +2,8 @@
 
 import json
 import uuid
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 
 import httpx2
 import pytest
@@ -9,6 +11,8 @@ from fastapi.testclient import TestClient
 
 from demo import main as demo
 from shield import main as shield
+from shield.call_log import log_call
+from shield.consent import give_consent
 from shield.llm_client import make_client
 
 # All values here are made up.
@@ -116,6 +120,41 @@ def test_visitor_sees_only_their_own_rows(visitor, another_visitor):
 def test_new_visitor_has_no_rows(visitor, another_visitor):
     send(another_visitor)
     assert visitor.get("/demo/stored").json() == {"user_id": None, "consents": [], "calls": []}
+
+
+def test_visitor_can_send_five_messages_a_day(visitor, another_visitor, sent):
+    assert [send(visitor).status_code for _ in range(6)] == [200] * 5 + [429]
+    assert len(sent) == 5
+    assert send(another_visitor).status_code == 200
+
+
+def test_everyone_together_can_send_ninety_messages_a_day(visitor, sent, database):
+    database.execute("INSERT INTO demo_sends VALUES (current_date, 80)")
+    database.execute("INSERT INTO demo_sends VALUES (current_date - 1, 90)")
+
+    def one_send(_):
+        return send(TestClient(demo.app, base_url="https://testserver")).status_code
+
+    with ThreadPoolExecutor(8) as threads:
+        statuses = Counter(threads.map(one_send, range(30)))
+    assert statuses == {200: 10, 429: 20}
+    assert len(sent) == 10
+    # A refused visitor leaves no trace, and the preview still works.
+    assert count_rows(database) == (10, 10)
+    assert visitor.post("/demo/preview", json={"text": TEXT}).status_code == 200
+
+
+def test_old_demo_rows_are_deleted_and_nothing_else(visitor, database):
+    send(visitor)
+    give_consent(database, "user-1", "loan_support")
+    log_call(database, "user-1", "loan_support", "answered")
+    database.execute("UPDATE consents SET given_at = now() - interval '25 hours'")
+    database.execute("UPDATE calls SET created_at = now() - interval '25 hours'")
+    send(visitor)
+    assert count_rows(database) == (2, 2)
+    send(visitor)
+    rows = database.execute("SELECT user_id FROM calls ORDER BY id").fetchall()
+    assert rows == [("user-1",)] + [(visitor.cookies["visitor"],)] * 2
 
 
 def test_erasing_removes_only_this_visitor(visitor, another_visitor, database):

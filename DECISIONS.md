@@ -343,3 +343,13 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 80. Show first, then send (2026-12-28, planning)
 - **Why:** visitors will type real data, whatever we write above the box, and our detector misses some of it. So they see exactly what the LLM would get, before anything is sent or saved.
 - **Rejected:** letting them pick ready-made messages only. Then nobody could really try it.
+
+## 81. Count the demo's use in the database, without names (2026-12-28, subtask 7.3)
+- **Why:** Groq's free plan allows 100 requests a day. When 90 are used, the demo says so instead of failing.
+- **The visitor limit is only a courtesy:** someone who deletes the cookie, or sends many messages at the same moment, gets more than five. The daily total is strict.
+- **Rejected:** limiting by internet address. That would mean saving personal data about every visitor.
+- **Cost:** one person can use up the whole day for everyone. The preview still works then.
+
+## 82. Delete the demo's rows after one day (2026-12-28, subtask 7.3)
+- **How:** whenever the demo starts or someone sends a message. If nobody comes, old rows wait until the next visit. The page says so.
+- Only rows with the purpose `demo_chat` are deleted, so running the demo on your own computer never touches other rows.

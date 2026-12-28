@@ -903,3 +903,16 @@ uv run pytest tests/test_demo.py -v
 - **Visitors are kept apart:** they see and erase only their own rows.
 - **No key to guess:** the proxy's addresses answer 404 on the demo.
 - **Do the tests catch mistakes?** We broke the code in 9 ways. All were caught.
+
+## 7.3 Limits, and cleanup after one day (2026-12-28): PASSED
+
+**Why:** one busy visitor, or a bot, must not break the demo for good.
+
+```bash
+uv run pytest tests/test_demo.py -v
+```
+
+- **Result:** 558 tests passed in the whole project.
+- **The daily total is strict:** with 10 turns left, 30 visitors sent at once, 8 at a time. Exactly 10 got through. The refused ones left no trace.
+- **Cleanup:** the demo's rows go after a day. Older rows with another purpose stay.
+- **Do the tests catch mistakes?** We broke the code in 7 ways. All were caught.
