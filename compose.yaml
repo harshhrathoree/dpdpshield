@@ -1,6 +1,31 @@
-# Starts the databases in Docker: docker compose up -d --wait
+# Starts the app and its database: docker compose up -d --build --wait
+# Only the database, to run the app without Docker: docker compose up -d --wait postgres
 
 services:
+  # DPDP Shield itself, built from the Dockerfile.
+  app:
+    build: .
+    # Gives the app the settings from .env. The file itself is not in the image.
+    env_file: .env
+    environment:
+      # Inside Docker, the database is reached by its service name and its own port.
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+    ports:
+      - 127.0.0.1:8000:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # The image has no curl, so Python asks. An error means "not ready".
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      # While the app starts, ask every second, so that "--wait" ends quickly.
+      start_period: 15s
+      start_interval: 1s
+
   # Keeps consent and the call log.
   postgres:
     image: postgres:18.7-alpine

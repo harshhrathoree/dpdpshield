@@ -828,7 +828,7 @@ Of the 294 messages with PII, 13 leaked. Of the 66 without PII, 3 were changed f
 
 | Text | What happened |
 |---|---|
-| `pan no.HJGPC0539Iaur` | No space after the PAN, so `HJGPC0539Ia` + `u` was read as an IFSC |
+| `pan no.HJGPC0539Iaur` | No space after the PAN, so the letters `JGPC0539Iau` have the shape of an IFSC |
 | `fd tod ke 912134740135 me dalo` | An account number that passes the Aadhaar checksum by chance |
 | `FUHHG2630U 659636078313 ... 57445535506 ICIC0794735` | An Aadhaar labelled as an account, because an IFSC is close by |
 
@@ -845,3 +845,24 @@ Of the 294 messages with PII, 13 leaked. Of the 66 without PII, 3 were changed f
 - Hiding every number of 11 to 18 digits. That would leak less, but it would also hide order and transaction numbers.
 
 **We didn't change the detector.** These messages are now known, so a new version needs a new exam. Otherwise its score would mean nothing.
+
+## 6.3 Dockerfile and full Compose setup (2026-12-28): PASSED
+
+**Why:** anyone should be able to start the project without installing Python.
+
+```bash
+docker compose up -d --build --wait
+curl localhost:8000/ready
+```
+
+- **Result:** `{"status":"ready"}`. The first build took 13 seconds here, and the image is 294 MB. On another computer the first build takes longer, because Docker must download more.
+- **No key in the image:** we searched all 29 parts of the image for the three secrets in `.env` and found none.
+- **Less harm after a break-in:** the app runs as the user `app` and can't change its own code. pytest is not in the image.
+
+| Situation | What happens |
+|---|---|
+| No `.env` | Docker stops: "Add POSTGRES_PASSWORD to .env" |
+| `.env` with the placeholders | The app stops. `docker compose logs app` says which values are too short |
+| `docker compose down`, then up again | Consents and calls are still there |
+| Postgres is switched off | `503`, and it works again when Postgres is back |
+| A real chat through Docker | The real PAN never appeared in the log |

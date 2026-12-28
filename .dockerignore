@@ -1,0 +1,7 @@
+# Keep everything out of the image, except what the Dockerfile needs.
+# So .env, with the real keys, can't get in by accident.
+*
+!pyproject.toml
+!uv.lock
+!shield
+**/__pycache__

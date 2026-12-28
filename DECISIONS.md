@@ -313,3 +313,12 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 - **Why:** if we changed the detector to pass these messages, the exam would measure only how well we copied its answers.
 - **Cost:** this version leaks about 1 in 5 bank account numbers of the exam. The README says so at the top of its limits.
 - **Later:** a new version may use these messages for practice, but then someone has to write a new exam, best of all a person and not the AI.
+
+## 74. The image contains only what it needs (2026-12-28, subtask 6.3)
+- **How:** `.dockerignore` keeps everything out except the code and the list of libraries. The app runs as a normal user, not as root.
+- **Why:** an image is easy to share, so a key inside it would leak. `.env` is read when the container starts and is never copied into the image.
+- **Rejected:** the usual list of files to leave out. If someone adds a new secret file, it is easy to forget to add it to such a list.
+
+## 75. Docker for users, uv for developers (2026-12-28, subtask 6.3)
+- **Why:** with Docker, one command starts everything. While writing code, `uv run uvicorn ... --reload` is quicker, because it restarts after every change.
+- Both use port 8000, so only one can run at a time.

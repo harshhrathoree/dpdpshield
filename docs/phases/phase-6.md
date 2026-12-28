@@ -4,6 +4,6 @@
 
 - [x] 6.1 Run the frozen test once, and score each language separately
 - [x] 6.2 Study the misses
-- [ ] 6.3 Dockerfile and full Compose setup
+- [x] 6.3 Dockerfile and full Compose setup
 - [ ] 6.4 Tests run on every push
 - [ ] 6.5 Final README
