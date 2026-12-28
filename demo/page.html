@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DPDP Shield: hide Indian personal data from AI</title>
+<meta name="description" content="Type a made-up message and see what an AI gets when Aadhaar, PAN, phone, UPI and bank details are hidden first.">
+<meta property="og:title" content="DPDP Shield: hide Indian personal data from AI">
+<meta property="og:description" content="Type a made-up message and see what an AI gets when Aadhaar, PAN, phone, UPI and bank details are hidden first.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="/page.css">
+<script src="/page.js" defer></script>
+</head>
+<body>
+<header>
+  <p class="name">DPDP Shield</p>
+  <h1>Your Aadhaar is none of the AI’s business.</h1>
+  <p class="lead">Support chats often pass your whole message to an AI company. DPDP Shield sits in between: it swaps personal details for labels, asks the AI, and puts your details back into the answer.</p>
+</header>
+
+<main>
+  <form id="write">
+    <div class="pair">
+      <section class="sheet">
+        <h2><label for="text">You write</label></h2>
+        <textarea id="text" rows="6" maxlength="500" required spellcheck="false" aria-describedby="warning"></textarea>
+        <p class="count"><span id="count">0</span> of 500 letters</p>
+      </section>
+      <section class="sheet ai" aria-live="polite">
+        <h2>The AI gets</h2>
+        <p id="masked" class="message empty">Press “See what the AI gets”.</p>
+        <p id="found" class="count"></p>
+      </section>
+    </div>
+    <p id="warning" class="warning"><strong>Don’t use real details, yours or anyone’s.</strong> The shield doesn’t look for names, addresses or emails, and it misses some bank account numbers.</p>
+    <div class="buttons">
+      <button type="submit" class="main">See what the AI gets</button>
+      <button type="button" id="example">Fill in a made-up message</button>
+    </div>
+  </form>
+
+  <form id="ask" hidden>
+    <h2>Send it to the AI?</h2>
+    <label class="agree">
+      <input type="checkbox" id="agreed">
+      <span>I agree that the text under “The AI gets” is sent to Groq, an AI company in the USA, and that a record without my text is saved.</span>
+    </label>
+    <div class="buttons">
+      <button type="submit" id="send" class="main" disabled>Send to the AI</button>
+    </div>
+  </form>
+
+  <p id="problem" class="problem" role="alert" hidden></p>
+
+  <section id="answer" class="sheet" aria-live="polite" hidden>
+    <h2>The AI answers, with your details put back</h2>
+    <p id="reply" class="message"></p>
+  </section>
+
+  <section id="record" hidden>
+    <h2>What we stored about you</h2>
+    <p>You are only a random number here: <code id="visitor"></code></p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Time</th><th>What</th><th>Purpose</th><th>Details hidden</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p>That is every row. Your message is not in it.</p>
+    <div class="buttons">
+      <button type="button" id="erase">Erase everything about me</button>
+    </div>
+  </section>
+
+  <section id="receipt" class="sheet" aria-live="polite" hidden>
+    <h2>You are erased</h2>
+    <p id="receipt-text"></p>
+    <p>Receipt <code id="receipt-id"></code></p>
+    <p class="count">Our copy of this receipt doesn’t say whose it is.</p>
+  </section>
+</main>
+
+<section class="about">
+  <h2>How good is it?</h2>
+  <p>We tested it once on 360 made-up messages in Hinglish, Hindi and English that it had never been tuned on. This is how many values stayed hidden:</p>
+  <table class="score">
+    <tbody>
+      <tr><th scope="row">Aadhaar</th><td>61 of 61</td></tr>
+      <tr><th scope="row">PAN</th><td>63 of 63</td></tr>
+      <tr><th scope="row">Phone</th><td>65 of 65</td></tr>
+      <tr><th scope="row">UPI ID</th><td>61 of 61</td></tr>
+      <tr><th scope="row">IFSC</th><td>62 of 62</td></tr>
+      <tr class="weak"><th scope="row">Bank account</th><td>50 of 63</td></tr>
+    </tbody>
+  </table>
+  <p>Bank accounts are the weak spot: without a word like “account” or “khata” close by, the number stays visible. Real messages may do worse than our test.</p>
+
+  <h2>What happens to your data here</h2>
+  <ul>
+    <li><strong>Your message</strong> is not saved by us. We keep it in memory only while we answer.</li>
+    <li><strong>Groq</strong> gets the text with labels, after you agree. Groq says it doesn’t keep it by default, but may log it for up to 30 days to investigate errors or abuse.</li>
+    <li><strong>Our record</strong> holds a random number, times, and how many details were hidden. We delete it after one day, the next time someone uses the demo. You can erase it yourself at any time.</li>
+    <li><strong>One cookie</strong> keeps that random number for a day, so that you can see and erase your record.</li>
+    <li><strong>Vercel</strong> runs this website and sees your internet address, as every web host does.</li>
+  </ul>
+  <p>This is a learning project. It follows ideas of India’s Digital Personal Data Protection Act, but nobody has certified it. <a href="https://github.com/harshhrathoree/dpdpshield">Code, tests and every known miss are on GitHub.</a></p>
+</section>
+</body>
+</html>

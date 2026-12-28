@@ -1,6 +1,7 @@
 """Tests for the public demo."""
 
 import json
+import re
 import uuid
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -14,6 +15,7 @@ from shield import main as shield
 from shield.call_log import log_call
 from shield.consent import give_consent
 from shield.llm_client import make_client
+from shield.masking import TYPES
 
 # All values here are made up.
 TEXT = "mera pan ABCPK1234F, phone 98765 43210, upi rahul92@okaxis"
@@ -201,3 +203,45 @@ def test_errors_and_logs_never_repeat_the_message(visitor, monkeypatch, caplog):
     for value in ("ABCPK1234F", "98765 43210", "rahul92@okaxis"):
         assert value not in response.text + caplog.text
     assert visitor.cookies["visitor"] not in caplog.text
+
+
+@pytest.mark.parametrize("path", ["/", "/page.css", "/page.js"])
+def test_page_files_are_safe_to_show(visitor, path):
+    response = visitor.get(path)
+    assert response.status_code == 200
+    rules = response.headers["content-security-policy"].split("; ")
+    for rule in ("default-src 'none'", "script-src 'self'", "frame-ancestors 'none'"):
+        assert rule in rules
+    assert response.headers["x-content-type-options"] == "nosniff"
+    # Looking at the page sets no cookie, and the page contains no key.
+    assert "set-cookie" not in response.headers
+    for key in (shield.settings.shield_api_key, shield.settings.llm_api_key):
+        assert key.get_secret_value() not in response.text
+
+
+def test_page_has_no_code_that_the_browser_would_block(visitor):
+    html = visitor.get("/").text
+    assert re.findall(r"<script[^>]*>[^<]", html) == []
+    assert re.findall(r"<style|\sstyle=|\son\w+=", html) == []
+
+
+def test_page_never_turns_text_into_html(visitor):
+    script = visitor.get("/page.js").text
+    for danger in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+        assert danger not in script
+
+
+def test_page_marks_every_kind_of_label(visitor):
+    # A new type in the shield must also be added to the page.
+    [types] = re.findall(r"\(\?:([A-Z|]+)\)", visitor.get("/page.js").text)
+    assert sorted(types.split("|")) == sorted(TYPES.split("|"))
+
+
+def test_every_detail_in_the_examples_is_hidden(visitor):
+    script = visitor.get("/page.js").text
+    examples = re.findall(r'^  "(.+)",$', script, re.MULTILINE)
+    masked = [visitor.post("/demo/preview", json={"text": text}).json()["masked"] for text in examples]
+    labels = [re.findall(rf"\[({TYPES})_1\]", text) for text in masked]
+    assert labels == [["AADHAAR", "PAN", "UPI"], ["ACCOUNT", "IFSC", "PHONE"], ["PHONE", "ACCOUNT"]]
+    # Apart from the numbers in the labels, no digit is left.
+    assert not re.search(r"\d", re.sub(r"\[\w+\]", "", "".join(masked)))

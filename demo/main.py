@@ -8,14 +8,17 @@ uses. The proxy's own addresses don't exist here, so there is no API key to gues
 
 import uuid
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Cookie, FastAPI, HTTPException, Response
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from demo.limits import create_table, delete_old_rows, take_turn
 from shield import main as shield
 
+FOLDER = Path(__file__).parent
 PURPOSE = "demo_chat"
 ONE_DAY = 24 * 60 * 60  # seconds
 
@@ -65,6 +68,33 @@ class AgreedText(Text):
 Visitor = Annotated[
     str | None, Cookie(pattern="^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}$")
 ]
+
+
+# The browser may load scripts and styles only from us, talk only to us, and never show
+# this page inside another website.
+PAGE_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+        "img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+}
+
+
+@app.get("/")
+def page():
+    return FileResponse(FOLDER / "page.html", headers=PAGE_HEADERS)
+
+
+@app.get("/page.css")
+def page_style():
+    return FileResponse(FOLDER / "page.css", headers=PAGE_HEADERS)
+
+
+@app.get("/page.js")
+def page_script():
+    return FileResponse(FOLDER / "page.js", headers=PAGE_HEADERS)
 
 
 @app.get("/health")

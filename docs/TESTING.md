@@ -916,3 +916,27 @@ uv run pytest tests/test_demo.py -v
 - **The daily total is strict:** with 10 turns left, 30 visitors sent at once, 8 at a time. Exactly 10 got through. The refused ones left no trace.
 - **Cleanup:** the demo's rows go after a day. Older rows with another purpose stay.
 - **Do the tests catch mistakes?** We broke the code in 7 ways. All were caught.
+
+## 7.4 The page (2026-12-28): PASSED
+
+**Why:** the page makes promises to strangers, so we checked it in real browsers and not only in the code.
+
+```bash
+uv run pytest tests/test_demo.py -v
+```
+
+To try it yourself, open http://localhost:8001 in Chrome after these commands. "Send to the AI" makes a real Groq call.
+
+```bash
+docker compose up -d --wait postgres
+uv run uvicorn demo.main:app --port 8001
+```
+
+- **Result:** 565 tests passed in the whole project, 7 of them new.
+- **The whole visit in two browsers:** Chrome, and WebKit (the engine of Safari), with a pretend LLM. All 15 checks passed in both. We ran them by hand, so they are not part of `uv run pytest`.
+- **An attack typed as a message** (`<script>`) is shown as plain text and doesn't run.
+- **Nothing leaked:** the pretend LLM got 14 messages, none with a real value. The server's log had no typed text.
+- **Found and fixed:** on a phone, the column "Details hidden" was cut off.
+- **Safari on your own computer** doesn't show the stored record, because it refuses our protected cookie without HTTPS. With HTTPS it worked.
+- **Do the tests catch mistakes?** We broke the page in 8 ways. All were caught.
+- **Not tested yet:** a real phone, and the page with real Groq answers. Both belong to 7.6.

@@ -353,3 +353,9 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 82. Delete the demo's rows after one day (2026-12-28, subtask 7.3)
 - **How:** whenever the demo starts or someone sends a message. If nobody comes, old rows wait until the next visit. The page says so.
 - Only rows with the purpose `demo_chat` are deleted, so running the demo on your own computer never touches other rows.
+
+## 83. A plain page, with strict rules for the browser (2026-12-28, subtask 7.4)
+- **How:** three files with plain HTML, CSS and JavaScript. A header (Content Security Policy) tells the browser to run only our own script file. Typed text is always shown as text, never as HTML.
+- **Why:** if someone types code into the box, it can't run, even if we make a mistake in one of the two places.
+- **Rejected:** React or another library. The page has a few buttons, and every library is more code to trust and to learn.
+- **Cost:** no fonts, pictures or visitor counters from other websites. For a page about privacy, that is a good thing.
