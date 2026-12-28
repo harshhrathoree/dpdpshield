@@ -123,3 +123,13 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 31. Skip a PNR, but only right after the word "pnr" (2026-12-28, subtask 2.3)
 - **Why:** a train PNR also has 10 digits, and only the word before it tells the two apart.
 - **Rejected:** also skipping numbers after "order". It would miss "order 9876543210 pe call karke dena" ("deliver the order after calling 9876543210").
+
+## 32. Accept UPI handles we don't know, but only when joined (2026-12-28, subtask 2.4)
+- A handle is the part after the @, such as `okaxis`.
+- **Why:** new handles keep appearing, so a list alone would miss them. With spaces around the @, an unknown word could be anything ("meeting @ office"), so there we need a known handle.
+- **Cost:** `Neha@home`, perhaps a password, is found as a UPI ID.
+
+## 33. Take the list of handles from Wikipedia (2026-12-28, subtask 2.4)
+- **Why:** NPCI, which runs UPI, has an official page, but its website refused our automated request.
+- **Rejected:** using only the 8 handles in `eval/fill_values.py`. The exam uses the same 8, so the detector would look better than it is.
+- **Cost:** the list may be incomplete. Compare it with NPCI's page by hand before the release.

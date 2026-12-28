@@ -3,13 +3,15 @@
 All values are made up, except one public code of a Reserve Bank branch.
 """
 
+import time
+
 import pytest
 
 from eval.fill_values import load_messages
 from shield.detectors import find_pii
 
 # The types we can detect so far.
-BUILT = {"AADHAAR", "PAN", "IFSC", "PHONE"}
+BUILT = {"AADHAAR", "PAN", "IFSC", "PHONE", "UPI"}
 
 
 def found(text):
@@ -207,6 +209,68 @@ def test_finds_a_mobile_number_next_to_an_aadhaar():
     ]
 
 
+@pytest.mark.parametrize(
+    "text, value",
+    [
+        ("paise rahul92@okaxis pe bhejo", "rahul92@okaxis"),
+        ("RAHUL92@OKAXIS", "RAHUL92@OKAXIS"),
+        ("id rahul.k-9_2@ybl hai", "rahul.k-9_2@ybl"),
+        ("id rahul92 @ ybl hai", "rahul92 @ ybl"),
+        ("id rahul92@ ybl hai", "rahul92@ ybl"),
+        # Text touching it.
+        ("upi:rahul92@okaxis,jaldi", "rahul92@okaxis"),
+        ("bhejo ...rahul92@okaxis", "rahul92@okaxis"),
+        ("आईडीrahul92@okaxisपर", "rahul92@okaxis"),
+        ("rahul92@okaxis. ho gya", "rahul92@okaxis"),
+        ("rahul92@okaxis.ho gya", "rahul92@okaxis"),
+        ("rahul92@okaxis-mera", "rahul92@okaxis"),
+        # A handle that is not on our list.
+        ("rahul92@newbank pe bhejo", "rahul92@newbank"),
+        ("rahul92@newbank. ho gya", "rahul92@newbank"),
+    ],
+)
+def test_finds_upi_ids(text, value):
+    assert found(text) == [("UPI", value)]
+
+
+# The handles of Google Pay, PhonePe, Paytm, BHIM and Amazon Pay, written out here so
+# that the test fails if one disappears from the detector's list.
+@pytest.mark.parametrize(
+    "handle",
+    "okaxis okhdfcbank okicici oksbi axl ibl ybl paytm ptaxis pthdfc ptsbi ptyes upi "
+    "apl rapl yapl".split(),
+)
+def test_finds_common_handles_with_spaces(handle):
+    assert found(f"rahul92 @ {handle}") == [("UPI", f"rahul92 @ {handle}")]
+
+
+@pytest.mark.parametrize("value", ["9876543210@ybl", "९८७६५४३२१०@ybl"])
+def test_finds_upi_id_made_from_a_phone_number(value):
+    # The phone number inside it is found too. Choosing one is subtask 2.6.
+    assert ("UPI", value) in found(f"refund {value} pe")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "neha@example.com",
+        "neha.k@mail.example.com",
+        "neha@mail-example.com",
+        "help@paytm.com",
+        "care@sbi.co.in",
+        "help@sbi.bank.in",
+        "@paytm mera paisa wapas karo",
+        "follow @paytm",
+        "meeting @ office",
+        "10kg @ paytmmall",
+        "2kg@rs 50",
+        "2kg@rs500",
+    ],
+)
+def test_leaves_text_that_is_not_a_upi_id(text):
+    assert found(text) == []
+
+
 def test_finds_two_aadhaar_numbers_side_by_side():
     text = "2345 6789 0124 2345 6789 0124"
     assert [(m["start"], m["end"]) for m in find_pii(text)] == [(0, 14), (15, 29)]
@@ -220,17 +284,28 @@ def test_says_exactly_where_each_value_is_in_order():
         assert text[match["start"] : match["end"]] == match["value"]
 
 
+@pytest.mark.parametrize("piece", ["a", "a.", "a@", "a @ ", "9 ", "9876 ", "ABCP ", "."])
+def test_long_awkward_messages_are_quick(piece):
+    # A badly written pattern can take very long on text like this and freeze the server.
+    # It normally takes well under a second. The limit is loose, for slow computers.
+    text = (piece * 20_000)[:20_000]
+    started = time.perf_counter()
+    find_pii(text)
+    assert time.perf_counter() - started < 5
+
+
 def test_practice_messages_match_the_answer_key():
     # Never use the exam file here.
     for message in load_messages("eval/messages_dev.jsonl"):
-        expected = [a for a in message["answers"] if a["type"] in BUILT]
-        not_built = [a for a in message["answers"] if a["type"] not in BUILT]
-        # Part of a bank account can look like an Aadhaar. Until we can detect accounts
-        # (2.5) and choose between overlapping matches (2.6), we skip such matches here.
-        # When BUILT has every type, nothing is skipped any more.
+        answers = message["answers"]
+        expected = [a for a in answers if a["type"] in BUILT]
+        # Part of a value can look like another type: a phone number inside a UPI ID,
+        # or an Aadhaar inside a bank account. Until we choose between overlapping
+        # matches (2.6), we skip a match that sits inside an answer but isn't the answer.
         matches = [
             match
             for match in find_pii(message["text"])
-            if not any(a["start"] <= match["start"] and match["end"] <= a["end"] for a in not_built)
+            if match in answers
+            or not any(a["start"] <= match["start"] and match["end"] <= a["end"] for a in answers)
         ]
         assert matches == expected, message["id"]

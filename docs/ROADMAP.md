@@ -20,7 +20,7 @@ Writing the exam before the answers keeps the final score honest.
 - [x] 2.1 PAN and IFSC
 - [x] 2.2 Aadhaar
 - [x] 2.3 Phone
-- [ ] 2.4 UPI ID
+- [x] 2.4 UPI ID
 - [ ] 2.5 Bank account
 - [ ] 2.6 Overlapping matches
 - [ ] 2.7 Mask values with labels

@@ -245,3 +245,28 @@ uv run pytest tests/test_detectors.py -v
 | `98765.43210` | Missed: a dot between the groups |
 | `022 2345 6789` | Missed: a landline. We only look for mobile numbers |
 | `order 8524163097` | The order number is wrongly found as a phone number |
+
+## 2.4 UPI ID (2026-12-28): PASSED, with known false matches
+
+**Why:** a UPI ID often contains a person's name or phone number.
+
+```bash
+uv run pytest tests/test_detectors.py -v
+```
+
+- **Result:** all tests passed (230 in the whole project).
+- **Practice messages:** found 11 of 11 UPI IDs, and still every Aadhaar (16), PAN (12), phone (17) and IFSC (10). The 2 emails were left alone. This is not a final score. The exam was not used.
+- **The same five false matches as in 2.3**, all part of a longer value: a phone number inside a UPI ID (3) and part of a bank account (2). The practice test skips a match that is only part of a correct answer. Subtask 2.6 should remove the need for that.
+- **Do the tests catch mistakes?** We broke the whole detector in 83 ways in temporary copies.
+  - First useful run: 3 went unnoticed. One test read the detector's own list of handles, so it could not notice a missing one. One example was too weak. One piece only affects speed, and nothing tested speed.
+  - After fixing the tests: all 83 caught.
+- **Speed:** we added a test with awkward messages of 20,000 characters. With the protecting piece removed, a message of 100,000 characters was still not finished after about 4 minutes. With it, the slowest took about 1 second.
+
+**Known limits, seen when we tried them**
+
+| Text | What happens |
+|---|---|
+| `kavita49 @ybl` | Missed: a space only before the @. "follow @paytm" has the same shape |
+| `kavita49 @ newbank` | Missed: spaces, and a handle that is not on our list |
+| `paisa nikala @ sbi atm se` | `nikala @ sbi` is wrongly found as a UPI ID |
+| `Neha@home` | Wrongly found as a UPI ID |

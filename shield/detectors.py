@@ -13,6 +13,9 @@ the checksum, or the word "aadhaar" close by.
 
 A mobile number has no checksum. Any 10 digits starting with 6, 7, 8 or 9 count,
 except a train ticket number (PNR), which we know from the word before it.
+
+A UPI ID looks like an email without the ".com". Its handle, the part after the @,
+names a bank or app. We know many handles, but new ones keep appearing.
 """
 
 import re
@@ -88,6 +91,40 @@ MOBILE = re.compile(
 # as in "order 9876543210 pe call karke dena".
 PNR_JUST_BEFORE = re.compile(r"(?:pnr|पीएनआर)(?:[ .:#-]|number|no|is|नंबर)*\Z", re.IGNORECASE)
 
+# Handles listed on Wikipedia, "List of Unified Payments Interface applications",
+# read on 2026-12-28. The official list may have more.
+KNOWN_HANDLES = """
+    abfspay allbank apl aubank axisbank axl bandhan barodampay boi cnrb csbpay dbs dlb
+    federal fifederal freecharge hdfcbank hfaxis hsbc ibl icici idbi indianbank indie
+    indus inhdfc kbl kotak okaxis okhdfcbank okicici oksbi oneyes paytm pnb ptaxis pthdfc
+    ptsbi ptyes rapl sbi seyes superyes uco unionbank upi yapl ybl yescred yesfam yesg
+    yespop yestp
+""".split()
+
+# The name before the @ can have letters, digits, dots, dashes and underscores.
+# Then we accept one of two things:
+# 1. A known handle, joined or with spaces: "kavita49 @ ybl". It may not be the start of
+#    an email or web address, such as help@paytm.com. We don't accept "follow @paytm",
+#    with a space only before the @, because that is a social media name.
+# 2. Any other word of 3 or more letters, but only joined, and with no dot and letter
+#    after it, because neha@example.com is an email.
+UPI = re.compile(
+    rf"""
+    (?<![\dA-Z._-]) [._-]*
+    (
+        [\dA-Z] [\dA-Z._-]*
+        (?:
+            (?: @[ ]{{0,3}} | [ ]{{1,3}}@[ ]{{1,3}} )
+            (?: {"|".join(KNOWN_HANDLES)} )
+            (?! [\dA-Z] | \.(?:com|co|in|org|net|bank)\b )
+            |
+            @[A-Z]{{3,}} (?! [\dA-Z-] | \.[A-Z] )
+        )
+    )
+    """,
+    re.VERBOSE | re.IGNORECASE,
+)
+
 
 def remove_overlaps(spans):
     """Keeps each (start, end), unless it shares characters with an earlier one."""
@@ -137,6 +174,7 @@ def find_pii(text):
     """
     places = [("AADHAAR", start, end) for start, end in find_aadhaar(text)]
     places += [("PHONE", start, end) for start, end in find_mobile(text)]
+    places += [("UPI", *match.span(1)) for match in UPI.finditer(text)]
     for pii_type, pattern in PATTERNS.items():
         for match in pattern.finditer(text):
             places.append((pii_type, match.start(), match.end()))

@@ -7,16 +7,16 @@
 - [x] 2.1 PAN and IFSC
 - [x] 2.2 Aadhaar
 - [x] 2.3 Phone
-- [ ] 2.4 UPI ID
+- [x] 2.4 UPI ID
 - [ ] 2.5 Bank account
 - [ ] 2.6 Overlapping matches
 - [ ] 2.7 Mask values with labels
 - [ ] 2.8 Restore values in replies
 - [ ] 2.9 Measure on the development messages and fix misses
 
-## `shield/detectors.py` (2.1 to 2.3)
+## `shield/detectors.py` (2.1 to 2.4)
 
-**What it does:** finds PAN, IFSC, Aadhaar and mobile numbers in a message and says exactly where they are. It doesn't mask them yet.
+**What it does:** finds PAN, IFSC, Aadhaar, mobile numbers and UPI IDs in a message and says exactly where they are. It doesn't mask them yet.
 
 **Why we start with PAN and IFSC:** they mix letters and digits in a fixed order, so few other things look like them. Numbers such as Aadhaar are harder.
 
@@ -163,11 +163,51 @@ The prefix is there for joined numbers such as `919876543210`. In `+91 98765 432
 
 A mobile number has no checksum, so every number with the right shape counts. The one exception is a train ticket number (PNR). `PNR_JUST_BEFORE` matches "pnr", "PNR no. " or "pnr number is " at the very end of the text before the number. So "pnr nahi mila, 9876543210 pe call karo" still finds the phone number.
 
+### The UPI pattern
+
+A UPI ID is a name, an @ and a handle, as in `rahul92@okaxis`. The handle names a bank or app. An email looks similar, but has a dot and more letters after the handle.
+
+```python
+UPI = re.compile(
+    rf"""
+    (?<![\dA-Z._-]) [._-]*
+    (
+        [\dA-Z] [\dA-Z._-]*
+        (?:
+            (?: @[ ]{{0,3}} | [ ]{{1,3}}@[ ]{{1,3}} )
+            (?: {"|".join(KNOWN_HANDLES)} )
+            (?! [\dA-Z] | \.(?:com|co|in|org|net|bank)\b )
+            |
+            @[A-Z]{{3,}} (?! [\dA-Z-] | \.[A-Z] )
+        )
+    )
+    """,
+    re.VERBOSE | re.IGNORECASE,
+)
+```
+
+| Piece | Meaning |
+|---|---|
+| `(?<![\dA-Z._-])` | Start only at the beginning of a word. This keeps the search fast |
+| `[._-]*` | Skip dots and dashes before the name |
+| `[\dA-Z] [\dA-Z._-]*` | The name: a letter or digit, then letters, digits, dots, dashes or underscores |
+| `@[ ]{{0,3}}` | The @, and up to 3 spaces after it |
+| `[ ]{{1,3}}@[ ]{{1,3}}` | The @ with spaces on both sides |
+| <code>{"&#124;".join(KNOWN_HANDLES)}</code> | Any handle on our list: `abfspay` or `allbank` or `apl` and so on |
+| <code>(?! ... \.(?:com&#124;co&#124;...)\b )</code> | Not followed by .com and similar, so `help@paytm.com` stays an email |
+| `@[A-Z]{{3,}}` | Or any other word of 3 or more letters, joined to the @ |
+| `(?! ... \.[A-Z] )` | Not followed by a dot and a letter, so `neha@example.com` stays an email |
+
+The `f` in `rf"""` lets us put the list of handles into the pattern. In such text, a normal `{` must be written as `{{`.
+
+**Why the speed matters:** without the first piece, the search starts again at every letter of a long word and reads to its end each time. Double the length means four times the work, so one long message could freeze the server.
+
 ### `find_pii(text)`
 
 ```python
     places = [("AADHAAR", start, end) for start, end in find_aadhaar(text)]
     places += [("PHONE", start, end) for start, end in find_mobile(text)]
+    places += [("UPI", *match.span(1)) for match in UPI.finditer(text)]
     for pii_type, pattern in PATTERNS.items():
         for match in pattern.finditer(text):
             places.append((pii_type, match.start(), match.end()))
@@ -186,13 +226,14 @@ A mobile number has no checksum, so every number with the right shape counts. Th
 
 The result has the same form as the answer key from Phase 1, so a test can compare them directly.
 
-## `tests/test_detectors.py` (2.1 to 2.3)
+## `tests/test_detectors.py` (2.1 to 2.4)
 
 **What it does:** checks what the detector finds, what it leaves alone, and that positions are exact.
 
 - The "leaves alone" list matters as much as the "finds" list. It holds near misses such as `ABCPK123F`, and ordinary text such as "march 2026 k baad".
 - One test runs all 75 practice messages and compares the types we can detect so far with the answer key. It never uses the exam.
-- That test skips matches inside a value we can't detect yet, such as an Aadhaar shape inside a bank account. `BUILT` lists the finished types. When it has all six, nothing is skipped.
+- That test skips a match that is only part of a correct answer, such as a phone number inside a UPI ID. Subtask 2.6 should remove the need for this. `BUILT` lists the finished types.
+- One test times long, awkward messages, so a slow pattern can't slip in.
 
 ## New terms
 
@@ -203,3 +244,4 @@ The result has the same form as the answer key from Phase 1, so a test can compa
 - **Context:** the words around a value, used as a clue to what it is.
 - **PNR:** the 10-digit number of an Indian train ticket.
 - **Prefix:** something added to the front, such as +91.
+- **Handle:** the part of a UPI ID after the @, such as `okaxis`.
