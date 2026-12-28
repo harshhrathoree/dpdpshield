@@ -308,3 +308,8 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 - **The target:** 97% recall on Aadhaar, PAN and UPI. It counts as reached only if all three reach it in both groups: Hinglish and Hindi, and English.
 - **We publish** every table and every mistake.
 - **Why now:** choosing the rules after seeing the score would let us pick the ones that look best.
+
+## 73. Publish the weak account score, and don't fix it now (2026-12-28, subtask 6.2)
+- **Why:** if we changed the detector to pass these messages, the exam would measure only how well we copied its answers.
+- **Cost:** this version leaks about 1 in 5 bank account numbers of the exam. The README says so at the top of its limits.
+- **Later:** a new version may use these messages for practice, but then someone has to write a new exam, best of all a person and not the AI.

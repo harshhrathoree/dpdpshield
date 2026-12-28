@@ -807,3 +807,41 @@ uv run python -m eval.score eval/messages_test.jsonl
 | IFSC | 62 of 62 | 94% to 100% |
 
 So we reached 97% on this exam, but we can't promise 97% on real messages.
+
+## 6.2 Study the misses (2026-12-28): DONE
+
+**Why:** a number says how often it fails. The messages say why.
+
+Of the 294 messages with PII, 13 leaked. Of the 66 without PII, 3 were changed for no reason.
+
+**The 13 leaks are all bank accounts**
+
+| Reason | How many | Example (all values are made up) |
+|---|---|---|
+| No account word close by | 12 | `salary isi 272673414025239 me bhejna pls` |
+| The account word is misspelled | 1 | `acount number 82325 5659 01` |
+
+- We knew the first reason before the exam (decision 34, and the list under 2.9). The exam shows how common it is. People write "salary", "refund", "statement" or "cheque book", and not "account".
+- In one of the 12, `loan wala 87195 83706 2`, the first ten digits were hidden as a phone number and the last one stayed visible.
+
+**Wrong label, but nothing leaked: 3**
+
+| Text | What happened |
+|---|---|
+| `pan no.HJGPC0539Iaur` | No space after the PAN, so `HJGPC0539Ia` + `u` was read as an IFSC |
+| `fd tod ke 912134740135 me dalo` | An account number that passes the Aadhaar checksum by chance |
+| `FUHHG2630U 659636078313 ... 57445535506 ICIC0794735` | An Aadhaar labelled as an account, because an IFSC is close by |
+
+**Hidden for no reason: 3**
+
+| Text | What happened |
+|---|---|
+| `coupon DIWALI2026X` | `IWALI2026X` has the shape of a PAN |
+| `ticket number 8800214567`, `Ticket 9012447832` | 10-digit ticket numbers that look like mobile numbers |
+
+**What could help in a later version** (ideas, not built and not tested):
+
+- More clue words, such as "salary", "refund", "statement", "balance", "cheque" and "loan", and the spelling "acount".
+- Hiding every number of 11 to 18 digits. That would leak less, but it would also hide order and transaction numbers.
+
+**We didn't change the detector.** These messages are now known, so a new version needs a new exam. Otherwise its score would mean nothing.
