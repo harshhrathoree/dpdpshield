@@ -10,6 +10,9 @@ Their patterns have two parts:
 
 Aadhaar is only 12 digits, like many order numbers, so it needs a second check:
 the checksum, or the word "aadhaar" close by.
+
+A mobile number has no checksum. Any 10 digits starting with 6, 7, 8 or 9 count,
+except a train ticket number (PNR), which we know from the word before it.
 """
 
 import re
@@ -64,6 +67,38 @@ AADHAAR_WORD = re.compile(r"a+dh+a*r|आधार", re.IGNORECASE)
 # How many characters before and after a number we search for the word.
 NEARBY = 50
 
+# 10 digits starting with 6 to 9. Hindi digits work too.
+# A prefix (91, 0091 or 0) may be stuck to the front, as in 919876543210. With a gap,
+# as in +91 98765 43210, the search just starts after the gap. Only the 10 digits are
+# the value: the prefix says nothing about the person.
+MOBILE = re.compile(
+    r"""
+    (?<!\d)
+    (?=
+        (?: [9९][1१] | [0०]{2}[9९][1१] | [0०] )?
+        ( [6-9६-९] (?: [ -]{0,3}\d ){9} )
+        (?!\d)
+    )
+    """,
+    re.VERBOSE,
+)
+
+# "pnr", "PNR no. " or "pnr number is " at the very end (\Z) of the text before a number.
+# We skip only PNRs. Skipping numbers after "order" too would miss real phone numbers,
+# as in "order 9876543210 pe call karke dena".
+PNR_JUST_BEFORE = re.compile(r"(?:pnr|पीएनआर)(?:[ .:#-]|number|no|is|नंबर)*\Z", re.IGNORECASE)
+
+
+def remove_overlaps(spans):
+    """Keeps each (start, end), unless it shares characters with an earlier one."""
+    kept = []
+    used = set()  # positions in the text that are already taken
+    for start, end in spans:
+        if used.isdisjoint(range(start, end)):
+            kept.append((start, end))
+            used.update(range(start, end))
+    return kept
+
 
 def find_aadhaar(text):
     """Returns the (start, end) of every Aadhaar number."""
@@ -81,13 +116,17 @@ def find_aadhaar(text):
 
     # Numbers that pass the checksum choose first, so a wrong guess can't take
     # some of their digits and leave the rest in the message.
-    found = []
-    used = set()  # positions in the text that already belong to an Aadhaar
-    for start, end in passing + mistyped:
-        if used.isdisjoint(range(start, end)):
-            found.append((start, end))
-            used.update(range(start, end))
-    return found
+    return remove_overlaps(passing + mistyped)
+
+
+def find_mobile(text):
+    """Returns the (start, end) of every mobile number."""
+    spans = []
+    for match in MOBILE.finditer(text):
+        start, end = match.span(1)
+        if not PNR_JUST_BEFORE.search(text[max(0, start - NEARBY) : start]):
+            spans.append((start, end))
+    return remove_overlaps(spans)
 
 
 def find_pii(text):
@@ -97,6 +136,7 @@ def find_pii(text):
     This is the same form as the answer key in eval/, so the two can be compared.
     """
     places = [("AADHAAR", start, end) for start, end in find_aadhaar(text)]
+    places += [("PHONE", start, end) for start, end in find_mobile(text)]
     for pii_type, pattern in PATTERNS.items():
         for match in pattern.finditer(text):
             places.append((pii_type, match.start(), match.end()))

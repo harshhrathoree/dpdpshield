@@ -115,3 +115,11 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 29. Allow other numbers next to an Aadhaar (2026-12-28, subtask 2.2)
 - **Why:** in "otp 4829 2345 6789 0124", refusing numbers with neighbours would miss the real Aadhaar.
 - **Cost:** part of a longer number, such as a bank account written in groups, can pass by luck. Subtasks 2.5 and 2.6 will deal with this.
+
+## 30. Treat any 10 digits starting with 6 to 9 as a phone number (2026-12-28, subtask 2.3)
+- **Why:** people often send a number with no word such as "mobile" near it. A missed phone number is worse than a hidden order number.
+- **Cost:** a 10-digit order number starting with 6 to 9 is hidden too.
+
+## 31. Skip a PNR, but only right after the word "pnr" (2026-12-28, subtask 2.3)
+- **Why:** a train PNR also has 10 digits, and only the word before it tells the two apart.
+- **Rejected:** also skipping numbers after "order". It would miss "order 9876543210 pe call karke dena" ("deliver the order after calling 9876543210").

@@ -9,7 +9,7 @@ from eval.fill_values import load_messages
 from shield.detectors import find_pii
 
 # The types we can detect so far.
-BUILT = {"AADHAAR", "PAN", "IFSC"}
+BUILT = {"AADHAAR", "PAN", "IFSC", "PHONE"}
 
 
 def found(text):
@@ -77,8 +77,6 @@ def test_finds_ifsc(text, value):
         "APPROACH 2026 K",
         "SBIN1123456",  # the 5th character must be zero
         "SBIN012345",  # one character short
-        "call09309129256",  # a phone number
-        "CALL 09309129256",
         "paid 0123456",
         "AMOUNT 0123456",
     ],
@@ -99,14 +97,18 @@ def test_leaves_other_text_alone(text):
         ("kyc २३४५६७८९०१२४ hai", "२३४५६७८९०१२४"),
         ("no234567890124hai", "234567890124"),
         # Other numbers next to it.
-        ("kyc 2345 6789 0124 15 din se", "2345 6789 0124"),
         ("otp 4829 2345 6789 0124", "2345 6789 0124"),
         ("aadhar otp 4829 2345 6789 0124", "2345 6789 0124"),
-        ("9876543210 2345 6789 0124", "2345 6789 0124"),
     ],
 )
 def test_finds_aadhaar_that_passes_the_checksum(text, value):
     assert found(text) == [("AADHAAR", value)]
+
+
+def test_finds_aadhaar_with_a_number_after_it():
+    # "6789 0124 15" also looks like a mobile number, so for now we get both.
+    # Choosing between overlapping matches is subtask 2.6.
+    assert ("AADHAAR", "2345 6789 0124") in found("kyc 2345 6789 0124 15 din se")
 
 
 @pytest.mark.parametrize(
@@ -126,12 +128,83 @@ def test_finds_mistyped_aadhaar_near_the_word(word):
         "order 234567890123 " + "x" * 50 + " aadhar bhej diya",
         "aadhar 23456789012",  # 11 digits
         "aadhar 2345678901240",  # 13 digits
-        "aadhar wala mobile +91 98765 43210",  # a phone number
-        "aadhar wala mobile +91-98765-43210",
     ],
 )
 def test_leaves_numbers_that_are_not_aadhaar(text):
     assert found(text) == []
+
+
+@pytest.mark.parametrize(
+    "text, value",
+    [
+        ("mera number 9876543210 hai", "9876543210"),
+        ("call 98765 43210 pe", "98765 43210"),
+        ("call 98765-43210 pe", "98765-43210"),
+        ("call 98 765 4321 0 pe", "98 765 4321 0"),
+        ("call 98765 - 43210 pe", "98765 - 43210"),
+        ("call ९८७६५४३२१० pe", "९८७६५४३२१०"),
+        # The prefix is not part of the value.
+        ("+919876543210", "9876543210"),
+        ("+91 98765 43210", "98765 43210"),
+        ("+91-98765-43210", "98765-43210"),
+        ("(+91) 98765 43210", "98765 43210"),
+        ("919876543210", "9876543210"),
+        ("00919876543210", "9876543210"),
+        ("०९८७६५४३२१०", "९८७६५४३२१०"),
+        ("+९१ ९८७६५ ४३२१०", "९८७६५ ४३२१०"),
+        ("९१९८७६५४३२१०", "९८७६५४३२१०"),
+        ("0 98765 43210", "98765 43210"),
+        # Not an IFSC, although "call" + 0 + 6 digits has that shape.
+        ("call09876543210", "9876543210"),
+        ("CALL 09876543210", "9876543210"),
+        # Not an Aadhaar, although +91 and the number make 12 digits.
+        ("aadhar wala mobile +91 98765 43210", "98765 43210"),
+        # Text or other numbers next to it.
+        ("9876543210pe call karo", "9876543210"),
+        ("mob.98765 43210 3 baje", "98765 43210"),
+        ("otp 4829 98765 43210", "98765 43210"),
+        ("order 9876543210 pe call karke dena", "9876543210"),
+        # The word PNR is there, but this is not the PNR.
+        ("pnr +91 9876543210", "9876543210"),
+        ("pnr nahi mila, 9876543210 pe call karo", "9876543210"),
+    ],
+)
+def test_finds_mobile_numbers(text, value):
+    assert found(text) == [("PHONE", value)]
+
+
+@pytest.mark.parametrize("first", "6789")
+def test_finds_every_first_digit_of_a_mobile_number(first):
+    assert found(f"{first}000000000") == [("PHONE", f"{first}000000000")]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "5876543210",  # starts with 5
+        "987654321",  # 9 digits
+        "98765432101",  # 11 digits
+        "order 1239876543210",  # the end of a longer number
+        "pnr 8524163097",
+        "PNR no. 8524163097",
+        "pnr number is 8524163097",
+        "पीएनआर नंबर 8524163097",
+    ],
+)
+def test_leaves_numbers_that_are_not_mobile(text):
+    assert found(text) == []
+
+
+def test_finds_mobile_numbers_side_by_side():
+    # Digits from the middle, "63210 98765", also look like a mobile number.
+    assert found("98765 63210 98765 63210") == [("PHONE", "98765 63210")] * 2
+
+
+def test_finds_a_mobile_number_next_to_an_aadhaar():
+    assert found("9876543210 2345 6789 0124") == [
+        ("PHONE", "9876543210"),
+        ("AADHAAR", "2345 6789 0124"),
+    ]
 
 
 def test_finds_two_aadhaar_numbers_side_by_side():

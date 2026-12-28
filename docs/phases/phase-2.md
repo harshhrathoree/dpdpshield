@@ -6,7 +6,7 @@
 
 - [x] 2.1 PAN and IFSC
 - [x] 2.2 Aadhaar
-- [ ] 2.3 Phone
+- [x] 2.3 Phone
 - [ ] 2.4 UPI ID
 - [ ] 2.5 Bank account
 - [ ] 2.6 Overlapping matches
@@ -14,9 +14,9 @@
 - [ ] 2.8 Restore values in replies
 - [ ] 2.9 Measure on the development messages and fix misses
 
-## `shield/detectors.py` (2.1 and 2.2)
+## `shield/detectors.py` (2.1 to 2.3)
 
-**What it does:** finds PAN, IFSC and Aadhaar in a message and says exactly where they are. It doesn't mask them yet.
+**What it does:** finds PAN, IFSC, Aadhaar and mobile numbers in a message and says exactly where they are. It doesn't mask them yet.
 
 **Why we start with PAN and IFSC:** they mix letters and digits in a fixed order, so few other things look like them. Numbers such as Aadhaar are harder.
 
@@ -103,23 +103,71 @@ Why overlaps matter: in `otp 4829 2345 6789 0124`, the first 12 digits are `4829
 - `text[max(0, start - NEARBY) : end + NEARBY]` is the text around the number. `max(0, ...)` is there because a negative position would count from the end of the text.
 
 ```python
-    found = []
-    used = set()
-    for start, end in passing + mistyped:
-        if used.isdisjoint(range(start, end)):
-            found.append((start, end))
-            used.update(range(start, end))
-    return found
+    return remove_overlaps(passing + mistyped)
 ```
 
-- `used` remembers which positions already belong to an Aadhaar.
-- `isdisjoint` means "nothing in common", so a number that overlaps an earlier one is skipped.
-- `passing + mistyped` puts the sure ones first. Otherwise, in `aadhar otp 4829 2345 6789 0124`, the wrong guess `4829 2345 6789` would win and `0124` would stay in the message.
+`passing + mistyped` puts the sure ones first. Otherwise, in `aadhar otp 4829 2345 6789 0124`, the wrong guess `4829 2345 6789` would win and `0124` would stay in the message.
+
+### `remove_overlaps(spans)`
+
+```python
+    kept = []
+    used = set()
+    for start, end in spans:
+        if used.isdisjoint(range(start, end)):
+            kept.append((start, end))
+            used.update(range(start, end))
+    return kept
+```
+
+- A span is a start and an end position.
+- `used` remembers which positions are already taken.
+- `isdisjoint` means "nothing in common", so a span that overlaps an earlier one is skipped.
+
+It was part of `find_aadhaar` in 2.2. It became its own function in 2.3, because phone numbers need it too. It only compares matches of the same type; comparing different types is 2.6.
+
+### The phone pattern
+
+```python
+MOBILE = re.compile(
+    r"""
+    (?<!\d)
+    (?=
+        (?: [9९][1१] | [0०]{2}[9९][1१] | [0०] )?
+        ( [6-9६-९] (?: [ -]{0,3}\d ){9} )
+        (?!\d)
+    )
+    """,
+    re.VERBOSE,
+)
+```
+
+| Piece | Meaning |
+|---|---|
+| `[9९][1१]` | 91, in English or Hindi digits |
+| `(?: ... )?` | The prefix may be there or not |
+| `[6-9६-९]` | The first digit is 6, 7, 8 or 9 |
+| `(?: [ -]{0,3}\d ){9}` | Nine more digits, with up to 3 spaces or dashes before each |
+
+The prefix is there for joined numbers such as `919876543210`. In `+91 98765 43210`, the search simply starts after the gap. The prefix is not part of the value (decision 22).
+
+### `find_mobile(text)`
+
+```python
+    for match in MOBILE.finditer(text):
+        start, end = match.span(1)
+        if not PNR_JUST_BEFORE.search(text[max(0, start - NEARBY) : start]):
+            spans.append((start, end))
+    return remove_overlaps(spans)
+```
+
+A mobile number has no checksum, so every number with the right shape counts. The one exception is a train ticket number (PNR). `PNR_JUST_BEFORE` matches "pnr", "PNR no. " or "pnr number is " at the very end of the text before the number. So "pnr nahi mila, 9876543210 pe call karo" still finds the phone number.
 
 ### `find_pii(text)`
 
 ```python
     places = [("AADHAAR", start, end) for start, end in find_aadhaar(text)]
+    places += [("PHONE", start, end) for start, end in find_mobile(text)]
     for pii_type, pattern in PATTERNS.items():
         for match in pattern.finditer(text):
             places.append((pii_type, match.start(), match.end()))
@@ -138,7 +186,7 @@ Why overlaps matter: in `otp 4829 2345 6789 0124`, the first 12 digits are `4829
 
 The result has the same form as the answer key from Phase 1, so a test can compare them directly.
 
-## `tests/test_detectors.py` (2.1 and 2.2)
+## `tests/test_detectors.py` (2.1 to 2.3)
 
 **What it does:** checks what the detector finds, what it leaves alone, and that positions are exact.
 
@@ -153,3 +201,5 @@ The result has the same form as the answer key from Phase 1, so a test can compa
 - **False match:** something the detector finds that is not PII.
 - **GSTIN:** the tax number of a business in India. Characters 3 to 12 are the owner's PAN.
 - **Context:** the words around a value, used as a clue to what it is.
+- **PNR:** the 10-digit number of an Indian train ticket.
+- **Prefix:** something added to the front, such as +91.

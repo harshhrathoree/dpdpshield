@@ -217,3 +217,31 @@ uv run pytest tests/test_detectors.py -v
 | `aadhar 2345.6789.0124` | Missed: dots between the groups |
 | `aadhar nahi mila, order 784512369012` | The order number is wrongly found as an Aadhaar |
 | `91 98765 43210 aadhar` | A phone number without the `+` is wrongly found as an Aadhaar |
+
+## 2.3 Phone (2026-12-28): PASSED, with known false matches
+
+**Why:** a phone number leads straight to a person, and people type it in many ways.
+
+```bash
+uv run pytest tests/test_detectors.py -v
+```
+
+- **Result:** all tests passed (179 in the whole project).
+- **Practice messages:** found 17 of 17 phone numbers, and still every Aadhaar (16), PAN (12) and IFSC (10). This is not a final score. The exam was not used.
+- **Five false matches**, all inside a value we can't detect yet, so the test skips them:
+  - `dev-029`, `dev-033`, `dev-069`: a UPI ID made from a phone number.
+  - `dev-036`, `dev-039`: part of a bank account.
+- **An overlap we leave for 2.6:** in "kyc 2345 6789 0124 15 din se", the Aadhaar is found, but `6789 0124 15` is also found as a phone number.
+- **Do the tests catch mistakes?** We broke the whole detector in many ways in temporary copies.
+  - First run: 3 changes went unnoticed. Two showed that parts of the pattern did nothing, so we removed those parts. One was a missing test, which we added.
+  - Second run: all 62 caught.
+- **Speed:** messages of 200,000 characters, made to be awkward, took less than 2 seconds.
+
+**Known limits, seen when we tried them**
+
+| Text | What happens |
+|---|---|
+| `amount 85000 98765 43210` | Finds `85000 98765`, so the last 5 digits of the phone number stay visible |
+| `98765.43210` | Missed: a dot between the groups |
+| `022 2345 6789` | Missed: a landline. We only look for mobile numbers |
+| `order 8524163097` | The order number is wrongly found as a phone number |
