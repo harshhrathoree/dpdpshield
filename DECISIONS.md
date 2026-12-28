@@ -98,3 +98,11 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 
 ## 25. Record who wrote each exam message (2026-12-28, subtask 1.4)
 - **Why:** the AI assistant that wrote 290 of the 360 messages also writes the detector, so its messages may be easier for that detector. The 70 written by a person are a useful cross-check, and we can score them separately.
+
+## 26. Find a PAN or IFSC even when other text touches it (2026-12-28, subtask 2.1)
+- **Why:** people forget spaces ("panABCPK1234F"), and a GSTIN, the tax number of a business, contains the owner's whole PAN.
+- **Cost:** a username such as `kumar1990k` has the shape of a PAN, so it is found too.
+
+## 27. A PAN or IFSC with gaps must be in capitals (2026-12-28, subtask 2.1)
+- **Why:** in small letters, ordinary Hinglish has the same shape: "total 5000 h" means "the total is 5000".
+- **Cost:** we miss "abcpk 1234 f". We look at this again in 2.9.

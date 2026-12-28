@@ -167,3 +167,27 @@ uv run pytest tests/test_messages.py -v
 - **Who wrote them:** 70 by the project owner, 290 by an AI assistant. The `author` field on each message says which.
 - **Shared with the practice set:** none. **Repeats:** none.
 - **Does freezing work?** In temporary copies we changed one letter of a message, then the way fake values are made. `test_exam_is_frozen` failed both times, as it should.
+
+## 2.1 PAN and IFSC (2026-12-28): PASSED
+
+**Why:** a missed PAN would be sent to the LLM, and a false match hides words the LLM needs.
+
+```bash
+uv run pytest tests/test_detectors.py -v
+```
+
+- **Result:** all tests passed (118 in the whole project).
+- **Practice messages:** found 12 of 12 PANs and 10 of 10 IFSCs, with 0 false matches. This is not a final score: we can see these messages while building. The exam was not used.
+- **Do the tests catch mistakes?** We broke the detector in 19 ways in a temporary copy.
+  - First version of the tests: 5 real gaps. For example, the joined part could break unnoticed, because the spaced part also matched the same examples.
+  - After adding tests for them: all 19 caught.
+- **Speed:** messages of 200,000 characters, made to be awkward, took less than 0.1 seconds.
+
+**Known limits, seen when we tried them**
+
+| Text | What happens |
+|---|---|
+| `abcpk 1234 f` | Missed: small letters with gaps |
+| `SBINO123456` | Missed: the letter O typed instead of zero |
+| `TOTAL 5000 H` | Wrongly found as a PAN |
+| `kumar1990k@okaxis` | `kumar1990k` is wrongly found as a PAN. Subtask 2.6 deals with overlaps like this |

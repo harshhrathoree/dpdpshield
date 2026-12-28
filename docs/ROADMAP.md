@@ -17,7 +17,7 @@ Writing the exam before the answers keeps the final score honest.
 - [x] 1.4 Test messages, then frozen: 300 Hinglish and Hindi, 60 English
 
 ## Phase 2: Detect and mask
-- [ ] 2.1 PAN and IFSC
+- [x] 2.1 PAN and IFSC
 - [ ] 2.2 Aadhaar
 - [ ] 2.3 Phone
 - [ ] 2.4 UPI ID
