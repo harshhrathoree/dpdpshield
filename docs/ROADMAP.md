@@ -32,7 +32,7 @@ Writing the exam before the answers keeps the final score honest.
 - [x] 3.2 `POST /v1/chat/completions`
 - [x] 3.3 API key check
 - [x] 3.4 Refuse anything we can't mask safely
-- [ ] 3.5 Clear errors, with no PII in server logs
+- [x] 3.5 Clear errors, with no PII in server logs
 - [ ] 3.6 One real LLM call
 
 ## Phase 4: Postgres, consent and purpose log

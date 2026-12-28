@@ -1,16 +1,20 @@
 """The web app. Start it with: uv run uvicorn shield.main:app --reload"""
 
+import logging
 import secrets
 import time
+import traceback
 import uuid
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 
 from shield.config import Settings
-from shield.llm_client import ask_llm, make_client
+from shield.llm_client import LLMError, ask_llm, make_client
 from shield.masking import mask, restore
 
 # Read the settings first, so a missing key stops the app at startup
@@ -24,6 +28,46 @@ MAX_REQUEST_BYTES = 100_000
 app = FastAPI(title="DPDP Shield", max_body_size=MAX_REQUEST_BYTES)
 
 llm = make_client(settings)
+
+# Uvicorn, our web server, prints what we write to this log.
+log = logging.getLogger("uvicorn.error")
+# Its own request log contains the full address, and someone may put PII there, as in
+# "?pan=...". So we switch it off and write our own line in log_safely.
+logging.getLogger("uvicorn.access").disabled = True
+
+
+@app.middleware("http")
+async def log_safely(request, call_next):
+    """Runs around every request. Nothing from the request itself goes into the log."""
+    try:
+        response = await call_next(request)
+    except Exception as error:
+        # The error's own text may quote a message, so we log only its kind and the last
+        # lines of code that ran.
+        code = "".join(traceback.format_tb(error.__traceback__, limit=-10))
+        log.error("Unexpected %s\n%s", type(error).__name__, code)
+        response = JSONResponse({"detail": "Something went wrong in DPDP Shield"}, 500)
+    # FastAPI fills in "route" when the address is one of ours.
+    route = request.scope.get("route")
+    log.info("%s -> %s", route.path if route else "other address", response.status_code)
+    return response
+
+
+@app.exception_handler(LLMError)
+def llm_failed(request, error):
+    """Tells the app why there is no reply. An LLMError never contains message text."""
+    log.warning("%s", error)
+    return JSONResponse({"detail": str(error)}, 502)
+
+
+@app.exception_handler(RequestValidationError)
+def wrong_form(request, error):
+    """Says what is wrong and where, but doesn't repeat what was sent.
+
+    Apps often log the errors they get, and FastAPI's own answer would quote the message.
+    """
+    problems = [{"loc": problem["loc"], "msg": problem["msg"]} for problem in error.errors()]
+    return JSONResponse({"detail": problems}, 422)
 
 
 # Reads the key from the header "Authorization: Bearer <key>", which is how OpenAI's

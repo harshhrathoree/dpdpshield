@@ -450,3 +450,31 @@ uv run pytest tests/test_main.py tests/test_masking.py tests/test_detectors.py -
 | An account number with no clue anywhere in the request | Not found |
 | Names, addresses and dates of birth | Not looked for |
 | A refused request | The 422 answer repeats the refused part to the app that sent it. 3.5 looks at this |
+
+## 3.5 Clear errors, with no PII in server logs (2026-12-28): PASSED
+
+**Why:** logs are often copied, shared and kept for a long time, so PII must never get in.
+
+```bash
+uv run pytest tests/test_main.py -v
+```
+
+- **Result:** 456 tests passed in the whole project.
+- **With a real server:** we caused 11 kinds of failure, most with a made-up PAN in them. Before, 3 lines of the log had PII. Now there are none.
+
+| What goes wrong | The app gets |
+|---|---|
+| The LLM fails, is too slow or can't be reached | 502 and the reason |
+| Our own code crashes | 500, "Something went wrong in DPDP Shield" |
+| The request has the wrong form | 422, with what is wrong and where, but not the content |
+| The request is too big | 413 |
+| The API key is missing or wrong | 401 |
+
+- **Still working with the new code around every request:** 200 requests, 50 at a time, all got their own PAN back.
+- **Do the tests catch mistakes?** We broke the code in 16 ways. One went unnoticed at first, so we made a test stricter. Now all are caught.
+
+**Good to know:**
+
+- The name of an unknown field is repeated to the app that sent it, because the app needs to know which one to remove. It isn't logged.
+- Broken text, such as half an emoji, gives 500 instead of 422. Nothing is sent to the LLM.
+- We switch off the request log of Uvicorn, our web server. Another server or proxy in front of this one may keep its own log with full addresses.

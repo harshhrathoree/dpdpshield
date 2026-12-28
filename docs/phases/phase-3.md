@@ -8,7 +8,7 @@
 - [x] 3.2 `POST /v1/chat/completions`
 - [x] 3.3 API key check
 - [x] 3.4 Refuse anything we can't mask safely
-- [ ] 3.5 Clear errors, with no PII in server logs
+- [x] 3.5 Clear errors, with no PII in server logs
 - [ ] 3.6 One real LLM call
 
 ## Settings (3.1)
@@ -168,6 +168,38 @@ FastAPI stops reading after 100,000 bytes and answers 413.
 
 The answer has the same form as OpenAI's own, so an existing app only needs to change its address.
 
+### Errors and logs (3.5)
+
+```python
+@app.middleware("http")
+async def log_safely(request, call_next):
+    try:
+        response = await call_next(request)
+    except Exception as error:
+        code = "".join(traceback.format_tb(error.__traceback__, limit=-10))
+        log.error("Unexpected %s\n%s", type(error).__name__, code)
+        response = JSONResponse({"detail": "Something went wrong in DPDP Shield"}, 500)
+    route = request.scope.get("route")
+    log.info("%s -> %s", route.path if route else "other address", response.status_code)
+    return response
+```
+
+- Middleware is code that runs around every request. `call_next` handles the request, and we get control back afterwards.
+- `except Exception` catches every crash we didn't expect. Without it, Uvicorn would log the error with its text, which can quote a message.
+- `type(error).__name__` is only the kind of error, such as `ValueError`.
+- `format_tb` gives the lines of code that led to the crash. They are our own code, never the values in it. `limit=-10` keeps the last 10.
+- `async` and `await` let the server handle other requests while this one waits.
+
+```python
+@app.exception_handler(LLMError)
+def llm_failed(request, error):
+    log.warning("%s", error)
+    return JSONResponse({"detail": str(error)}, 502)
+```
+
+- An exception handler says what to answer when one kind of error happens. The text of an `LLMError` is always our own, so it is safe to show and log.
+- `wrong_form` does the same for requests with the wrong form. It keeps only the place (`loc`) and the explanation (`msg`), and drops `input`, which is the content that was sent.
+
 ## Two leaks closed (3.4)
 
 ### `find_everywhere(texts)` in `shield/masking.py`
@@ -216,3 +248,8 @@ def plain(text):
 - **413:** the status code for "your request is too big".
 - **422:** the status code for "I understand the request, but it doesn't have the right form".
 - **Non-breaking space:** a space that looks normal but is a different character. Websites use it to keep a number on one line.
+- **Log:** the lines a server writes about what it is doing.
+- **Middleware:** code that runs around every request.
+- **Exception handler:** a function that turns one kind of error into an answer.
+- **Traceback:** the list of code lines that led to an error.
+- **500 and 502:** 500 means "I crashed", and 502 means "the server I depend on failed".

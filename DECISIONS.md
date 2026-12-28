@@ -215,3 +215,14 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 52. A value found once is hidden in the whole request (2026-12-28, subtask 3.4)
 - **Why:** "mera account 12345678901 hai" was masked, but the next message, "12345678901 galat hai", went to the LLM as it was.
 - **Cost:** if we take an order number for an account number once, it is hidden everywhere in that request.
+
+## 53. The log shows the kind of an unexpected error, not its text (2026-12-28, subtask 3.5)
+- **Why:** an error's text can quote a message, as in `ValueError: cannot handle ABCPK1234F`.
+- **Cost:** finding a bug is a bit harder. The log still shows the last 10 steps in the code.
+
+## 54. Our own request log instead of Uvicorn's (2026-12-28, subtask 3.5)
+- **Why:** Uvicorn logs the full web address, and someone may put PII there. Ours shows only addresses we know, and the status.
+- **Cost:** the log no longer shows the caller's IP address.
+
+## 55. When the LLM fails, answer 502 with the reason (2026-12-28, subtask 3.5)
+- **Why:** the app can tell "the LLM is busy" from "DPDP Shield is broken" (500). Our reasons never contain the LLM's words (decision 44).

@@ -1,6 +1,7 @@
 """Checks the web addresses by sending requests to the app, without a real server."""
 
 import json
+import logging
 
 import httpx2
 import pytest
@@ -24,9 +25,13 @@ class PretendLLM:
         self.received = []
         self.reply = "ok"
         self.finish_reason = "stop"
+        self.status = 200
 
     def answer(self, request):
         self.received.append(json.loads(request.content))
+        if self.status != 200:
+            # Some providers quote the message in their error reply.
+            return httpx2.Response(self.status, content=request.content)
         choice = {"message": {"content": self.reply}, "finish_reason": self.finish_reason}
         return httpx2.Response(200, json={"choices": [choice]})
 
@@ -138,14 +143,63 @@ def test_one_users_values_never_reach_another_user(llm):
     assert chat(("user", "hello")).json()["choices"][0]["message"]["content"] == "[PAN_1]"
 
 
-def test_llm_is_not_called_when_masking_fails(llm, monkeypatch):
+@pytest.fixture
+def server_log(caplog):
+    """Everything the server writes to its log during one test."""
+    caplog.set_level(logging.DEBUG)
+    return caplog
+
+
+def test_when_masking_fails_the_llm_is_not_called_and_nothing_leaks(llm, monkeypatch, server_log):
     def broken_mask(texts):
-        raise RuntimeError("something went wrong")
+        raise RuntimeError(f"cannot handle {texts}")
 
     monkeypatch.setattr(main, "mask", broken_mask)
-    with pytest.raises(RuntimeError):
-        chat(("user", "mera pan ABCPK1234F hai"))
+    response = chat(("user", "mera pan ABCPK1234F hai"))
+    assert response.status_code == 500
+    assert response.json() == {"detail": "Something went wrong in DPDP Shield"}
     assert llm.received == []
+    # The log says what kind of error it was and where, but not its text.
+    assert "Unexpected RuntimeError" in server_log.text
+    assert "in broken_mask" in server_log.text
+    assert "ABCPK1234F" not in server_log.text
+
+
+def test_llm_failure_is_explained(llm, server_log):
+    llm.status = 429
+    response = chat(("user", "mera pan ABCPK1234F hai"))
+    assert response.status_code == 502
+    assert response.json() == {"detail": "The LLM answered with status 429"}
+    assert "The LLM answered with status 429" in server_log.text
+    assert "mera pan" not in server_log.text
+
+
+def test_wrong_form_is_explained_without_repeating_the_content(llm, server_log):
+    body = {"messages": [{"role": "ABCPK1234F", "content": "call 9876543210"}], "stream": True}
+    response = client.post("/v1/chat/completions", json=body)
+    assert response.json() == {
+        "detail": [
+            {
+                "loc": ["body", "messages", 0, "role"],
+                "msg": "Input should be 'system', 'user' or 'assistant'",
+            },
+            {"loc": ["body", "stream"], "msg": "Input should be False"},
+        ]
+    }
+    missing_role = {"messages": [{"content": "call 9876543210"}]}
+    assert "9876543210" not in client.post("/v1/chat/completions", json=missing_role).text
+    assert "ABCPK1234F" not in server_log.text
+    assert "9876543210" not in server_log.text
+
+
+def test_every_request_is_logged_without_its_full_address(llm, server_log):
+    messages = [{"role": "user", "content": "hello"}]
+    client.post("/v1/chat/completions?pan=ABCPK1234F", json={"messages": messages})
+    client.get("/ABCPK1234F")
+    ours = [record.getMessage() for record in server_log.records if record.name == "uvicorn.error"]
+    assert ours == ["/v1/chat/completions -> 200", "other address -> 404"]
+    # Uvicorn's own request log would show the full address.
+    assert logging.getLogger("uvicorn.access").disabled
 
 
 @pytest.mark.parametrize(
