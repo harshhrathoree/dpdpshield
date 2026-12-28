@@ -372,3 +372,139 @@ uv run pytest
 | `order 8524163097` | A 10-digit order number starting with 6 to 9 is hidden as a phone number |
 | `aadhar nahi mila, order 784512369012` | An order number close to the word "aadhaar" is hidden |
 | `paisa nikala @ sbi atm se` | `nikala @ sbi` is wrongly hidden as a UPI ID |
+
+## 3.1 LLM client (2026-12-28): PASSED with a pretend LLM
+
+**Why:** this is the only place where text leaves our server.
+
+```bash
+uv run pytest tests/test_llm_client.py tests/test_config.py -v
+```
+
+- **Result:** 375 tests passed in the whole project.
+- **Pretend LLM:** the tests never send a real request. They check the address, key, model and messages we send, and what happens with 6 error statuses, 3 connection problems and 8 strange replies.
+- **Over a real connection:** we ran the client against a small web server on the same computer. The server received `mera pan [PAN_1] hai`, and after restoring, the user would see the real PAN. A slow server and a server that is off both gave a clear error.
+- **Without the developer libraries:** the app still loads, so `httpx2` is now in the right list.
+- **Do the tests catch mistakes?** We broke the code in 24 ways. Three went unnoticed at first. Two showed that a line of our code did nothing, so we removed it. For the third we added a check, and it is now caught.
+- **Not tested yet:** a real LLM provider (3.6).
+
+## 3.2 `POST /v1/chat/completions` (2026-12-28): PASSED with a pretend LLM
+
+**Why:** this is the first time all the parts work together.
+
+```bash
+uv run pytest tests/test_main.py -v
+```
+
+- **Result:** 389 tests passed in the whole project.
+- **Practice messages:** all 75 sent through the server. None of their values reached the pretend LLM.
+- **If masking fails:** the LLM is not called.
+- **With a real server and OpenAI's own Python library:** the app got its real PAN and phone number back, and the pretend LLM saw only `[PAN_1]` and `[PHONE_1]`.
+- **200 requests, 50 at a time, each with a different PAN:** all 200 got their own PAN back.
+- **Do the tests catch mistakes?** We broke the code in 11 ways. 10 were caught. The last one showed that a piece of our code did nothing, so we removed it.
+- **Not safe to put online yet:** the server doesn't check the API key (3.3), silently ignores fields it doesn't know (3.4), and answers an LLM failure with a plain "Internal Server Error" (3.5).
+
+## 3.3 API key check (2026-12-28): PASSED
+
+**Why:** without it, anyone who finds the server could use it, and we would pay for their LLM calls.
+
+```bash
+uv run pytest tests/test_main.py -v
+```
+
+- **Result:** 402 tests passed in the whole project.
+- **Wrong keys:** 11 kinds were refused with 401, such as a missing header, one letter too few, one too many, and a key with the letter é. Neither the masking nor the LLM was called.
+- **With a real server and OpenAI's own library:** the right key worked, a wrong key gave 401, and the pretend LLM was called only once. The key was not in the server log.
+- **Do the tests catch mistakes?** We broke the code in 12 ways in a temporary copy. All 12 were caught.
+- **Good to know:** a request that is not valid JSON gets 422 even without a key, because FastAPI reads the text first. The answer reveals nothing, and the LLM is not called.
+- **Not covered:** nothing limits how many keys someone may try. A random key of 43 characters can't be guessed in practice.
+
+## 3.4 Refuse anything we can't mask safely (2026-12-28): PASSED
+
+**Why:** we should say no clearly instead of ignoring something, or letting it through unmasked.
+
+```bash
+uv run pytest tests/test_main.py tests/test_masking.py tests/test_detectors.py -v
+```
+
+- **Result:** 453 tests passed in the whole project. The practice score didn't change.
+- **Refused without calling the LLM:** unknown fields (422) and requests over 100,000 bytes (413).
+
+**Two leaks we found and fixed:**
+
+| Message | Before | Now |
+|---|---|---|
+| `mera account 12345678901 hai`, then `12345678901 galat hai kya?` | The second number was visible | Both are `[ACCOUNT_1]` |
+| `98765 43210` with a non-breaking space, a long dash or an invisible character in the gap | Visible | `[PHONE_1]` |
+
+- **With a real server and OpenAI's own library:** the pretend LLM saw only labels in both cases, and the server log had no PII.
+- **Random requests:** in 60,494 requests built from random pieces, no value we had found stayed visible anywhere, and restoring always gave back the same text.
+- **Do the tests catch mistakes?** We broke the code in 27 ways. Five went unnoticed at first. We added tests for four. The fifth showed that a condition wasn't needed, so we removed it.
+- **Speed:** 100,000 awkward characters took 2.13 seconds, and 100,000 ordinary ones 0.08.
+
+**Still not covered:**
+
+| Case | What happens |
+|---|---|
+| A number split over two lines, or by a tab | Not found |
+| An account number with no clue anywhere in the request | Not found |
+| Names, addresses and dates of birth | Not looked for |
+| A refused request | The 422 answer repeats the refused part to the app that sent it. 3.5 looks at this |
+
+## 3.5 Clear errors, with no PII in server logs (2026-12-28): PASSED
+
+**Why:** logs are often copied, shared and kept for a long time, so PII must never get in.
+
+```bash
+uv run pytest tests/test_main.py -v
+```
+
+- **Result:** 456 tests passed in the whole project.
+- **With a real server:** we caused 11 kinds of failure, most with a made-up PAN in them. Before, 3 lines of the log had PII. Now there are none.
+
+| What goes wrong | The app gets |
+|---|---|
+| The LLM fails, is too slow or can't be reached | 502 and the reason |
+| Our own code crashes | 500, "Something went wrong in DPDP Shield" |
+| The request has the wrong form | 422, with what is wrong and where, but not the content |
+| The request is too big | 413 |
+| The API key is missing or wrong | 401 |
+
+- **Still working with the new code around every request:** 200 requests, 50 at a time, all got their own PAN back.
+- **Do the tests catch mistakes?** We broke the code in 16 ways. One went unnoticed at first, so we made a test stricter. Now all are caught.
+
+**Good to know:**
+
+- The name of an unknown field is repeated to the app that sent it, because the app needs to know which one to remove. It isn't logged.
+- Broken text, such as half an emoji, gives 500 instead of 422. Nothing is sent to the LLM.
+- We switch off the request log of Uvicorn, our web server. Another server or proxy in front of this one may keep its own log with full addresses.
+
+## 3.6 One real LLM call (2026-12-28): PASSED
+
+**Why:** a pretend LLM does what we tell it to. Only a real one shows whether labels survive.
+
+Start the server in one terminal:
+
+```bash
+uv run uvicorn shield.main:app
+```
+
+Send a made-up message from another one. This is a real call to the LLM in your `.env`:
+
+```bash
+curl -s localhost:8000/v1/chat/completions \
+  -H "Authorization: Bearer $(grep '^SHIELD_API_KEY=' .env | cut -d= -f2-)" \
+  -H "Content-Type: application/json" \
+  -d '{"messages": [{"role": "user", "content": "Mera account 12345678901 hai. Bank ko 2 line ka complaint likh do ki paise nahi aaye, account number ke saath."}]}'
+```
+
+We sent 8 made-up messages to Groq (`openai/gpt-oss-120b`) through the real server and OpenAI's library, and recorded what was sent.
+
+- **Real values sent to Groq:** none, in all 8 messages.
+- **Labels in the replies:** 6 replies used them, and the user got every real value back.
+- **PII in the server log:** none.
+- **A wrong Groq key:** the app gets 502, "The LLM answered with status 401".
+
+**What surprised us:** the model refused 2 of the 8 messages. Both only asked it to repeat a PAN or an Aadhaar. With a system message saying that words such as `[PAN_1]` are placeholders, it answered both. Realistic tasks, such as writing a letter to the bank, worked without that note. We tried each message only once, so this is a hint and not a measurement.
+
+**Not measured yet:** how often a real LLM copies a label wrongly. 8 messages are too few to say.

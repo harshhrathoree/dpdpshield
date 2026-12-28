@@ -106,3 +106,38 @@ def test_no_practice_value_stays_visible():
         for answer in message["answers"]:
             assert answer["value"] not in masked, message["id"]
         assert set(values.values()) == {answer["value"] for answer in message["answers"]}
+
+
+@pytest.mark.parametrize(
+    "texts, expected",
+    [
+        # The clue may come later, and the spacing may differ.
+        (["12345678901 galat hai", "a/c 12345678901"], ["[ACCOUNT_1] galat hai", "a/c [ACCOUNT_1]"]),
+        (["a/c 12345678901", "1234-5678 901 galat"], ["a/c [ACCOUNT_1]", "[ACCOUNT_2] galat"]),
+        (["a/c 1234 5678 901", "12345678901."], ["a/c [ACCOUNT_1]", "[ACCOUNT_2]."]),
+        (["pan abcpk 1234 f", "ABCPK 1234f galat"], ["pan [PAN_1]", "[PAN_2] galat"]),
+        (["aadhar 23456789012", "23456789012 sahi hai"], ["aadhar [AADHAAR_1]", "[AADHAAR_1] sahi hai"]),
+        (["a/c 12345678901", "12345.678901 galat"], ["a/c [ACCOUNT_1]", "[ACCOUNT_2] galat"]),
+        (["a/c 12345678901", "12345\u00a0678901 galat"], ["a/c [ACCOUNT_1]", "[ACCOUNT_2] galat"]),
+        (["a/c 12345\u00a0678901", "12345678901 galat"], ["a/c [ACCOUNT_1]", "[ACCOUNT_2] galat"]),
+        (["a/c 111111111", "1111111111 galat"], ["a/c [ACCOUNT_1]", "[ACCOUNT_2] galat"]),
+        (["neha@ybl", "neha @ybl galat"], ["[UPI_1]", "[UPI_2] galat"]),
+        # Letters before the number must not shift the place we hide. A Turkish capital I
+        # becomes two characters in small letters.
+        (["a/c 12345678901", "\u0130\u0130 - 12345678901 ok"], ["a/c [ACCOUNT_1]", "\u0130\u0130 - [ACCOUNT_1] ok"]),
+        # Twice in one text, and far from the clue.
+        (["a/c 12345678901" + " x" * 60 + " 12345678901"], ["a/c [ACCOUNT_1]" + " x" * 60 + " [ACCOUNT_1]"]),
+        # Other numbers stay.
+        (["a/c 12345678901", "order 12345678902"], ["a/c [ACCOUNT_1]", "order 12345678902"]),
+    ],
+)
+def test_known_value_is_hidden_without_a_clue(texts, expected):
+    masked, values = mask(texts)
+    assert masked == expected
+    assert [restore(text, values) for text in masked] == texts
+
+
+def test_whole_number_is_hidden_when_a_known_value_is_part_of_it():
+    # The 10 digits of the second number are already a match, so nothing is found twice.
+    masked, _ = mask(["a/c 987654321", "9876543210 pe call karo"])
+    assert masked == ["a/c [ACCOUNT_1]", "[PHONE_1] pe call karo"]

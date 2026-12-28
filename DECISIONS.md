@@ -171,3 +171,64 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 41. Fix four known leaks, and leave the others (2026-12-28, subtask 2.9)
 - **Fixed:** a PAN in small letters with gaps, `kavita49 @ybl`, dots between groups, and an Aadhaar with a digit missing or added.
 - **Left:** cases where a fix would hide too much ordinary text, such as an account number with no clue. They are listed in `docs/TESTING.md`.
+
+## 42. Any LLM that accepts OpenAI's message format (2026-12-28, subtask 3.1)
+- **Why:** our own address, `/v1/chat/completions`, uses the same format, so messages need no translation. The address, key and model are settings, so changing the provider needs no code.
+- **Rejected:** Claude with Anthropic's own library. We would have to translate between two formats. Also rejected as the only choice: a local model. It still works, because Ollama accepts the same format.
+- **Not chosen yet:** the actual provider. We need one for 3.6, the first real call.
+
+## 43. Plain web requests with httpx2, no LLM library (2026-12-28, subtask 3.1)
+- **Why:** we need one request to one address, and every step stays visible.
+- **Cost:** no automatic retries. If the LLM fails, the app gets an error and can try again itself.
+
+## 44. LLM errors never repeat the LLM's words (2026-12-28, subtask 3.1)
+- **Why:** some providers quote your message in their error replies. Copying that could put message text into our logs.
+- **Cost:** when something fails, we see only a status number, such as 401 for a wrong key.
+
+## 45. The LLM's address must use https (2026-12-28, subtask 3.1)
+- **Why:** with `http`, anyone on the way could read the messages and our key. A model on the same computer may use `http`, because nothing leaves the machine.
+
+## 46. Our settings choose the model, not the app (2026-12-28, subtask 3.2)
+- **Why:** the key and the bill belong to whoever runs the proxy, so an app shouldn't be able to pick an expensive model.
+- An app may still send a model name, because OpenAI's library always does. The answer says which model was really used.
+
+## 47. Mask every message, not only the user's (2026-12-28, subtask 3.2)
+- **Why:** apps often put customer details into the system message, and older replies contain restored values.
+
+## 48. One shared key, sent as `Authorization: Bearer` (2026-12-28, subtask 3.3)
+- **Why:** OpenAI's library already sends its key this way, so an app only has to put our key into its `api_key` setting.
+- **Cost:** every app shares the same key, so we can't tell apps apart. If the key leaks, all of them need a new one.
+
+## 49. Only `/health` and the API docs pages work without a key (2026-12-28, subtask 3.3)
+- `/health` says only "ok". The pages at `/docs` describe the addresses, which are public on GitHub anyway.
+- A test tries every address of the app without a key, so a new one can't be left open by mistake.
+
+## 50. Refuse fields we don't know (2026-12-28, subtask 3.4)
+- **Why:** a field such as `user` could hold PII, and a field such as `stream` asks for something we don't do. Before, both were dropped without a word.
+- **Cost:** apps that send common options, such as `temperature` or `max_tokens`, get status 422 until we support them.
+- **Accepted:** `model`, because OpenAI's library always sends it, and `stream: false`.
+
+## 51. At most 100,000 bytes per request (2026-12-28, subtask 3.4)
+- **Why:** the most awkward request of that size took 2.13 seconds to check, and an ordinary one 0.08. Longer ones would let one app keep the server busy.
+- **Cost:** a very long chat is refused with status 413. A Hindi letter takes 3 bytes, so Hindi reaches the limit after about 33,000 letters.
+
+## 52. A value found once is hidden in the whole request (2026-12-28, subtask 3.4)
+- **Why:** "mera account 12345678901 hai" was masked, but the next message, "12345678901 galat hai", went to the LLM as it was.
+- **Cost:** if we take an order number for an account number once, it is hidden everywhere in that request.
+
+## 53. The log shows the kind of an unexpected error, not its text (2026-12-28, subtask 3.5)
+- **Why:** an error's text can quote a message, as in `ValueError: cannot handle ABCPK1234F`.
+- **Cost:** finding a bug is a bit harder. The log still shows the last 10 steps in the code.
+
+## 54. Our own request log instead of Uvicorn's (2026-12-28, subtask 3.5)
+- **Why:** Uvicorn logs the full web address, and someone may put PII there. Ours shows only addresses we know, and the status.
+- **Cost:** the log no longer shows the caller's IP address.
+
+## 55. When the LLM fails, answer 502 with the reason (2026-12-28, subtask 3.5)
+- **Why:** the app can tell "the LLM is busy" from "DPDP Shield is broken" (500). Our reasons never contain the LLM's words (decision 44).
+
+## 56. Groq with `openai/gpt-oss-120b` for the first real calls (2026-12-28, subtask 3.6)
+- **Why:** the owner has a Groq key, and Groq accepts OpenAI's message format. This is the larger of its two current production models, and its "thinking" comes in a separate field, not inside the reply.
+- **Rejected:** Groq's Llama models. Its deprecations page gives them a shutdown date in August 2026.
+- **Good to know:** Groq's docs say it doesn't keep inputs by default, but may log them for up to 30 days to investigate errors or abuse. "Zero Data Retention" in its Data Controls settings is offered to all customers. Its servers for stored data are in the United States.
+- This is only a setting in `.env`. Another provider needs no code change.

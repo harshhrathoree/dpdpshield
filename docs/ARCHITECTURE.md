@@ -2,25 +2,30 @@
 
 How DPDP Shield fits together. We update this file at the end of every phase.
 
-## What exists today (after Phase 2)
+## What exists today (after Phase 3)
 
 ```
-Browser or app  -->  Uvicorn (web server)  -->  shield/main.py  -->  GET /health
-                                                      |
-                                                shield/config.py  <--  .env
+Your app
+  | POST /v1/chat/completions  (API key)
+  v
+1. Check size, API key and form      -> 413 / 401 / 422 if bad
+2. Mask PII; keep label -> real value in memory for this request only
+3. Send the masked messages to the LLM   -> 502 if it fails
+4. Put real values back into the reply and return it
 ```
 
-`main.py` loads the settings first. If they are missing or wrong, the app doesn't start.
+If step 1 or 2 fails, nothing is sent to the LLM.
 
-Masking and restoring work too, but the app doesn't use them yet. Phase 3 connects them.
+Which file does what:
 
 ```
-messages     -->  masking.py: mask()     -->  masked messages + (label -> real value)
-                      |
-                  detectors.py  -->  checksum.py
-
-LLM's reply  -->  masking.py: restore()  -->  reply with real values
+main.py  -->  masking.py: mask()     -->  detectors.py  -->  checksum.py
+         -->  llm_client.py          -->  the LLM
+         -->  masking.py: restore()
+         -->  config.py              <--  .env
 ```
+
+`main.py` loads the settings first. If they are missing or wrong, the app doesn't start. `GET /health` says that the app is running, and needs no key.
 
 Separate from the app, we measure the detector:
 
@@ -32,15 +37,17 @@ eval/messages_*.jsonl  -->  eval/fill_values.py  -->  messages + answer key  -->
 
 ## The finished design
 
+Planned. The headers `X-User-Id` and `X-Purpose`, and steps 2 and 4, come in Phase 4.
+
 ```
 Your app
   | POST /v1/chat/completions  (API key, X-User-Id, X-Purpose)
   v
-1. Check API key and request shape   -> 401 / 422 if bad
+1. Check size, API key and form      -> 413 / 401 / 422 if bad
 2. Check consent for user + purpose  -> 403 if missing (the refusal is logged)
 3. Mask PII; keep label -> real value in memory for this request only
 4. Write the call log to Postgres (PII counts only, never message text)
-5. Send the masked messages to the LLM
+5. Send the masked messages to the LLM   -> 502 if it fails
 6. Put real values back into the reply, save the final status, return it
 ```
 
@@ -53,11 +60,11 @@ If step 2, 3 or 4 fails, nothing is sent to the LLM. This is called **failing cl
 | File | Job | Status |
 |---|---|---|
 | `shield/config.py` | Read and check settings | Built |
-| `shield/main.py` | Web addresses, and the order of the steps above | Health check only |
+| `shield/main.py` | Web addresses, and the order of the steps above | Built, without consent and logging |
 | `shield/checksum.py` | Check Aadhaar's last digit | Built |
-| `shield/detectors.py` | Find PII in text | Built, not connected to the app yet |
-| `shield/masking.py` | Swap PII for labels, and back again | Built, not connected to the app yet |
-| `shield/llm_client.py` | Call the LLM | Phase 3 |
+| `shield/detectors.py` | Find PII in text | Built |
+| `shield/masking.py` | Swap PII for labels, and back again | Built |
+| `shield/llm_client.py` | Call the LLM | Built |
 | `shield/database.py`, `shield/schema.sql` | Connect to Postgres; define the tables | Phase 4 |
 | `shield/consent.py` | Give, withdraw and check consent | Phase 4 |
 | `shield/erasure.py` | Delete a user | Phase 5 |
@@ -72,4 +79,6 @@ If step 2, 3 or 4 fails, nothing is sent to the LLM. This is called **failing cl
 | Server logs | No | No |
 | LLM provider | No, except anything the detector misses | No |
 
-This table is the design goal. Tests in Phases 3 to 5 will check it.
+This table is the design goal. Phase 3 tests check the server logs and what the LLM provider receives. There is no database and no user ID yet, so the rest is checked in Phases 4 and 5.
+
+The LLM provider has its own rules for keeping the masked messages. Decision 56 says what Groq's docs promise.

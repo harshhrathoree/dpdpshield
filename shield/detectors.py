@@ -165,6 +165,19 @@ ACCOUNT_WORD = re.compile(
 )
 
 
+# Numbers copied from a website or a contact list can hold characters that look like a
+# space or a dash, or that can't be seen at all. We read them all as a plain " " or "-".
+ODD_SPACES = [0xA0, *range(0x2000, 0x2010), *range(0x2028, 0x2030), *range(0x205F, 0x2070)]
+ODD_SPACES += [0xAD, 0x3000, 0xFEFF]
+ODD_DASHES = [*range(0x2010, 0x2016), 0x2212]
+PLAIN = dict.fromkeys(ODD_SPACES, " ") | dict.fromkeys(ODD_DASHES, "-")
+
+
+def plain(text):
+    """Returns the text with plain spaces and dashes. Every position stays the same."""
+    return text.translate(PLAIN)
+
+
 def has_clue(word, text, start, end):
     """Says whether the word is close to text[start:end], before or after it."""
     before = text[max(0, start - NEARBY) : start]
@@ -241,7 +254,7 @@ def find_account(text):
 
 
 def settle_overlaps(text, places):
-    """Makes sure that no two matches share a character.
+    """Makes sure that no two matches share a character, and returns them in order.
 
     Each place is (type, start, end). The longer match wins. In a tie, the one that
     comes first in the list wins.
@@ -271,7 +284,10 @@ def settle_overlaps(text, places):
                 owner[position] = winner
                 winner["start"] = min(winner["start"], position)
                 winner["end"] = max(winner["end"], position + 1)
-    return winners
+
+    for winner in winners:
+        winner["value"] = text[winner["start"] : winner["end"]]
+    return sorted(winners, key=lambda winner: winner["start"])
 
 
 def find_pii(text):
@@ -280,6 +296,8 @@ def find_pii(text):
     Each match gives the type, the value, and where it is: text[start:end].
     This is the same form as the answer key in eval/, so the two can be compared.
     """
+    original = text
+    text = plain(text)
     sure_aadhaar, unsure_aadhaar = find_aadhaar(text)
 
     # The order decides ties, so the types we are most sure of come first. An unsure
@@ -292,7 +310,5 @@ def find_pii(text):
     places += [("ACCOUNT", *span) for span in find_account(text)]
     places += [("AADHAAR", *span) for span in unsure_aadhaar]
 
-    matches = settle_overlaps(text, places)
-    for match in matches:
-        match["value"] = text[match["start"] : match["end"]]
-    return sorted(matches, key=lambda match: match["start"])
+    # The values must come from the original text, so that restoring gives it back exactly.
+    return settle_overlaps(original, places)
