@@ -972,3 +972,19 @@ To repeat it, open https://dpdpshield-tau.vercel.app and make one whole visit: p
 - **The two limit messages,** on our own computer: when Groq refuses, the page says "The AI is busy". After 90 messages in a day, it says that the limit is reached. The preview still works then.
 - **All 565 automated tests passed.**
 - **Not tested:** a real phone, many visitors at once on the live link, and Groq's real daily limit.
+
+## 8.1 to 8.3 The new page (2026-12-29): PASSED
+
+**Why:** the page now makes claims about the law and about our results, so both had to be checked, and not only the buttons.
+
+```bash
+uv run pytest tests/test_demo.py -v
+```
+
+- **Result:** 576 tests passed in the whole project, 11 of them new.
+- **Live, in Chrome and WebKit,** with made-up data and real Groq answers: all 10 checks of the whole visit passed in both, without any browser error.
+- **Sizes:** looked at in 390, 768 and 1280 pixels, and in dark mode. Nothing scrolls sideways.
+- **The law:** we read the quoted sentences in the official documents. All 10 links on the page answered.
+- **Upload:** 25 files, all of them needed. Other files, such as `/.env`, answer 404.
+- **Do the tests catch mistakes?** We broke the page in 6 ways. All were caught.
+- **Not tested:** a real phone, a screen reader, and how the link looks on LinkedIn.
