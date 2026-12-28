@@ -16,7 +16,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from shield.config import Settings
-from shield.consent import give_consent, withdraw_consent
+from shield.consent import give_consent, has_consent, withdraw_consent
 from shield.database import create_tables, make_pool
 from shield.detectors import find_pii
 from shield.llm_client import LLMError, ask_llm, make_client
@@ -185,8 +185,14 @@ def withdraw(user_id: UserId, purpose: Purpose):
 
 
 @app.post("/v1/chat/completions", dependencies=[Depends(check_api_key)])
-def chat_completions(request: ChatRequest):
-    """Masks the messages, asks the LLM, and puts the real values back in its reply."""
+def chat_completions(request: ChatRequest, user_id: UserId, purpose: Purpose):
+    """Checks consent, masks the messages, asks the LLM, and puts the real values back."""
+    # If the database fails here, the error stops us before the LLM is called.
+    with pool.connection() as connection:
+        allowed = has_consent(connection, user_id, purpose)
+    if not allowed:
+        raise HTTPException(403, "This user has not agreed to this purpose")
+
     # "values" holds real PII. It lives only in this function, so it is gone when the
     # request ends. If masking fails, the error stops us here, before the LLM is called.
     masked_texts, values = mask([message.content for message in request.messages])

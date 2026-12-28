@@ -4,21 +4,35 @@ import json
 import logging
 
 import httpx2
+import psycopg
 import pytest
 from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
 from eval.fill_values import load_messages
 from shield import main
+from shield.consent import give_consent, withdraw_consent
 from shield.llm_client import make_client
 
 KEY = "fake-key-for-tests-only-0123456789"  # the same as in conftest.py
 
-client = TestClient(main.app, headers={"Authorization": f"Bearer {KEY}"})
+client = TestClient(
+    main.app,
+    headers={
+        "Authorization": f"Bearer {KEY}",
+        "X-User-Id": "user-1",
+        "X-Purpose": "loan_support",
+    },
+)
 stranger = TestClient(main.app)  # sends no key
 
 
-pytestmark = pytest.mark.usefixtures("running_app")
+
+
+@pytest.fixture(autouse=True)
+def consent(database):
+    """Before every test, user-1 agrees to loan_support. Nobody else agrees to anything."""
+    give_consent(database, "user-1", "loan_support")
 
 
 class PretendLLM:
@@ -124,6 +138,47 @@ def test_llm_gets_labels_and_the_user_gets_real_values(llm):
     ]
     assert answer["object"] == "chat.completion"
     assert answer["model"] == "fake-model"
+
+
+@pytest.mark.parametrize(
+    "headers", [{"X-User-Id": "user-2"}, {"X-Purpose": "marketing"}, {"X-User-Id": "USER-1"}]
+)
+def test_llm_is_not_called_without_consent(llm, headers):
+    body = {"messages": [{"role": "user", "content": "hello"}]}
+    response = client.post("/v1/chat/completions", json=body, headers=headers)
+    assert response.status_code == 403
+    assert response.json() == {"detail": "This user has not agreed to this purpose"}
+    assert llm.received == []
+
+
+def test_llm_is_not_called_after_consent_is_withdrawn(llm, database):
+    assert chat(("user", "hello")).status_code == 200
+    withdraw_consent(database, "user-1", "loan_support")
+    assert chat(("user", "hello")).status_code == 403
+    give_consent(database, "user-1", "loan_support")
+    assert chat(("user", "hello")).status_code == 200
+    assert len(llm.received) == 2
+
+
+@pytest.mark.parametrize("name", ["X-User-Id", "X-Purpose"])
+def test_chat_needs_to_know_who_and_why(llm, name):
+    body = {"messages": [{"role": "user", "content": "hello"}]}
+    response = client.post("/v1/chat/completions", json=body, headers={name: ""})
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["header", name]
+    assert llm.received == []
+
+
+def test_llm_is_not_called_when_the_database_fails(llm, monkeypatch, server_log):
+    def broken_check(connection, user_id, purpose):
+        raise psycopg.OperationalError(f"cannot find {user_id}")
+
+    monkeypatch.setattr(main, "has_consent", broken_check)
+    response = chat(("user", "hello"))
+    assert response.status_code == 503
+    assert response.json() == {"detail": "The database is not available"}
+    assert llm.received == []
+    assert "user-1" not in server_log.text
 
 
 def test_every_message_is_masked_and_keeps_its_place(llm):

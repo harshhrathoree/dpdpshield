@@ -566,3 +566,28 @@ uv run pytest tests/test_consent.py -v
 | Only digits, 6, 8 or 19 of them | None |
 | Only digits, 10 of them | 17,832 (45%) |
 | Only digits, 12 of them | 3,753 (9%) |
+
+## 4.4 Block calls without consent (2026-12-28): PASSED
+
+**Why:** this is the main promise of the project: no consent, no LLM call.
+
+```bash
+uv run pytest tests/test_main.py -v
+```
+
+- **Result:** 505 tests passed in the whole project.
+
+With the real server, OpenAI's own library and a pretend LLM:
+
+| Situation | The app gets | LLM called? |
+|---|---|---|
+| No `X-User-Id` or `X-Purpose` | 422 | No |
+| The user never agreed | 403 | No |
+| The user agreed | 200 | Yes |
+| The user agreed, but to another purpose | 403 | No |
+| The user withdrew consent | 403 | No |
+| Postgres is switched off | 503 | No |
+| Postgres is back | 200 | Yes |
+
+- **The server log** had no PII and no user ID.
+- **Do the tests catch mistakes?** We broke the code in 7 ways. All were caught.
