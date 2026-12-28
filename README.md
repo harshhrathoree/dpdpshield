@@ -197,3 +197,7 @@ uv run pytest
 - [Decisions](DECISIONS.md): what we chose and why
 - [Testing log](docs/TESTING.md): what we tested and the real results
 - Phase guides, with what we achieved and every file's code explained: [Phase 0](docs/phases/phase-0.md), [Phase 1](docs/phases/phase-1.md), [Phase 2](docs/phases/phase-2.md), [Phase 3](docs/phases/phase-3.md), [Phase 4](docs/phases/phase-4.md), [Phase 5](docs/phases/phase-5.md), [Phase 6](docs/phases/phase-6.md), [Phase 7](docs/phases/phase-7.md), [Phase 8](docs/phases/phase-8.md)
+
+## Licence
+
+The code is under the [MIT licence](LICENSE): anyone may use, change and share it, if they keep the copyright notice. It comes without any warranty. The font Anek in `demo/files/` has its own [open licence](demo/files/anek-license.txt).

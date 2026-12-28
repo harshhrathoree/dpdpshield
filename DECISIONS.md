@@ -389,3 +389,8 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 - **Why:** we read the Act, the Rules, two government press releases and the Reserve Bank's guidance on the official websites. Articles disagreed about dates.
 - **What we don't say:** that DPDP Shield makes anyone compliant. The page says what the law asks, what we do, and the one-year log rule that we haven't built.
 - **Cost:** the law can change. Someone must check the dates again, at the latest before 13 May 2027.
+
+## 90. MIT licence (2026-12-29)
+- **Why:** without a licence, people could read the code but had no clear permission to use it. MIT is short, common and easy to understand.
+- **Cost:** anyone may use the code in a closed product too. They only have to keep the copyright notice.
+- The font Anek keeps its own licence, the SIL Open Font License.
