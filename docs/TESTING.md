@@ -612,3 +612,29 @@ docker compose exec postgres psql -U shield -c "SELECT * FROM calls ORDER BY id 
 - **A crash during a call:** we killed the server while the LLM was answering. The row stayed as `started`.
 - **200 requests, 50 at a time:** all got their own PAN back, in 0.8 seconds, with a pretend LLM that takes 0.05 seconds.
 - **Do the tests catch mistakes?** We broke the code in 13 ways. One went unnoticed at first, so we made a test stricter. Now all are caught.
+
+## 4.6 Prove no PII is stored (2026-12-28): PASSED on the second try
+
+**Why:** "we don't save it" is a promise. This checks it.
+
+```bash
+uv run pytest tests/test_no_pii_stored.py -v
+```
+
+- **Result:** 513 tests passed in the whole project.
+- **The test** sends all 75 practice messages three times: before the user agrees, while they agree, and after they withdraw. Then it reads every row of every table. No value and no message is in there.
+- **A guard for later:** a test lists all columns. Adding one makes it fail, so nobody adds a place for PII without thinking about it.
+
+We also ran the real server and searched places that a test doesn't reach. We looked for 354 texts: every value and message of the practice set, and 201 more made-up PANs.
+
+| Place | Found | User ID there? |
+|---|---|---|
+| All tables, as an SQL dump | 0 | Yes, by design |
+| Postgres's raw files (66 MB) | 0 | Yes |
+| Postgres's own log | 0 | No |
+| Our server log | 0 | No |
+
+- **First try, failed:** the raw files held 79 of the texts. They came from our own experiment: minutes before, we had broken the code on purpose so that it saved real values. With a fresh database, the same run found none.
+- **Can this search find anything?** We saved one made-up PAN and deleted it again. The search still found it in the raw files.
+
+**Important for Phase 5:** deleting a row doesn't remove it from Postgres's raw files straight away. An erased user ID can stay there for a while.

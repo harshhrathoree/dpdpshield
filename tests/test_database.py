@@ -10,7 +10,7 @@ from shield.database import create_tables, make_pool
 
 
 @pytest.fixture
-def pool():
+def pool(running_app):
     with make_pool(Settings(_env_file=None)) as pool:
         yield pool
 

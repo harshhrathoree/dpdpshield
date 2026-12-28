@@ -25,6 +25,11 @@ from shield import main  # noqa: E402  (the settings above must come first)
 @pytest.fixture(scope="session")
 def running_app():
     """Starts the app once for all tests, and stops it at the end."""
+    try:
+        with psycopg.connect(**main.pool.kwargs):
+            pass
+    except psycopg.OperationalError:
+        pytest.fail("Start the test database: docker compose up -d --wait postgres-test", False)
     with TestClient(main.app):
         yield main.app
 

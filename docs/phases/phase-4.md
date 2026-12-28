@@ -9,4 +9,4 @@
 - [x] 4.3 Give and withdraw consent
 - [x] 4.4 Block calls without consent
 - [x] 4.5 Log every call and its purpose
-- [ ] 4.6 Prove no PII is stored
+- [x] 4.6 Prove no PII is stored
