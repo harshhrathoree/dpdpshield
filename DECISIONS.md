@@ -153,3 +153,8 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 - **Why:** the same value gets the same label everywhere, so the LLM can tell that two messages are about the same PAN.
 - "Same" means typed the same way. `2345 6789 0124` and `234567890124` get two labels, so that each one is restored exactly as it was typed.
 - If a user typed `[PAN_1]` themselves, we skip that label. Otherwise the reply could put a real PAN where they only wrote those letters.
+
+## 38. Accept labels the LLM copied slightly wrong (2026-12-28, subtask 2.8)
+- `[pan_1]`, `[PAN 1]` and `PAN_1` all count as `[PAN_1]`. Otherwise the user would see a label instead of their own number.
+- **Rejected:** "PAN 1" without brackets, because it could be ordinary text.
+- A label we never gave out stays as it is. Guessing could show the wrong person's data.

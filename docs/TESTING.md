@@ -323,3 +323,17 @@ uv run pytest tests/test_masking.py -v
 - **Practice messages:** after masking, none of the 79 values is visible in its message.
 - **Do the tests catch mistakes?** We broke the masking code in 7 ways in a temporary copy. All 7 were caught.
 - **A speed problem we fixed:** the first version counted from 1 for every new label. A message with 2,000 PANs took 0.62 seconds, and twice the values took about four times as long. It now takes 0.02 seconds.
+
+## 2.8 Restore values in replies (2026-12-28): PASSED
+
+**Why:** the user should see a normal answer, with their own numbers in it.
+
+```bash
+uv run pytest tests/test_masking.py -v
+```
+
+- **Result:** all tests passed (310 in the whole project).
+- **There and back:** we masked all 75 practice messages together and restored them. Every message came back exactly as it was.
+- **Do the tests catch mistakes?** We broke the code in 15 ways in a temporary copy. All 15 were caught.
+- **A crash we prevented:** Python refuses to read a number with more than 4,300 digits, so a label like `[PAN_999...]` could have stopped the app. Labels now have at most 6 digits.
+- **Not tested yet:** a real LLM. We wrote the replies ourselves. How often a real LLM changes a label is still unknown (Phase 3).
