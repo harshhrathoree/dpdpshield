@@ -322,3 +322,8 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 75. Docker for users, uv for developers (2026-12-28, subtask 6.3)
 - **Why:** with Docker, one command starts everything. While writing code, `uv run uvicorn ... --reload` is quicker, because it restarts after every change.
 - Both use port 8000, so only one can run at a time.
+
+## 76. Pin what GitHub runs (2026-12-28, subtask 6.4)
+- **Why:** the workflow runs programs written by others. We name one exact version of each action, and the fingerprint of uv, so nobody can swap them later.
+- **Cost:** we must update these numbers by hand.
+- **Rejected:** switching the fingerprint check off when it stopped our first run. The check did its job: it didn't know this uv version yet.

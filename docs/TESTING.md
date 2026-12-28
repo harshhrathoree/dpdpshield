@@ -514,7 +514,7 @@ We sent 8 made-up messages to Groq (`openai/gpt-oss-120b`) through the real serv
 **Why:** consent and the call log must still be there after a restart.
 
 ```bash
-docker compose up -d --wait                  # the real database
+docker compose up -d --wait postgres         # the real database
 docker compose up -d --wait postgres-test    # the one for tests
 docker compose ps
 ```
@@ -866,3 +866,14 @@ curl localhost:8000/ready
 | `docker compose down`, then up again | Consents and calls are still there |
 | Postgres is switched off | `503`, and it works again when Postgres is back |
 | A real chat through Docker | The real PAN never appeared in the log |
+
+## 6.4 Tests run on every push (2026-12-28): PASSED on the second try
+
+**Why:** the tests must also pass on a computer that isn't ours.
+
+- **First run on GitHub, failed:** the tests didn't even start. The action that installs uv had no fingerprint for version 0.14.0 and refused it. We compared the fingerprint in three ways (the release page, GitHub's own record, and our own calculation) and added it.
+- **Second run, passed:** 528 tests, and the image was built. The whole run took 42 seconds.
+- **No key on GitHub:** the workflow uses the placeholders from `.env.example`, and the tests never call a real LLM.
+- **Not tested:** we didn't push a broken test to see the red cross.
+
+To see the runs: https://github.com/harshhrathoree/dpdpshield/actions
