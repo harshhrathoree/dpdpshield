@@ -877,3 +877,98 @@ curl localhost:8000/ready
 - **Not tested:** we didn't push a broken test to see the red cross.
 
 To see the runs: https://github.com/harshhrathoree/dpdpshield/actions
+
+## 7.1 Settings for a hosted database (2026-12-28): PASSED
+
+**Why:** the demo's database is somewhere else on the internet, so the connection must be encrypted.
+
+```bash
+uv run pytest tests/test_database.py tests/test_llm_client.py tests/test_main.py -v
+```
+
+- **Result:** 532 tests passed in the whole project.
+- **No silent fallback:** if encryption is switched on and the database can't encrypt, the app refuses to connect.
+- **Nothing changes** for people who use Docker: all new settings are optional.
+
+## 7.2 The demo's server part (2026-12-28): PASSED
+
+**Why:** strangers will use this, so every promise on the page needs a test.
+
+```bash
+uv run pytest tests/test_demo.py -v
+```
+
+- **Preview:** saves nothing, sends nothing, and even works without a database.
+- **Send:** only with the visitor's consent. The LLM gets exactly the text that the preview showed.
+- **Visitors are kept apart:** they see and erase only their own rows.
+- **No key to guess:** the proxy's addresses answer 404 on the demo.
+- **Do the tests catch mistakes?** We broke the code in 9 ways. All were caught.
+
+## 7.3 Limits, and cleanup after one day (2026-12-28): PASSED
+
+**Why:** one busy visitor, or a bot, must not break the demo for good.
+
+```bash
+uv run pytest tests/test_demo.py -v
+```
+
+- **Result:** 558 tests passed in the whole project.
+- **The daily total is strict:** with 10 turns left, 30 visitors sent at once, 8 at a time. Exactly 10 got through. The refused ones left no trace.
+- **Cleanup:** the demo's rows go after a day. Older rows with another purpose stay.
+- **Do the tests catch mistakes?** We broke the code in 7 ways. All were caught.
+
+## 7.4 The page (2026-12-28): PASSED
+
+**Why:** the page makes promises to strangers, so we checked it in real browsers and not only in the code.
+
+```bash
+uv run pytest tests/test_demo.py -v
+```
+
+To try it yourself, open http://localhost:8001 in Chrome after these commands. "Send to the AI" makes a real Groq call.
+
+```bash
+docker compose up -d --wait postgres
+uv run uvicorn demo.main:app --port 8001
+```
+
+- **Result:** 565 tests passed in the whole project, 7 of them new.
+- **The whole visit in two browsers:** Chrome, and WebKit (the engine of Safari), with a pretend LLM. All 15 checks passed in both. We ran them by hand, so they are not part of `uv run pytest`.
+- **An attack typed as a message** (`<script>`) is shown as plain text and doesn't run.
+- **Nothing leaked:** the pretend LLM got 14 messages, none with a real value. The server's log had no typed text.
+- **Found and fixed:** on a phone, the column "Details hidden" was cut off.
+- **Safari on your own computer** doesn't show the stored record, because it refuses our protected cookie without HTTPS. With HTTPS it worked.
+- **Do the tests catch mistakes?** We broke the page in 8 ways. All were caught.
+- **Not tested yet:** a real phone, and the page with real Groq answers. Both belong to 7.6.
+
+## 7.5 Put it online (2026-12-29): PASSED
+
+**Why:** a server on the internet has other settings, another computer and a real database, so tests on our own computer aren't enough.
+
+```bash
+curl https://dpdpshield-tau.vercel.app/health
+curl https://dpdpshield-tau.vercel.app/demo/preview -H 'content-type: application/json' -d '{"text":"pan ABCPK1234F"}'
+```
+
+- **One whole visit with made-up data and a real Groq call:** preview, consent, answer with the real PAN put back, stored rows, erasure. After erasing, no rows were left. The answer took 0.7 seconds.
+- **The database connection is encrypted** and checks who the server is. Without that, the app would not have started.
+- **Nothing extra is public:** 10 addresses that must not exist, such as `/.env`, `/demo/main.py` and `/v1/chat/completions`, answer 404.
+- **Vercel's log:** we sent a made-up word and searched for it. The log had our requests, but no typed text and no visitor ID. Our first search proved nothing, because it asked for a longer time than the free plan keeps.
+- **Seen, not fixed yet:** Groq answered a Hinglish message in Hindi script, although we ask for the user's own script.
+- **Not tested yet:** the live page in a real browser and on a phone, the wait after a quiet period, and the message at Groq's limit. All belong to 7.6.
+
+To put a new version online: `npx vercel deploy --prod`
+
+## 7.6 The live link (2026-12-29): PASSED
+
+**Why:** this is what visitors get, so we tested the public link itself, with made-up data and real Groq answers.
+
+To repeat it, open https://dpdpshield-tau.vercel.app and make one whole visit: preview, consent, answer, stored rows, erase.
+
+- **In Chrome and WebKit** (the engine of Safari), on a computer-sized and a phone-sized screen: all 10 checks passed in both.
+- **Wrong script, fixed:** all 3 Hinglish messages were answered in Hindi script. With a clearer instruction, all 3 came back in English letters, and the English and Hindi messages stayed right. That is 5 messages, so it can still go wrong sometimes.
+- **After 7 quiet minutes,** the first answer took 1.0 seconds, and the next one 0.3. Measured once. After a longer break it may take more.
+- **Vercel's log:** our requests were there, but no typed text.
+- **The two limit messages,** on our own computer: when Groq refuses, the page says "The AI is busy". After 90 messages in a day, it says that the limit is reached. The preview still works then.
+- **All 565 automated tests passed.**
+- **Not tested:** a real phone, many visitors at once on the live link, and Groq's real daily limit.

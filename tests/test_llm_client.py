@@ -38,6 +38,20 @@ def test_sends_the_right_request_and_returns_the_reply():
     assert json.loads(request.content) == {"model": "fake-model", "messages": MESSAGES}
 
 
+def test_maximum_length_is_sent_only_if_we_have_one():
+    bodies = []
+
+    def pretend_llm(request):
+        bodies.append(json.loads(request.content))
+        return reply_with("ok")
+
+    client = make_client(Settings(_env_file=None), transport=httpx2.MockTransport(pretend_llm))
+    ask_llm(client, "fake-model", MESSAGES, max_tokens=500)
+    ask_llm(client, "fake-model", MESSAGES)
+    assert bodies[0]["max_completion_tokens"] == 500
+    assert "max_completion_tokens" not in bodies[1]
+
+
 def test_address_may_end_with_a_slash(monkeypatch):
     monkeypatch.setenv("LLM_BASE_URL", "https://llm.example.com/v1beta/openai/")
     urls = []

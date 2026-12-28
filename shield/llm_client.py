@@ -28,15 +28,19 @@ def make_client(settings, transport=None):
     )
 
 
-def ask_llm(client, model, messages):
+def ask_llm(client, model, messages, max_tokens=None):
     """Sends the messages. Returns the text of the reply, and why the LLM stopped.
 
     messages: [{"role": "user", "content": "..."}], already masked.
     The reason is usually "stop" (it was finished) or "length" (the reply was cut off).
     """
+    body = {"model": model, "messages": messages}
+    if max_tokens is not None:
+        body["max_completion_tokens"] = max_tokens
+
     # "from None" leaves out the original error, which may hold parts of the reply.
     try:
-        response = client.post("chat/completions", json={"model": model, "messages": messages})
+        response = client.post("chat/completions", json=body)
     except httpx2.TimeoutException:
         raise LLMError("The LLM took too long to answer") from None
     except httpx2.RequestError:

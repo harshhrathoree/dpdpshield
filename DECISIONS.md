@@ -327,3 +327,50 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 - **Why:** the workflow runs programs written by others. We name one exact version of each action, and the fingerprint of uv, so nobody can swap them later.
 - **Cost:** we must update these numbers by hand.
 - **Rejected:** switching the fingerprint check off when it stopped our first run. The check did its job: it didn't know this uv version yet.
+
+## 77. Vercel and Neon for the public demo (2026-12-28, planning)
+- **Why:** both are free. Vercel runs FastAPI and doesn't need a minute to wake up, as Render's free server does. Neon's free database has no expiry date that we found, while Render's is deleted after 30 days.
+- **Cost:** Vercel's free plan is for personal, non-commercial use only. Vercel may run several copies of the app at once, so counters must live in the database and not in memory.
+
+## 78. Check who the database is, not only encrypt (2026-12-28, subtask 7.1)
+- **Why:** over the internet, encryption alone doesn't help if the other side is an impostor. `verify-full` also checks the server's certificate and its name.
+- **How:** we tested it against Neon's public address with made-up login details. With the database library's own certificate path, even the real server was refused. With the computer's path, the real server was accepted, and a wrong server name was refused.
+
+## 79. The demo is an app of its own (2026-12-28, subtask 7.2)
+- **Why:** the proxy's addresses are not on the public website at all, so nobody can try to guess its key there. The demo calls the proxy's functions directly, so it still runs the same consent check, masking, log and erasure.
+- **Rejected:** letting the page call the proxy. The browser would then need the API key, and every visitor could read it.
+
+## 80. Show first, then send (2026-12-28, planning)
+- **Why:** visitors will type real data, whatever we write above the box, and our detector misses some of it. So they see exactly what the LLM would get, before anything is sent or saved.
+- **Rejected:** letting them pick ready-made messages only. Then nobody could really try it.
+
+## 81. Count the demo's use in the database, without names (2026-12-28, subtask 7.3)
+- **Why:** Groq's free plan allows 100 requests a day. When 90 are used, the demo says so instead of failing.
+- **The visitor limit is only a courtesy:** someone who deletes the cookie, or sends many messages at the same moment, gets more than five. The daily total is strict.
+- **Rejected:** limiting by internet address. That would mean saving personal data about every visitor.
+- **Cost:** one person can use up the whole day for everyone. The preview still works then.
+
+## 82. Delete the demo's rows after one day (2026-12-28, subtask 7.3)
+- **How:** whenever the demo starts or someone sends a message. If nobody comes, old rows wait until the next visit. The page says so.
+- Only rows with the purpose `demo_chat` are deleted, so running the demo on your own computer never touches other rows.
+
+## 83. A plain page, with strict rules for the browser (2026-12-28, subtask 7.4)
+- **How:** three files with plain HTML, CSS and JavaScript. A header (Content Security Policy) tells the browser to run only our own script file. Typed text is always shown as text, never as HTML.
+- **Why:** if someone types code into the box, it can't run, even if we make a mistake in one of the two places.
+- **Rejected:** React or another library. The page has a few buttons, and every library is more code to trust and to learn.
+- **Cost:** no fonts, pictures or visitor counters from other websites. For a page about privacy, that is a good thing.
+
+## 84. Upload only a short list of files to Vercel (2026-12-29, subtask 7.5)
+- **How:** `.vercelignore` keeps everything out except the app, its settings files and the list of libraries. A dry run, which uploads nothing, showed exactly 20 files.
+- **Why:** we deploy from our own computer, so private notes in the project folder could be uploaded too. A list of what is allowed can't forget a new secret file.
+- **Rejected for now:** letting Vercel read the project from GitHub. It would start with `main`, which doesn't have the demo yet.
+
+## 85. Server and database in Singapore (2026-12-29, subtask 7.5)
+- **Why:** Neon has no region in India, and Singapore is the nearest. The server asks the database several times for each message, so they should be close to each other. Vercel's default is Washington.
+- **How:** `vercel.json` sets the region. It also says that this is a FastAPI app, because Vercel didn't recognise it: the dry run said "Other".
+- We use Neon's direct address, not the one with `-pooler`. The app gives each connection a time limit of 5 seconds when it starts, and Neon's pooler doesn't keep that setting for one user only.
+
+## 86. Say exactly which script the AI should use (2026-12-29, subtask 7.6)
+- **Why:** "the language and script of the user" was too vague. The model answered Hinglish in Hindi script, which many people who type Hinglish don't expect.
+- **How:** the instruction now names the case, gives an example in English letters, and allows Devanagari only if the user writes it.
+- **Cost:** the instruction is a little longer, and an LLM can still ignore it.

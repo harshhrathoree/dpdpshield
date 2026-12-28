@@ -4,7 +4,9 @@ A proxy that hides Indian personal data before it reaches an LLM (an AI model su
 
 [![Tests](https://github.com/harshhrathoree/dpdpshield/actions/workflows/tests.yml/badge.svg)](https://github.com/harshhrathoree/dpdpshield/actions/workflows/tests.yml)
 
-> **Status:** all six planned phases are done. This is a learning project. **Don't use it with real personal data:** in our final test, 1 in 5 bank account numbers leaked. See [the score](#how-well-does-it-work) and [the limits](#limits).
+**[Try the demo](https://dpdpshield-tau.vercel.app)** with made-up data. Nothing to install.
+
+> **Status:** all seven planned phases are done. This is a learning project. **Don't use it with real personal data:** in our final test, 1 in 5 bank account numbers leaked. See [the score](#how-well-does-it-work) and [the limits](#limits).
 
 ## The problem
 
@@ -55,6 +57,16 @@ We wrote 360 test messages before we built the detector, never tuned it on them,
 - 3 of the 66 messages without personal data were changed for no reason. For example, a ticket number was hidden as a phone number.
 
 The [testing log](docs/TESTING.md) has every table and every miss, under 6.1 and 6.2.
+
+## Try it online
+
+https://dpdpshield-tau.vercel.app shows what the AI would get, before anything is sent. After you agree, it asks a real AI, shows what was stored about you, and lets you erase it.
+
+- **Use made-up data only.** The demo has the same weaknesses as the table above.
+- It runs on free plans: 90 messages a day for everyone together, and 5 for each visitor. The preview has no limit.
+- The hidden text goes to Groq in the USA. The record, without your text, is in a Neon database in Singapore and is deleted after a day, the next time someone uses the demo.
+
+The [Phase 7 guide](docs/phases/phase-7.md) explains how it works.
 
 ## Run it
 
@@ -163,7 +175,7 @@ uv run pytest
 - The proxy believes the app when it says that a user agreed. Asking the user properly is the app's job.
 - **Erasing may conflict with a coming rule.** From about May 2027, India's DPDP Rules ask companies to keep personal data and logs for at least one year, even if the user deletes their account. DPDP Shield erases at once. [Decision 68](DECISIONS.md) has the details. Ask a lawyer before using this for real people.
 - Erasing covers only what DPDP Shield stores, not the app's own data or what the LLM company keeps. Deleted rows also stay in Postgres's raw files for a while, as the [Phase 5 guide](docs/phases/phase-5.md) explains.
-- Records are kept until the user is erased. Nothing deletes old ones by itself.
+- Records are kept until the user is erased. Nothing deletes old ones by itself, except in the online demo.
 
 ## Documents
 
@@ -171,4 +183,4 @@ uv run pytest
 - [Roadmap](docs/ROADMAP.md): what is done and what is next
 - [Decisions](DECISIONS.md): what we chose and why
 - [Testing log](docs/TESTING.md): what we tested and the real results
-- Phase guides, with what we achieved and every file's code explained: [Phase 0](docs/phases/phase-0.md), [Phase 1](docs/phases/phase-1.md), [Phase 2](docs/phases/phase-2.md), [Phase 3](docs/phases/phase-3.md), [Phase 4](docs/phases/phase-4.md), [Phase 5](docs/phases/phase-5.md), [Phase 6](docs/phases/phase-6.md)
+- Phase guides, with what we achieved and every file's code explained: [Phase 0](docs/phases/phase-0.md), [Phase 1](docs/phases/phase-1.md), [Phase 2](docs/phases/phase-2.md), [Phase 3](docs/phases/phase-3.md), [Phase 4](docs/phases/phase-4.md), [Phase 5](docs/phases/phase-5.md), [Phase 6](docs/phases/phase-6.md), [Phase 7](docs/phases/phase-7.md)

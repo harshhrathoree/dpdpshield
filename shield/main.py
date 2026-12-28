@@ -244,7 +244,9 @@ def chat_completions(request: ChatRequest, user_id: UserId, purpose: Purpose):
         raise HTTPException(403, NO_CONSENT)
 
     try:
-        text, finish_reason = ask_llm(llm, settings.llm_model, masked_messages)
+        text, finish_reason = ask_llm(
+            llm, settings.llm_model, masked_messages, settings.llm_max_tokens
+        )
     except LLMError:
         note_end(call_id, "llm_failed")
         raise

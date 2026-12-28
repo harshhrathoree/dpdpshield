@@ -5,6 +5,10 @@
 # Private notes from our AI coding sessions.
 .memsearch/
 
+# Vercel's tool notes here which project this folder belongs to, and may save a token.
+.vercel/
+.env.local
+
 # Files that Python tools create and can recreate at any time.
 .venv/
 __pycache__/
