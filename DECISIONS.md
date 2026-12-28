@@ -232,3 +232,14 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 - **Rejected:** Groq's Llama models. Its deprecations page gives them a shutdown date in August 2026.
 - **Good to know:** Groq's docs say it doesn't keep inputs by default, but may log them for up to 30 days to investigate errors or abuse. "Zero Data Retention" in its Data Controls settings is offered to all customers. Its servers for stored data are in the United States.
 - This is only a setting in `.env`. Another provider needs no code change.
+
+## 57. Postgres 18, not 19 (2026-12-28, subtask 4.1)
+- **Why:** Postgres 19 came out only a month ago. Version 18 has had seven rounds of fixes, and is supported until November 2030.
+
+## 58. A separate database for tests (2026-12-28, subtask 4.1)
+- **Why:** tests delete everything between two checks. With their own database, they can never delete real data.
+- It lives in memory, so it is fast and always starts empty.
+- **Rejected:** a pretend database. It would accept SQL that the real Postgres refuses.
+
+## 59. The database is only reachable from this computer (2026-12-28, subtask 4.1)
+- **Why:** Docker opens a port to the whole network unless we write `127.0.0.1` in front of it.

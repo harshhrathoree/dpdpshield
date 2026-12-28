@@ -36,7 +36,7 @@ Writing the exam before the answers keeps the final score honest.
 - [x] 3.6 One real LLM call
 
 ## Phase 4: Postgres, consent and purpose log
-- [ ] 4.1 Postgres with Docker Compose
+- [x] 4.1 Postgres with Docker Compose
 - [ ] 4.2 Tables, connection pool, `GET /ready`
 - [ ] 4.3 Give and withdraw consent
 - [ ] 4.4 Block calls without consent

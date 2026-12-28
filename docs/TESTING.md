@@ -508,3 +508,17 @@ We sent 8 made-up messages to Groq (`openai/gpt-oss-120b`) through the real serv
 **What surprised us:** the model refused 2 of the 8 messages. Both only asked it to repeat a PAN or an Aadhaar. With a system message saying that words such as `[PAN_1]` are placeholders, it answered both. Realistic tasks, such as writing a letter to the bank, worked without that note. We tried each message only once, so this is a hint and not a measurement.
 
 **Not measured yet:** how often a real LLM copies a label wrongly. 8 messages are too few to say.
+
+## 4.1 Postgres with Docker Compose (2026-12-28): PASSED
+
+**Why:** consent and the call log must still be there after a restart.
+
+```bash
+docker compose up -d --wait                  # the real database
+docker compose up -d --wait postgres-test    # the one for tests
+docker compose ps
+```
+
+- **Expected:** both services show `(healthy)`, on ports 5435 and 5436 of this computer only.
+- **After removing and starting the containers again:** a row in the real database was still there. The test database was empty.
+- **Without `POSTGRES_PASSWORD` in `.env`:** Docker refuses to start and says which setting is missing.
