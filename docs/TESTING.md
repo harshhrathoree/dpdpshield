@@ -489,7 +489,7 @@ Start the server in one terminal:
 uv run uvicorn shield.main:app
 ```
 
-Send a made-up message from another one. This is a real call to the LLM in your `.env`:
+Send a made-up message from another one. This is a real call to the LLM in your `.env`. (Since 4.4 this needs consent and two more headers. The README has the current commands.)
 
 ```bash
 curl -s localhost:8000/v1/chat/completions \
