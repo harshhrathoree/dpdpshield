@@ -372,3 +372,18 @@ uv run pytest
 | `order 8524163097` | A 10-digit order number starting with 6 to 9 is hidden as a phone number |
 | `aadhar nahi mila, order 784512369012` | An order number close to the word "aadhaar" is hidden |
 | `paisa nikala @ sbi atm se` | `nikala @ sbi` is wrongly hidden as a UPI ID |
+
+## 3.1 LLM client (2026-12-28): PASSED with a pretend LLM
+
+**Why:** this is the only place where text leaves our server.
+
+```bash
+uv run pytest tests/test_llm_client.py tests/test_config.py -v
+```
+
+- **Result:** 375 tests passed in the whole project.
+- **Pretend LLM:** the tests never send a real request. They check the address, key, model and messages we send, and what happens with 6 error statuses, 3 connection problems and 8 strange replies.
+- **Over a real connection:** we ran the client against a small web server on the same computer. The server received `mera pan [PAN_1] hai`, and after restoring, the user would see the real PAN. A slow server and a server that is off both gave a clear error.
+- **Without the developer libraries:** the app still loads, so `httpx2` is now in the right list.
+- **Do the tests catch mistakes?** We broke the code in 24 ways. Three went unnoticed at first. Two showed that a line of our code did nothing, so we removed it. For the third we added a check, and it is now caught.
+- **Not tested yet:** a real LLM provider (3.6).

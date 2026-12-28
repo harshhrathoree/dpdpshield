@@ -31,4 +31,35 @@ def test_short_key_is_refused_without_printing_it(monkeypatch):
 
 def test_printing_settings_hides_the_key(monkeypatch):
     monkeypatch.setenv("SHIELD_API_KEY", "a" * 32)
-    assert "a" * 32 not in str(load_settings())
+    monkeypatch.setenv("LLM_API_KEY", "b" * 32)
+    printed = str(load_settings())
+    assert "a" * 32 not in printed
+    assert "b" * 32 not in printed
+
+
+@pytest.mark.parametrize("name", ["LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"])
+@pytest.mark.parametrize("value", [None, ""])
+def test_missing_or_empty_llm_setting_is_refused(monkeypatch, name, value):
+    if value is None:
+        monkeypatch.delenv(name)
+    else:
+        monkeypatch.setenv(name, value)
+    with pytest.raises(ValidationError):
+        load_settings()
+
+
+@pytest.mark.parametrize(
+    "url", ["https://llm.example.com/v1", "http://localhost:11434/v1", "http://127.0.0.1:11434/v1"]
+)
+def test_safe_llm_address_is_accepted(monkeypatch, url):
+    monkeypatch.setenv("LLM_BASE_URL", url)
+    assert str(load_settings().llm_base_url) == url
+
+
+@pytest.mark.parametrize(
+    "url", ["http://llm.example.com/v1", "http://localhost.example.com/v1", "not a url"]
+)
+def test_unsafe_llm_address_is_refused(monkeypatch, url):
+    monkeypatch.setenv("LLM_BASE_URL", url)
+    with pytest.raises(ValidationError):
+        load_settings()

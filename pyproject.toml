@@ -8,6 +8,7 @@ requires-python = ">=3.12"
 # ">=" is the oldest version we accept. uv.lock records the exact versions.
 dependencies = [
     "fastapi>=0.169.1",           # the web framework: turns functions into URLs
+    "httpx2>=2.18.2",             # sends our requests to the LLM
     "pydantic-settings>=2.16.4",  # reads settings from .env and checks them
     "uvicorn>=0.58.0",            # the web server that runs our FastAPI app
 ]
@@ -15,8 +16,7 @@ dependencies = [
 # Libraries only developers need. The live app is installed without them.
 [dependency-groups]
 dev = [
-    "httpx2>=2.18.2",  # FastAPI's test client uses this to send fake requests
-    "pytest>=9.2.0",   # finds and runs our tests
+    "pytest>=9.2.0",  # finds and runs our tests
 ]
 
 [tool.pytest.ini_options]

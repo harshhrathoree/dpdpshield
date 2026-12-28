@@ -171,3 +171,19 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 41. Fix four known leaks, and leave the others (2026-12-28, subtask 2.9)
 - **Fixed:** a PAN in small letters with gaps, `kavita49 @ybl`, dots between groups, and an Aadhaar with a digit missing or added.
 - **Left:** cases where a fix would hide too much ordinary text, such as an account number with no clue. They are listed in `docs/TESTING.md`.
+
+## 42. Any LLM that accepts OpenAI's message format (2026-12-28, subtask 3.1)
+- **Why:** our own address, `/v1/chat/completions`, uses the same format, so messages need no translation. The address, key and model are settings, so changing the provider needs no code.
+- **Rejected:** Claude with Anthropic's own library. We would have to translate between two formats. Also rejected as the only choice: a local model. It still works, because Ollama accepts the same format.
+- **Not chosen yet:** the actual provider. We need one for 3.6, the first real call.
+
+## 43. Plain web requests with httpx2, no LLM library (2026-12-28, subtask 3.1)
+- **Why:** we need one request to one address, and every step stays visible.
+- **Cost:** no automatic retries. If the LLM fails, the app gets an error and can try again itself.
+
+## 44. LLM errors never repeat the LLM's words (2026-12-28, subtask 3.1)
+- **Why:** some providers quote your message in their error replies. Copying that could put message text into our logs.
+- **Cost:** when something fails, we see only a status number, such as 401 for a wrong key.
+
+## 45. The LLM's address must use https (2026-12-28, subtask 3.1)
+- **Why:** with `http`, anyone on the way could read the messages and our key. A model on the same computer may use `http`, because nothing leaves the machine.
