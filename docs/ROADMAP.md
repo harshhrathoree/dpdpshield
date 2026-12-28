@@ -45,7 +45,7 @@ Writing the exam before the answers keeps the final score honest.
 
 ## Phase 5: One-call erasure
 - [x] 5.1 Check the log retention rule in the official Gazette
-- [ ] 5.2 `DELETE /users`
+- [x] 5.2 `DELETE /users`
 - [ ] 5.3 Erasure receipt
 - [ ] 5.4 Prove the user is gone
 

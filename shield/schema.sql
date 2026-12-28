@@ -32,3 +32,6 @@ CREATE TABLE IF NOT EXISTS calls (
     -- How many different values we masked, such as {"PAN": 1}. Never the values.
     pii_counts jsonb NOT NULL DEFAULT '{}'
 );
+
+-- Finds all calls of one user quickly, however long the table is. Erasing needs this.
+CREATE INDEX IF NOT EXISTS calls_of_user ON calls (user_id);

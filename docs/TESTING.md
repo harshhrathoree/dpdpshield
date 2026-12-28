@@ -646,3 +646,17 @@ We also ran the real server and searched places that a test doesn't reach. We lo
 - **How:** we downloaded the Act and the Rules from meity.gov.in and read the English text. Articles about them disagreed on the dates, so we didn't rely on those.
 - **Result:** from about May 2027, logs must be kept for at least one year, even if the user deletes their account. Decision 68 has the rules, the links and what we chose.
 - **Not checked:** we aren't lawyers. How the right to erasure and the one-year rule fit together is still being debated.
+
+## 5.2 `DELETE /users` (2026-12-28): PASSED
+
+**Why:** one call must remove everything about one user, and nothing about anyone else.
+
+```bash
+uv run pytest tests/test_erasure.py -v
+```
+
+- **Result:** 522 tests passed in the whole project.
+- **A gap from Phase 4, now closed:** if a user was erased while we masked their message, the LLM was still called, and a new row appeared. The test failed before the fix and passes now.
+- **All or nothing:** if one table can't be cleaned, the other one keeps its rows too.
+- **Speed:** in a table with 2 million calls, erasing one user took 235 ms without an index and 1 ms with one. This was the test database, which lives in memory.
+- **Do the tests catch mistakes?** We broke the code in 10 ways. One went unnoticed at first, so we made a test stricter. Now all are caught.

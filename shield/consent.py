@@ -27,11 +27,16 @@ def withdraw_consent(connection, user_id, purpose):
 
 
 def has_consent(connection, user_id, purpose):
-    """Says whether the user agrees to this purpose right now."""
+    """Says whether this user agrees to this purpose right now.
+
+    FOR SHARE keeps the row as it is until our "with" block ends: withdrawing or erasing
+    has to wait. Other chat requests don't.
+    """
     row = connection.execute(
         """
         SELECT 1 FROM consents
         WHERE user_id = %s AND purpose = %s AND withdrawn_at IS NULL
+        FOR SHARE
         """,
         [user_id, purpose],
     ).fetchone()

@@ -289,3 +289,11 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 - **Why:** the rule isn't in force yet, and this project holds no real data.
 - **Cost:** once the rule applies, erasing at once may break it. Whoever uses this for real people must ask a lawyer first, and will probably need a one-year hold. We haven't built that.
 - **Rejected:** keeping the call log without the user ID. It would no longer show whose data it was, so it probably wouldn't meet the rule either.
+
+## 69. Check consent a second time, just before the call (2026-12-28, subtask 5.2)
+- **Why:** a user could be erased, or withdraw, while we were masking their message. A test showed that the LLM was still called. Now the second check and saving the call are one step, and an erasure waits until that step is done.
+- **Cost:** one more short database query for each chat request.
+- **Rejected:** checking only once, after masking. Then we would work on the message of a user who never agreed.
+
+## 70. Erasing an unknown user is not an error (2026-12-28, subtask 5.2)
+- **Why:** if our answer gets lost, the app can safely ask again. It gets zeros instead of an error.
