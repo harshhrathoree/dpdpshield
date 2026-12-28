@@ -302,3 +302,9 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 - **Why:** a list of erased users would mean that they aren't gone. We save a random number, the time, and how many rows were deleted.
 - **Cost:** only the app can link a receipt to a user. If it loses the receipt, we can't help.
 - **Rejected:** saving a fingerprint (hash) of the user ID. Anyone who has the ID could make the same fingerprint, and so find the user again.
+
+## 72. The rules of the exam, written before running it (2026-12-28, subtask 6.1)
+- **The detector** is the one in commit `d942615`. After the exam, we don't change the detector or the scoring for this release, whatever the result.
+- **The target:** 97% recall on Aadhaar, PAN and UPI. It counts as reached only if all three reach it in both groups: Hinglish and Hindi, and English.
+- **We publish** every table and every mistake.
+- **Why now:** choosing the rules after seeing the score would let us pick the ones that look best.
