@@ -16,6 +16,9 @@ except a train ticket number (PNR), which we know from the word before it.
 
 A UPI ID looks like an email without the ".com". Its handle, the part after the @,
 names a bank or app. We know many handles, but new ones keep appearing.
+
+A bank account number has no checksum and no fixed length. Only a clue close by
+tells us what it is: a word such as "a/c" or "khata", or an IFSC.
 """
 
 import re
@@ -67,7 +70,7 @@ TWELVE_DIGITS = re.compile(r"(?<![\d+])(?=(\d(?:[ -]{0,3}\d){11})(?!\d))")
 # The common spellings: aadhaar, aadhar, adhar, adhaar, adhr and आधार.
 AADHAAR_WORD = re.compile(r"a+dh+a*r|आधार", re.IGNORECASE)
 
-# How many characters before and after a number we search for the word.
+# How many characters before and after a number we search for a clue.
 NEARBY = 50
 
 # 10 digits starting with 6 to 9. Hindi digits work too.
@@ -125,6 +128,28 @@ UPI = re.compile(
     re.VERBOSE | re.IGNORECASE,
 )
 
+# 9 to 18 digits in one piece, or smaller groups with up to 3 spaces or dashes between
+# them. For groups, find_account checks that there are at least 9 digits in all.
+# No "+" may come first, because +91 starts a phone number.
+ACCOUNT_DIGITS = re.compile(
+    r"""
+    (?<![\d+])
+    (?:
+        \d{9,18} (?!\d)
+        |
+        \d{1,8} (?!\d) (?: [ -]{1,3} \d{1,8} (?!\d) )+
+    )
+    """,
+    re.VERBOSE,
+)
+
+# account, a/c, ac, acc, acct, acnt, accnt, khata, khaata, khate, खाता, खाते, अकाउंट, and ifsc.
+# The short ones must stand alone. Otherwise "ac" would match inside "back".
+ACCOUNT_WORD = re.compile(
+    r"account|(?<![a-z])(?:a/c|ac|acc|acct|acnt|accnt)(?![a-z])|khaa?t[ae]|खात[ाे]|अकाउंट|ifsc",
+    re.IGNORECASE,
+)
+
 
 def remove_overlaps(spans):
     """Keeps each (start, end), unless it shares characters with an earlier one."""
@@ -166,6 +191,25 @@ def find_mobile(text):
     return remove_overlaps(spans)
 
 
+def find_account(text):
+    """Returns the (start, end) of every bank account number."""
+    # In "SBIN0123456 8832 2238 6368" the digits of the IFSC would join the account.
+    # So we first write "IFSCxxxxxxx" over each IFSC. The length stays the same, which
+    # keeps all positions right, and the word IFSC still works as a clue.
+    text = IFSC.sub(lambda match: "IFSC".ljust(len(match.group()), "x"), text)
+
+    spans = []
+    for match in ACCOUNT_DIGITS.finditer(text):
+        start, end = match.span()
+        digits = re.sub("[ -]", "", match.group())
+        before = text[max(0, start - NEARBY) : start]
+        after = text[end : end + NEARBY]
+        has_clue = ACCOUNT_WORD.search(before) or ACCOUNT_WORD.search(after)
+        if len(digits) >= 9 and has_clue:
+            spans.append((start, end))
+    return spans
+
+
 def find_pii(text):
     """Returns every match in the order it appears in the text.
 
@@ -174,6 +218,7 @@ def find_pii(text):
     """
     places = [("AADHAAR", start, end) for start, end in find_aadhaar(text)]
     places += [("PHONE", start, end) for start, end in find_mobile(text)]
+    places += [("ACCOUNT", start, end) for start, end in find_account(text)]
     places += [("UPI", *match.span(1)) for match in UPI.finditer(text)]
     for pii_type, pattern in PATTERNS.items():
         for match in pattern.finditer(text):

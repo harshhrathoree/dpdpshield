@@ -8,15 +8,15 @@
 - [x] 2.2 Aadhaar
 - [x] 2.3 Phone
 - [x] 2.4 UPI ID
-- [ ] 2.5 Bank account
+- [x] 2.5 Bank account
 - [ ] 2.6 Overlapping matches
 - [ ] 2.7 Mask values with labels
 - [ ] 2.8 Restore values in replies
 - [ ] 2.9 Measure on the development messages and fix misses
 
-## `shield/detectors.py` (2.1 to 2.4)
+## `shield/detectors.py` (2.1 to 2.5)
 
-**What it does:** finds PAN, IFSC, Aadhaar, mobile numbers and UPI IDs in a message and says exactly where they are. It doesn't mask them yet.
+**What it does:** finds all six types of PII in a message and says exactly where they are. It doesn't mask them yet.
 
 **Why we start with PAN and IFSC:** they mix letters and digits in a fixed order, so few other things look like them. Numbers such as Aadhaar are harder.
 
@@ -202,11 +202,71 @@ The `f` in `rf"""` lets us put the list of handles into the pattern. In such tex
 
 **Why the speed matters:** without the first piece, the search starts again at every letter of a long word and reads to its end each time. Double the length means four times the work, so one long message could freeze the server.
 
+### The account patterns
+
+A bank account number has no checksum and no fixed length, so we need a clue close by.
+
+```python
+ACCOUNT_DIGITS = re.compile(
+    r"""
+    (?<![\d+])
+    (?:
+        \d{9,18} (?!\d)
+        |
+        \d{1,8} (?!\d) (?: [ -]{1,3} \d{1,8} (?!\d) )+
+    )
+    """,
+    re.VERBOSE,
+)
+
+ACCOUNT_WORD = re.compile(
+    r"account|(?<![a-z])(?:a/c|ac|acc|acct|acnt|accnt)(?![a-z])|khaa?t[ae]|खात[ाे]|अकाउंट|ifsc",
+    re.IGNORECASE,
+)
+```
+
+| Piece | Meaning |
+|---|---|
+| `\d{9,18} (?!\d)` | 9 to 18 digits in one piece |
+| `\d{1,8} (?!\d) (?: [ -]{1,3} \d{1,8} (?!\d) )+` | A group of 1 to 8 digits, then one or more groups after spaces or dashes |
+| `(?<![a-z])(?:a/c ... )(?![a-z])` | The short forms must stand alone, so "ac" doesn't match inside "back" |
+| `khaa?t[ae]` | khata, khaata, khate or khaate |
+
+Trying "one piece" first keeps neighbours out: in `a/c 12345678901 500 rs`, only the account is taken.
+
+### `find_account(text)`
+
+```python
+    text = IFSC.sub(lambda match: "IFSC".ljust(len(match.group()), "x"), text)
+```
+
+In `SBIN0123456 1234 5678 9012 3456`, the digits at the end of the IFSC would join the account. So we first cover each IFSC with `IFSCxxxxxxx`.
+
+- `sub` replaces every match. The `lambda` is a small function that makes the replacement.
+- `ljust` adds `x` on the right until the length is the same as before. All positions stay right.
+- The word `IFSC` stays in the text on purpose, because it is one of our clues.
+
+```python
+    spans = []
+    for match in ACCOUNT_DIGITS.finditer(text):
+        start, end = match.span()
+        digits = re.sub("[ -]", "", match.group())
+        before = text[max(0, start - NEARBY) : start]
+        after = text[end : end + NEARBY]
+        has_clue = ACCOUNT_WORD.search(before) or ACCOUNT_WORD.search(after)
+        if len(digits) >= 9 and has_clue:
+            spans.append((start, end))
+    return spans
+```
+
+It looks for a clue in the 50 characters before the number and the 50 after it. The length is checked here, because the pattern can't add up the digits of several groups.
+
 ### `find_pii(text)`
 
 ```python
     places = [("AADHAAR", start, end) for start, end in find_aadhaar(text)]
     places += [("PHONE", start, end) for start, end in find_mobile(text)]
+    places += [("ACCOUNT", start, end) for start, end in find_account(text)]
     places += [("UPI", *match.span(1)) for match in UPI.finditer(text)]
     for pii_type, pattern in PATTERNS.items():
         for match in pattern.finditer(text):
@@ -226,13 +286,13 @@ The `f` in `rf"""` lets us put the list of handles into the pattern. In such tex
 
 The result has the same form as the answer key from Phase 1, so a test can compare them directly.
 
-## `tests/test_detectors.py` (2.1 to 2.4)
+## `tests/test_detectors.py` (2.1 to 2.5)
 
 **What it does:** checks what the detector finds, what it leaves alone, and that positions are exact.
 
 - The "leaves alone" list matters as much as the "finds" list. It holds near misses such as `ABCPK123F`, and ordinary text such as "march 2026 k baad".
-- One test runs all 75 practice messages and compares the types we can detect so far with the answer key. It never uses the exam.
-- That test skips a match that is only part of a correct answer, such as a phone number inside a UPI ID. Subtask 2.6 should remove the need for this. `BUILT` lists the finished types.
+- One test runs all 75 practice messages and compares the matches with the answer key. It never uses the exam.
+- That test skips a match that is only part of a correct answer, such as a phone number inside a UPI ID. Subtask 2.6 should remove the need for this.
 - One test times long, awkward messages, so a slow pattern can't slip in.
 
 ## New terms

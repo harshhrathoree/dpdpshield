@@ -10,9 +10,6 @@ import pytest
 from eval.fill_values import load_messages
 from shield.detectors import find_pii
 
-# The types we can detect so far.
-BUILT = {"AADHAAR", "PAN", "IFSC", "PHONE", "UPI"}
-
 
 def found(text):
     return [(match["type"], match["value"]) for match in find_pii(text)]
@@ -271,20 +268,91 @@ def test_leaves_text_that_is_not_a_upi_id(text):
     assert found(text) == []
 
 
+# These numbers fail the Aadhaar checksum and don't have the shape of a mobile number.
+@pytest.mark.parametrize(
+    "text, value",
+    [
+        ("account no 12345678901 me", "12345678901"),
+        ("a/c 1234 5678 9012 3456 me", "1234 5678 9012 3456"),
+        ("a/c 1234-5678-9012-345 me", "1234-5678-9012-345"),
+        ("a/c 1234 - 5678 - 9012 me", "1234 - 5678 - 9012"),
+        ("a/c 12 345 67890 12 34 me", "12 345 67890 12 34"),
+        ("खाता १२३४५६७८९०१ में", "१२३४५६७८९०१"),
+        ("12345678901 mera khata hai", "12345678901"),
+        ("acc12345678901me", "12345678901"),
+        # The shortest and the longest.
+        ("a/c 123456789", "123456789"),
+        ("a/c 123456789012345678", "123456789012345678"),
+        # Another number next to it stays out when the account is in one piece.
+        ("a/c 12345678901 500 rs", "12345678901"),
+        ("a/c 500 12345678901 rs", "12345678901"),
+        ("a/c 500 123456789 rs", "123456789"),
+    ],
+)
+def test_finds_account_near_an_account_word(text, value):
+    assert found(text) == [("ACCOUNT", value)]
+
+
+@pytest.mark.parametrize(
+    "word",
+    "account Accounts A/C ac acc acct acnt accnt khata khaata khate खाता खाते अकाउंट ifsc".split(),
+)
+def test_every_account_word_works_before_and_after(word):
+    assert found(f"{word} 12345678901") == [("ACCOUNT", "12345678901")]
+    assert found(f"12345678901 {word}") == [("ACCOUNT", "12345678901")]
+
+
+def test_finds_account_next_to_an_ifsc_without_an_account_word():
+    assert found("12345678901 SBIN0123456 isme bhejo") == [
+        ("ACCOUNT", "12345678901"),
+        ("IFSC", "SBIN0123456"),
+    ]
+    # The digits at the end of the IFSC don't join the account.
+    assert found("SBIN0123456 1234 5678 9012 3456") == [
+        ("IFSC", "SBIN0123456"),
+        ("ACCOUNT", "1234 5678 9012 3456"),
+    ]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "tracking id 12345678901",  # no clue
+        "transaction id 412908837465 fail, paisa kat gya",
+        "back 12345678901",  # "ac" inside another word
+        "mac 12345678901",
+        "accept 12345678901",
+        "act 12345678901",
+        "account 12345678",  # 8 digits
+        "account 1234 5678",
+        "account 1234567890123456789",  # 19 digits
+        "account " + "x" * 50 + " 12345678901",  # the word is too far
+        "12345678901 " + "x" * 50 + " account",
+    ],
+)
+def test_leaves_numbers_that_are_not_accounts(text):
+    assert found(text) == []
+
+
+def test_phone_number_with_plus_91_is_not_an_account():
+    assert ("ACCOUNT", "91 98765 43210") not in found("account ka mobile +91 98765 43210")
+    assert found("account ka mobile +919876543210") == [("PHONE", "9876543210")]
+
+
 def test_finds_two_aadhaar_numbers_side_by_side():
     text = "2345 6789 0124 2345 6789 0124"
     assert [(m["start"], m["end"]) for m in find_pii(text)] == [(0, 14), (15, 29)]
 
 
 def test_says_exactly_where_each_value_is_in_order():
-    text = "ifsc SBIN0123456, pan ABCPK1234F, kyc 234567890124, wife ka pan XYZPK5678L"
+    text = "pan ABCPK1234F, kyc 234567890124, wife ka pan XYZPK5678L"
     matches = find_pii(text)
-    assert [match["type"] for match in matches] == ["IFSC", "PAN", "AADHAAR", "PAN"]
+    assert [match["type"] for match in matches] == ["PAN", "AADHAAR", "PAN"]
     for match in matches:
         assert text[match["start"] : match["end"]] == match["value"]
 
 
-@pytest.mark.parametrize("piece", ["a", "a.", "a@", "a @ ", "9 ", "9876 ", "ABCP ", "."])
+@pytest.mark.parametrize("piece", ["a", "a.", "a@", "a @ ", "9 ", "9876 ", "ABCP ", ".", "a/c 1234 5678 9 "])
 def test_long_awkward_messages_are_quick(piece):
     # A badly written pattern can take very long on text like this and freeze the server.
     # It normally takes well under a second. The limit is loose, for slow computers.
@@ -298,7 +366,6 @@ def test_practice_messages_match_the_answer_key():
     # Never use the exam file here.
     for message in load_messages("eval/messages_dev.jsonl"):
         answers = message["answers"]
-        expected = [a for a in answers if a["type"] in BUILT]
         # Part of a value can look like another type: a phone number inside a UPI ID,
         # or an Aadhaar inside a bank account. Until we choose between overlapping
         # matches (2.6), we skip a match that sits inside an answer but isn't the answer.
@@ -308,4 +375,4 @@ def test_practice_messages_match_the_answer_key():
             if match in answers
             or not any(a["start"] <= match["start"] and match["end"] <= a["end"] for a in answers)
         ]
-        assert matches == expected, message["id"]
+        assert matches == answers, message["id"]

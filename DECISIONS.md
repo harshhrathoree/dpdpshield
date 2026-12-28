@@ -133,3 +133,12 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 - **Why:** NPCI, which runs UPI, has an official page, but its website refused our automated request.
 - **Rejected:** using only the 8 handles in `eval/fill_values.py`. The exam uses the same 8, so the detector would look better than it is.
 - **Cost:** the list may be incomplete. Compare it with NPCI's page by hand before the release.
+
+## 34. An account number needs a clue close by (2026-12-28, subtask 2.5)
+- **Why:** it has no checksum and no fixed length, so the digits alone prove nothing. Without a clue, every order or transaction number would be hidden.
+- The clue is an account word, or an IFSC, within 50 characters. People often send an account and an IFSC with no other words.
+- **Cost:** an account number sent alone is missed.
+
+## 35. Accept 9 to 18 digits (2026-12-28, subtask 2.5)
+- **Why:** several banks and payment companies give this range. We found no official rule: an old RBI committee report says each bank chooses its own length.
+- For numbers typed in groups there is no upper limit. Hiding a few digits too many is better than leaving some visible.

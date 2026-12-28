@@ -270,3 +270,30 @@ uv run pytest tests/test_detectors.py -v
 | `kavita49 @ newbank` | Missed: spaces, and a handle that is not on our list |
 | `paisa nikala @ sbi atm se` | `nikala @ sbi` is wrongly found as a UPI ID |
 | `Neha@home` | Wrongly found as a UPI ID |
+
+## 2.5 Bank account (2026-12-28): PASSED, with known false matches
+
+**Why:** this is the last of the six types, and the hardest, because nothing in the number itself says what it is.
+
+```bash
+uv run pytest tests/test_detectors.py -v
+```
+
+- **Result:** all tests passed (272 in the whole project).
+- **Practice messages:** found 13 of 13 accounts. All 79 values of all six types are now found. This is not a final score: we built the detector while looking at these messages. The exam was not used.
+- **Seven extra matches**, all on top of a correct answer. The practice test skips them until 2.6 chooses between overlapping matches:
+  - `dev-029`, `dev-033`, `dev-069`: a phone number inside a UPI ID.
+  - `dev-036`, `dev-039`: an Aadhaar and a phone number inside a bank account.
+  - `dev-046`, `dev-048`: a phone number is also found as an account, because an account word is close by.
+- **A mistake the tests caught:** our first pattern for short forms such as "acct" also accepted the English word "act".
+- **Do the tests catch mistakes?** We broke the whole detector in 116 ways in temporary copies. After adding a missing test, 114 were caught. The other 2 don't change what the detector finds, because another part of the code makes the same check.
+- **Speed:** messages of 200,000 characters, made to be awkward, took about 1 second or less.
+
+**Known limits, seen when we tried them**
+
+| Text | What happens |
+|---|---|
+| `93453372310 me paise nahi aaye` | Missed: no clue close by |
+| `a/c 1234.5678.9012` | Missed: dots between the groups |
+| `a/c 1234 5678 9012 3456 2 din se` | The `2` of "2 din" (2 days) is hidden too |
+| `ac kharab hai, order 784512369012` | The order number is wrongly found, although "ac" means air conditioner here |
