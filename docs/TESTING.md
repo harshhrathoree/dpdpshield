@@ -191,3 +191,29 @@ uv run pytest tests/test_detectors.py -v
 | `SBINO123456` | Missed: the letter O typed instead of zero |
 | `TOTAL 5000 H` | Wrongly found as a PAN |
 | `kumar1990k@okaxis` | `kumar1990k` is wrongly found as a PAN. Subtask 2.6 deals with overlaps like this |
+
+## 2.2 Aadhaar (2026-12-28): PASSED, with one known false match
+
+**Why:** Aadhaar is the most sensitive number we handle, and many order numbers also have 12 digits.
+
+```bash
+uv run pytest tests/test_detectors.py -v
+```
+
+- **Result:** all tests passed (145 in the whole project).
+- **Practice messages:** found 16 of 16 Aadhaar numbers, and still 12 of 12 PANs and 10 of 10 IFSCs. This is not a final score. The exam was not used.
+- **One false match:** in `dev-036`, the last 12 digits of a 16-digit bank account pass the checksum by luck. The test skips matches inside a value we can't detect yet, so it does not fail on this. The skipping ends by itself when all six types are built.
+- **How often does luck fool the checksum?** We tried 100,000 random numbers of each kind, with no Aadhaar word nearby:
+  - 12-digit numbers: 8.0% were taken for an Aadhaar.
+  - 16-digit numbers in groups of four: 15.3%, because there are more places to start.
+- **Do the tests catch mistakes?** We broke the whole detector in 40 ways in a temporary copy. All 40 were caught.
+- **Speed:** messages of 200,000 characters, made to be awkward, took less than 1 second.
+
+**Known limits, seen when we tried them**
+
+| Text | What happens |
+|---|---|
+| `aadhar 23456789012` | Missed: one digit left out |
+| `aadhar 2345.6789.0124` | Missed: dots between the groups |
+| `aadhar nahi mila, order 784512369012` | The order number is wrongly found as an Aadhaar |
+| `91 98765 43210 aadhar` | A phone number without the `+` is wrongly found as an Aadhaar |

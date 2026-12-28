@@ -5,7 +5,7 @@
 **Status:** in progress. This page becomes a full guide when the phase ends.
 
 - [x] 2.1 PAN and IFSC
-- [ ] 2.2 Aadhaar
+- [x] 2.2 Aadhaar
 - [ ] 2.3 Phone
 - [ ] 2.4 UPI ID
 - [ ] 2.5 Bank account
@@ -14,11 +14,11 @@
 - [ ] 2.8 Restore values in replies
 - [ ] 2.9 Measure on the development messages and fix misses
 
-## `shield/detectors.py` (2.1)
+## `shield/detectors.py` (2.1 and 2.2)
 
-**What it does:** finds PAN and IFSC codes in a message and says exactly where they are. It doesn't mask them yet.
+**What it does:** finds PAN, IFSC and Aadhaar in a message and says exactly where they are. It doesn't mask them yet.
 
-**Why we start with these two:** they mix letters and digits in a fixed order, so few other things look like them. Numbers such as Aadhaar are harder.
+**Why we start with PAN and IFSC:** they mix letters and digits in a fixed order, so few other things look like them. Numbers such as Aadhaar are harder.
 
 ### The shapes
 
@@ -62,36 +62,89 @@ The first part finds joined values such as `abcpk1234f`, even inside other text.
 
 It works the same way, with one addition: `(?!\d)` means "no digit just after". Without it, `call09309129256` would match, although that is a phone number.
 
+### Aadhaar: two ways to be sure
+
+An order number can also have 12 digits, so the shape alone is not enough. A 12-digit number counts as an Aadhaar if either is true:
+
+1. It passes the checksum from Phase 1.
+2. The word "aadhaar" is within 50 characters. This catches typing mistakes: one wrong digit fails the checksum, but the other 11 digits still say a lot about the person.
+
+### The Aadhaar patterns
+
+```python
+TWELVE_DIGITS = re.compile(r"(?<![\d+])(?=(\d(?:[ -]{0,3}\d){11})(?!\d))")
+AADHAAR_WORD = re.compile(r"a+dh+a*r|आधार", re.IGNORECASE)
+```
+
+| Piece | Meaning |
+|---|---|
+| `(?<![\d+])` | No digit and no plus sign just before. `+91 98765 43210` has 12 digits too, but it is a phone number |
+| `\d(?:[ -]{0,3}\d){11}` | One digit, then 11 more, with up to 3 spaces or dashes before each |
+| `(?!\d)` | No digit just after |
+| `(?= ... )` | Look ahead without moving on, so we also get numbers that overlap |
+| `a+dh+a*r` | One or more `a`, then `d`, one or more `h`, any number of `a`, then `r`: aadhaar, adhar, adhr |
+
+Why overlaps matter: in `otp 4829 2345 6789 0124`, the first 12 digits are `4829 2345 6789`. A normal search would take those, move past them, and never see the real Aadhaar.
+
+### `find_aadhaar(text)`
+
+```python
+    for match in TWELVE_DIGITS.finditer(text):
+        start, end = match.span(1)
+        digits = re.sub("[ -]", "", match.group(1))
+        if is_valid_aadhaar(digits):
+            passing.append((start, end))
+        elif AADHAAR_WORD.search(text[max(0, start - NEARBY) : end + NEARBY]):
+            mistyped.append((start, end))
+```
+
+- `match.span(1)` gives the start and end of the number.
+- `re.sub("[ -]", "", ...)` removes spaces and dashes, because the checksum needs digits only.
+- `text[max(0, start - NEARBY) : end + NEARBY]` is the text around the number. `max(0, ...)` is there because a negative position would count from the end of the text.
+
+```python
+    found = []
+    used = set()
+    for start, end in passing + mistyped:
+        if used.isdisjoint(range(start, end)):
+            found.append((start, end))
+            used.update(range(start, end))
+    return found
+```
+
+- `used` remembers which positions already belong to an Aadhaar.
+- `isdisjoint` means "nothing in common", so a number that overlaps an earlier one is skipped.
+- `passing + mistyped` puts the sure ones first. Otherwise, in `aadhar otp 4829 2345 6789 0124`, the wrong guess `4829 2345 6789` would win and `0124` would stay in the message.
+
 ### `find_pii(text)`
 
 ```python
-    matches = []
+    places = [("AADHAAR", start, end) for start, end in find_aadhaar(text)]
     for pii_type, pattern in PATTERNS.items():
         for match in pattern.finditer(text):
-            matches.append(
-                {
-                    "type": pii_type,
-                    "value": match.group(),
-                    "start": match.start(),
-                    "end": match.end(),
-                }
-            )
-    return sorted(matches, key=lambda match: match["start"])
+            places.append((pii_type, match.start(), match.end()))
+
+    places.sort(key=lambda place: place[1])
+    return [
+        {"type": pii_type, "value": text[start:end], "start": start, "end": end}
+        for pii_type, start, end in places
+    ]
 ```
 
-- `PATTERNS` holds one pattern per type, so adding a simple type later takes one line.
+- It collects the places from every detector. `PATTERNS` holds the types that need only a pattern.
 - `finditer` goes through the text and gives every match.
-- `match.start()` and `match.end()` give the position. Masking in 2.7 needs it to cut out the right letters.
-- `sorted` puts the matches in reading order. `key=lambda match: match["start"]` means "sort by the start position".
+- `sort` puts them in reading order. `key=lambda place: place[1]` means "sort by the start position".
+- Masking in 2.7 needs the positions to cut out the right letters.
 
 The result has the same form as the answer key from Phase 1, so a test can compare them directly.
 
-## `tests/test_detectors.py` (2.1)
+## `tests/test_detectors.py` (2.1 and 2.2)
 
 **What it does:** checks what the detector finds, what it leaves alone, and that positions are exact.
 
 - The "leaves alone" list matters as much as the "finds" list. It holds near misses such as `ABCPK123F`, and ordinary text such as "march 2026 k baad".
-- One test runs all 75 practice messages and compares the PANs and IFSCs with the answer key. It never uses the exam.
+- One test runs all 75 practice messages and compares the types we can detect so far with the answer key. It never uses the exam.
+- That test skips matches inside a value we can't detect yet, such as an Aadhaar shape inside a bank account. `BUILT` lists the finished types. When it has all six, nothing is skipped.
 
 ## New terms
 
@@ -99,3 +152,4 @@ The result has the same form as the answer key from Phase 1, so a test can compa
 - **Regex** (regular expression): a small language for describing the shape of text to search for.
 - **False match:** something the detector finds that is not PII.
 - **GSTIN:** the tax number of a business in India. Characters 3 to 12 are the owner's PAN.
+- **Context:** the words around a value, used as a clue to what it is.

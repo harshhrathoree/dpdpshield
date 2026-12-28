@@ -106,3 +106,12 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 27. A PAN or IFSC with gaps must be in capitals (2026-12-28, subtask 2.1)
 - **Why:** in small letters, ordinary Hinglish has the same shape: "total 5000 h" means "the total is 5000".
 - **Cost:** we miss "abcpk 1234 f". We look at this again in 2.9.
+
+## 28. Accept a mistyped Aadhaar when the word is close by (2026-12-28, subtask 2.2)
+- **Why:** one wrong digit fails the checksum, but the other 11 digits would still reach the LLM.
+- "Close by" means within 50 characters. We chose this number by judgment; in the one practice message with a mistyped Aadhaar, the word is about 30 characters away.
+- **Cost:** "aadhar nahi mila, order 784512369012" hides the order number too.
+
+## 29. Allow other numbers next to an Aadhaar (2026-12-28, subtask 2.2)
+- **Why:** in "otp 4829 2345 6789 0124", refusing numbers with neighbours would miss the real Aadhaar.
+- **Cost:** part of a longer number, such as a bank account written in groups, can pass by luck. Subtasks 2.5 and 2.6 will deal with this.

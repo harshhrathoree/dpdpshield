@@ -18,7 +18,7 @@ Writing the exam before the answers keeps the final score honest.
 
 ## Phase 2: Detect and mask
 - [x] 2.1 PAN and IFSC
-- [ ] 2.2 Aadhaar
+- [x] 2.2 Aadhaar
 - [ ] 2.3 Phone
 - [ ] 2.4 UPI ID
 - [ ] 2.5 Bank account
