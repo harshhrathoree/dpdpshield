@@ -35,3 +35,12 @@ CREATE TABLE IF NOT EXISTS calls (
 
 -- Finds all calls of one user quickly, however long the table is. Erasing needs this.
 CREATE INDEX IF NOT EXISTS calls_of_user ON calls (user_id);
+
+-- One row for each erasure. There is no user ID, on purpose: a list of erased users
+-- would mean that they are not gone.
+CREATE TABLE IF NOT EXISTS receipts (
+    id        uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    erased_at timestamptz NOT NULL DEFAULT now(),
+    consents  integer NOT NULL,
+    calls     integer NOT NULL
+);

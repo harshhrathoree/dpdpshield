@@ -660,3 +660,16 @@ uv run pytest tests/test_erasure.py -v
 - **All or nothing:** if one table can't be cleaned, the other one keeps its rows too.
 - **Speed:** in a table with 2 million calls, erasing one user took 235 ms without an index and 1 ms with one. This was the test database, which lives in memory.
 - **Do the tests catch mistakes?** We broke the code in 10 ways. One went unnoticed at first, so we made a test stricter. Now all are caught.
+
+## 5.3 Erasure receipt (2026-12-28): PASSED
+
+**Why:** the app needs something to show the user, and we need to know that an erasure happened, without knowing whose.
+
+```bash
+uv run pytest tests/test_erasure.py -v
+```
+
+- **Result:** 525 tests passed in the whole project.
+- **No receipt, no erasure:** if the receipt can't be saved, nothing is deleted.
+- **A mistake in our test:** it compared the receipt's time with the computer's clock, and failed once. The database's clock can differ by some milliseconds. Now the test asks the database for the time.
+- **Do the tests catch mistakes?** We broke the code in 6 ways, for example by adding a user ID to the receipts table. All were caught.

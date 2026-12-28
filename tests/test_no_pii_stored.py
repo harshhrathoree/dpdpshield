@@ -103,4 +103,8 @@ def test_no_new_column_without_thinking(database):
         ("consents", "purpose"),
         ("consents", "given_at"),
         ("consents", "withdrawn_at"),
+        ("receipts", "id"),
+        ("receipts", "erased_at"),
+        ("receipts", "consents"),
+        ("receipts", "calls"),
     ]

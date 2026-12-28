@@ -297,3 +297,8 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 
 ## 70. Erasing an unknown user is not an error (2026-12-28, subtask 5.2)
 - **Why:** if our answer gets lost, the app can safely ask again. It gets zeros instead of an error.
+
+## 71. A receipt doesn't say whose it is (2026-12-28, subtask 5.3)
+- **Why:** a list of erased users would mean that they aren't gone. We save a random number, the time, and how many rows were deleted.
+- **Cost:** only the app can link a receipt to a user. If it loses the receipt, we can't help.
+- **Rejected:** saving a fingerprint (hash) of the user ID. Anyone who has the ID could make the same fingerprint, and so find the user again.

@@ -23,7 +23,7 @@ def test_tables_can_be_created_again_and_again(pool):
         rows = connection.execute(
             "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'"
         ).fetchall()
-    assert sorted(rows) == [("calls",), ("consents",)]
+    assert sorted(rows) == [("calls",), ("consents",), ("receipts",)]
 
 
 def test_slow_query_is_stopped(pool):

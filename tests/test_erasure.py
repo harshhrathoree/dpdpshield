@@ -1,6 +1,7 @@
 """Tests for erasing a user."""
 
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 
 import httpx2
 import psycopg
@@ -73,6 +74,24 @@ def test_only_this_user_is_erased(database):
     assert rows_of(database, "user-10") == rows_of(database, "USER-1") == (3, 2)
 
 
+def test_receipt_matches_our_copy(database):
+    fill(database, "user-1")
+    # Ask the database for the time. Its clock can differ a little from the computer's.
+    [before] = database.execute("SELECT now()").fetchone()
+    receipt = erase().json()
+    [after] = database.execute("SELECT now()").fetchone()
+    assert set(receipt) == {"receipt_id", "erased_at", "erased"}
+    assert before <= datetime.fromisoformat(receipt["erased_at"]) <= after
+    [copy] = database.execute("SELECT id, erased_at, consents, calls FROM receipts").fetchall()
+    assert str(copy[0]) == receipt["receipt_id"]
+    assert copy[1] == datetime.fromisoformat(receipt["erased_at"])
+    assert copy[2:] == (3, 2)
+
+
+def test_every_erasure_gets_its_own_receipt(database):
+    assert erase().json()["receipt_id"] != erase().json()["receipt_id"]
+
+
 def test_erasing_again_is_fine(database):
     # The app may not have received our first answer, so it must be able to repeat it.
     fill(database, "user-1")
@@ -106,6 +125,17 @@ def test_erasure_happens_completely_or_not_at_all(database):
             main.erase_user(connection, "user-1")
     finally:
         database.execute("ALTER TABLE calls_away RENAME TO calls")
+    assert rows_of(database, "user-1") == (3, 2)
+
+
+def test_nothing_is_erased_without_a_receipt(database):
+    fill(database, "user-1")
+    database.execute("ALTER TABLE receipts RENAME TO receipts_away")
+    try:
+        with pytest.raises(psycopg.Error), main.pool.connection() as connection:
+            main.erase_user(connection, "user-1")
+    finally:
+        database.execute("ALTER TABLE receipts_away RENAME TO receipts")
     assert rows_of(database, "user-1") == (3, 2)
 
 

@@ -188,10 +188,11 @@ def withdraw(user_id: UserId, purpose: Purpose):
 
 @app.delete("/users", dependencies=[Depends(check_api_key)])
 def erase(user_id: UserId):
-    """Removes everything we store about this user."""
+    """Removes everything we store about this user, and returns a receipt."""
+    # The receipt leaves this function after "with", so only once the deletion is final.
     with pool.connection() as connection:
-        erased = erase_user(connection, user_id)
-    return {"erased": erased}
+        receipt = erase_user(connection, user_id)
+    return receipt
 
 
 NO_CONSENT = "This user has not agreed to this purpose"
