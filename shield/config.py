@@ -24,11 +24,17 @@ class Settings(BaseSettings):
     llm_base_url: HttpUrl
     llm_api_key: SecretStr = Field(min_length=1)
     llm_model: str = Field(min_length=1)
+    # The longest reply we ask for, in tokens (pieces of words). None means no limit.
+    llm_max_tokens: int | None = Field(default=None, ge=1)
 
     # Our Postgres database. compose.yaml starts it, and sets the same password and port.
     postgres_password: SecretStr = Field(min_length=16)
     postgres_host: str = "127.0.0.1"
     postgres_port: int = 5435
+    postgres_user: str = "shield"
+    postgres_database: str = "shield"
+    # Must be true if the database is reached over the internet.
+    postgres_encrypted: bool = False
 
     @field_validator("llm_base_url")
     @classmethod

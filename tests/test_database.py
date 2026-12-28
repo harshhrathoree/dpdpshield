@@ -47,3 +47,19 @@ def test_dead_connection_is_replaced(pool):
 
 def test_password_is_not_shown_when_the_pool_is_printed(pool):
     assert "fake-password-for-tests" not in repr(pool)
+
+
+def test_user_and_database_can_be_chosen(monkeypatch):
+    monkeypatch.setenv("POSTGRES_USER", "someone")
+    monkeypatch.setenv("POSTGRES_DATABASE", "somewhere")
+    kwargs = make_pool(Settings(_env_file=None)).kwargs
+    assert (kwargs["user"], kwargs["dbname"]) == ("someone", "somewhere")
+
+
+def test_encryption_is_never_skipped(monkeypatch, running_app):
+    # The test database can't encrypt. We must refuse it, not continue without encryption.
+    monkeypatch.setenv("POSTGRES_ENCRYPTED", "true")
+    kwargs = make_pool(Settings(_env_file=None)).kwargs
+    assert kwargs["sslmode"] == "verify-full"
+    with pytest.raises(psycopg.OperationalError, match="SSL"):
+        psycopg.connect(**kwargs)

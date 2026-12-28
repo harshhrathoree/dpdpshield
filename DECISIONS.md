@@ -327,3 +327,11 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 - **Why:** the workflow runs programs written by others. We name one exact version of each action, and the fingerprint of uv, so nobody can swap them later.
 - **Cost:** we must update these numbers by hand.
 - **Rejected:** switching the fingerprint check off when it stopped our first run. The check did its job: it didn't know this uv version yet.
+
+## 77. Vercel and Neon for the public demo (2026-12-28, planning)
+- **Why:** both are free. Vercel runs FastAPI and doesn't need a minute to wake up, as Render's free server does. Neon's free database has no expiry date that we found, while Render's is deleted after 30 days.
+- **Cost:** Vercel's free plan is for personal, non-commercial use only. Vercel may run several copies of the app at once, so counters must live in the database and not in memory.
+
+## 78. Check who the database is, not only encrypt (2026-12-28, subtask 7.1)
+- **Why:** over the internet, encryption alone doesn't help if the other side is an impostor. `verify-full` also checks the server's certificate and its name.
+- **How:** we tested it against Neon's public address with made-up login details. With the database library's own certificate path, even the real server was refused. With the computer's path, the real server was accepted, and a wrong server name was refused.

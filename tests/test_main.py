@@ -69,6 +69,14 @@ def chat(*messages):
     return client.post("/v1/chat/completions", json=body)
 
 
+def test_reply_length_limit_reaches_the_llm(llm, monkeypatch):
+    chat(("user", "hello"))
+    monkeypatch.setattr(main.settings, "llm_max_tokens", 300)
+    chat(("user", "hello"))
+    assert "max_completion_tokens" not in llm.received[0]
+    assert llm.received[1]["max_completion_tokens"] == 300
+
+
 def test_health_says_ok_even_without_a_key():
     response = stranger.get("/health")
     assert response.status_code == 200

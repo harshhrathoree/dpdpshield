@@ -877,3 +877,15 @@ curl localhost:8000/ready
 - **Not tested:** we didn't push a broken test to see the red cross.
 
 To see the runs: https://github.com/harshhrathoree/dpdpshield/actions
+
+## 7.1 Settings for a hosted database (2026-12-28): PASSED
+
+**Why:** the demo's database is somewhere else on the internet, so the connection must be encrypted.
+
+```bash
+uv run pytest tests/test_database.py tests/test_llm_client.py tests/test_main.py -v
+```
+
+- **Result:** 532 tests passed in the whole project.
+- **No silent fallback:** if encryption is switched on and the database can't encrypt, the app refuses to connect.
+- **Nothing changes** for people who use Docker: all new settings are optional.
