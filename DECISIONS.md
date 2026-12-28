@@ -194,3 +194,11 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 
 ## 47. Mask every message, not only the user's (2026-12-28, subtask 3.2)
 - **Why:** apps often put customer details into the system message, and older replies contain restored values.
+
+## 48. One shared key, sent as `Authorization: Bearer` (2026-12-28, subtask 3.3)
+- **Why:** OpenAI's library already sends its key this way, so an app only has to put our key into its `api_key` setting.
+- **Cost:** every app shares the same key, so we can't tell apps apart. If the key leaks, all of them need a new one.
+
+## 49. Only `/health` and the API docs pages work without a key (2026-12-28, subtask 3.3)
+- `/health` says only "ok". The pages at `/docs` describe the addresses, which are public on GitHub anyway.
+- A test tries every address of the app without a key, so a new one can't be left open by mistake.

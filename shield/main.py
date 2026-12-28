@@ -1,10 +1,12 @@
 """The web app. Start it with: uv run uvicorn shield.main:app --reload"""
 
+import secrets
 import time
 import uuid
-from typing import Literal
+from typing import Annotated, Literal
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
 from shield.config import Settings
@@ -18,6 +20,21 @@ settings = Settings()
 app = FastAPI(title="DPDP Shield")
 
 llm = make_client(settings)
+
+
+# Reads the key from the header "Authorization: Bearer <key>", which is how OpenAI's
+# library sends it. Without that header, HTTPBearer itself answers 401.
+bearer = HTTPBearer()
+
+
+def check_api_key(sent: Annotated[HTTPAuthorizationCredentials, Depends(bearer)]):
+    """Stops the request with 401 unless it carries our SHIELD_API_KEY."""
+    real_key = settings.shield_api_key.get_secret_value()
+    # "==" stops at the first wrong letter, so its speed gives away how much was right.
+    # compare_digest takes the same time wherever the mistake is. It needs bytes,
+    # because it can't compare text with letters such as é.
+    if not secrets.compare_digest(sent.credentials.encode(), real_key.encode()):
+        raise HTTPException(401, "Wrong API key", headers={"WWW-Authenticate": "Bearer"})
 
 
 class Message(BaseModel):
@@ -37,7 +54,7 @@ def health():
     return {"status": "ok"}
 
 
-@app.post("/v1/chat/completions")
+@app.post("/v1/chat/completions", dependencies=[Depends(check_api_key)])
 def chat_completions(request: ChatRequest):
     """Masks the messages, asks the LLM, and puts the real values back in its reply."""
     # "values" holds real PII. It lives only in this function, so it is gone when the

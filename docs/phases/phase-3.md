@@ -6,7 +6,7 @@
 
 - [x] 3.1 LLM client
 - [x] 3.2 `POST /v1/chat/completions`
-- [ ] 3.3 API key check
+- [x] 3.3 API key check
 - [ ] 3.4 Refuse anything we can't mask safely
 - [ ] 3.5 Clear errors, with no PII in server logs
 - [ ] 3.6 One real LLM call
@@ -85,13 +85,37 @@
 - `["choices"][0]["message"]["content"]` is where OpenAI's format puts the text.
 - `finish_reason` says why the LLM stopped: `"stop"` means it was finished, and `"length"` means the reply was cut off. `.get` gives `None` if the LLM didn't send one.
 
-## `shield/main.py` (3.2)
+## `shield/main.py` (3.2 and 3.3)
 
 **What it does:** connects all the parts. One request goes through these steps:
 
 ```
-app  -->  check the form  -->  mask()  -->  ask_llm()  -->  restore()  -->  app
+app  -->  check the key  -->  check the form  -->  mask()  -->  ask_llm()  -->  restore()  -->  app
 ```
+
+### The API key (3.3)
+
+```python
+bearer = HTTPBearer()
+
+
+def check_api_key(sent: Annotated[HTTPAuthorizationCredentials, Depends(bearer)]):
+    real_key = settings.shield_api_key.get_secret_value()
+    if not secrets.compare_digest(sent.credentials.encode(), real_key.encode()):
+        raise HTTPException(401, "Wrong API key", headers={"WWW-Authenticate": "Bearer"})
+```
+
+- An app sends the key in a header: `Authorization: Bearer <key>`. A header is extra information that travels with a request.
+- `HTTPBearer` reads that header. If it is missing, it answers 401 itself.
+- `Depends` tells FastAPI to run something first and hand us the result. FastAPI calls this a dependency.
+- `secrets.compare_digest` takes the same time wherever the mistake is. With `==`, a wrong first letter is noticed a tiny bit sooner than a wrong last letter, and an attacker could measure that. This is called a timing attack.
+- `.encode()` turns text into bytes, because `compare_digest` crashes on text with letters such as é.
+
+```python
+@app.post("/v1/chat/completions", dependencies=[Depends(check_api_key)])
+```
+
+This line protects the address. If `check_api_key` raises an error, `chat_completions` never runs.
 
 ### The form of a request
 
@@ -135,6 +159,9 @@ The answer has the same form as OpenAI's own, so an existing app only needs to c
 - **Timeout:** how long we wait before giving up.
 - **Status code:** the number a server answers with. 200 means OK, 401 a wrong key, 429 too many requests, and 500 a problem on their side.
 - **Mock (pretend LLM):** a stand-in used in tests, so that no real request is sent.
+- **401:** the status code for "I don't know you": the key is missing or wrong.
+- **Dependency:** something FastAPI runs before our function, such as the key check.
+- **Timing attack:** learning a secret by measuring how long a check takes.
 - **Endpoint:** one address of a server, such as `POST /v1/chat/completions`.
 - **Fixture:** a function that prepares something for a test, such as the pretend LLM.
 - **End-to-end test:** a test of the whole path, from the app to the LLM and back.

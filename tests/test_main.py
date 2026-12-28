@@ -4,13 +4,17 @@ import json
 
 import httpx2
 import pytest
+from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
 from eval.fill_values import load_messages
 from shield import main
 from shield.llm_client import make_client
 
-client = TestClient(main.app)
+KEY = "fake-key-for-tests-only-0123456789"  # the same as in conftest.py
+
+client = TestClient(main.app, headers={"Authorization": f"Bearer {KEY}"})
+stranger = TestClient(main.app)  # sends no key
 
 
 class PretendLLM:
@@ -41,10 +45,52 @@ def chat(*messages):
     return client.post("/v1/chat/completions", json=body)
 
 
-def test_health_says_ok():
-    response = client.get("/health")
+def test_health_says_ok_even_without_a_key():
+    response = stranger.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+@pytest.mark.parametrize(
+    "header",
+    [
+        None,
+        "",
+        "Bearer",
+        "Bearer ",
+        KEY,  # without the word Bearer
+        f"Basic {KEY}",
+        "Bearer wrong",
+        f"Bearer {KEY[:-1]}",
+        f"Bearer {KEY}0",
+        f"Bearer {KEY.upper()}",
+        "Bearer é".encode(),
+    ],
+)
+def test_missing_or_wrong_key_is_refused(llm, monkeypatch, header):
+    # If the key is wrong, we don't even look at the messages.
+    monkeypatch.setattr(main, "mask", lambda texts: pytest.fail("mask was called"))
+    headers = {} if header is None else {"Authorization": header}
+    body = {"messages": [{"role": "user", "content": "mera pan ABCPK1234F hai"}]}
+    response = stranger.post("/v1/chat/completions", json=body, headers=headers)
+    assert response.status_code == 401
+    assert response.headers["WWW-Authenticate"] == "Bearer"
+    assert KEY not in response.text
+    assert llm.received == []
+
+
+def test_wrong_key_is_noticed_before_a_wrong_form():
+    assert stranger.post("/v1/chat/completions", json={}).status_code == 401
+
+
+def test_every_address_except_health_needs_a_key():
+    # This also covers addresses we add later, in case someone forgets the check.
+    routes = [route for route in main.app.routes if isinstance(route, APIRoute)]
+    protected = [route for route in routes if route.path != "/health"]
+    assert protected
+    for route in protected:
+        for method in route.methods:
+            assert stranger.request(method, route.path).status_code == 401, route.path
 
 
 def test_llm_gets_labels_and_the_user_gets_real_values(llm):

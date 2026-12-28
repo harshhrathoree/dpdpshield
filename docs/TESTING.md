@@ -403,3 +403,18 @@ uv run pytest tests/test_main.py -v
 - **200 requests, 50 at a time, each with a different PAN:** all 200 got their own PAN back.
 - **Do the tests catch mistakes?** We broke the code in 11 ways. 10 were caught. The last one showed that a piece of our code did nothing, so we removed it.
 - **Not safe to put online yet:** the server doesn't check the API key (3.3), silently ignores fields it doesn't know (3.4), and answers an LLM failure with a plain "Internal Server Error" (3.5).
+
+## 3.3 API key check (2026-12-28): PASSED
+
+**Why:** without it, anyone who finds the server could use it, and we would pay for their LLM calls.
+
+```bash
+uv run pytest tests/test_main.py -v
+```
+
+- **Result:** 402 tests passed in the whole project.
+- **Wrong keys:** 11 kinds were refused with 401, such as a missing header, one letter too few, one too many, and a key with the letter é. Neither the masking nor the LLM was called.
+- **With a real server and OpenAI's own library:** the right key worked, a wrong key gave 401, and the pretend LLM was called only once. The key was not in the server log.
+- **Do the tests catch mistakes?** We broke the code in 12 ways in a temporary copy. All 12 were caught.
+- **Good to know:** a request that is not valid JSON gets 422 even without a key, because FastAPI reads the text first. The answer reveals nothing, and the LLM is not called.
+- **Not covered:** nothing limits how many keys someone may try. A random key of 43 characters can't be guessed in practice.
