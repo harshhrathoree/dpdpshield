@@ -43,9 +43,11 @@ class PretendLLM:
         self.reply = "ok"
         self.finish_reason = "stop"
         self.status = 200
+        self.before_answering = lambda: None
 
     def answer(self, request):
         self.received.append(json.loads(request.content))
+        self.before_answering()
         if self.status != 200:
             # Some providers quote the message in their error reply.
             return httpx2.Response(self.status, content=request.content)
@@ -179,6 +181,62 @@ def test_llm_is_not_called_when_the_database_fails(llm, monkeypatch, server_log)
     assert response.json() == {"detail": "The database is not available"}
     assert llm.received == []
     assert "user-1" not in server_log.text
+
+
+def logged_calls(database):
+    return database.execute(
+        "SELECT user_id, purpose, status, pii_counts FROM calls ORDER BY id"
+    ).fetchall()
+
+
+def test_every_call_is_recorded(llm, database):
+    chat(("user", "pan ABCPK1234F, phone 98765 43210"), ("user", "ABCPK1234F aur 91234 56789"))
+    chat(("user", "hello"))
+    assert logged_calls(database) == [
+        ("user-1", "loan_support", "answered", {"PAN": 1, "PHONE": 2}),
+        ("user-1", "loan_support", "answered", {}),
+    ]
+
+
+def test_refused_call_is_recorded(llm, database):
+    body = {"messages": [{"role": "user", "content": "pan ABCPK1234F"}]}
+    client.post("/v1/chat/completions", json=body, headers={"X-Purpose": "marketing"})
+    assert logged_calls(database) == [("user-1", "marketing", "no_consent", {})]
+
+
+def test_failed_call_is_recorded(llm, database):
+    chat(("user", "hello"))
+    llm.status = 500
+    assert chat(("user", "pan ABCPK1234F")).status_code == 502
+    assert logged_calls(database) == [
+        ("user-1", "loan_support", "answered", {}),
+        ("user-1", "loan_support", "llm_failed", {"PAN": 1}),
+    ]
+
+
+def test_call_is_recorded_before_the_llm_is_called(llm, database):
+    llm.before_answering = lambda: seen.extend(logged_calls(database))
+    seen = []
+    chat(("user", "pan ABCPK1234F"))
+    assert seen == [("user-1", "loan_support", "started", {"PAN": 1})]
+
+
+def test_llm_is_not_called_when_the_call_cannot_be_recorded(llm, monkeypatch):
+    def broken_log(*anything):
+        raise psycopg.OperationalError("the disk is full")
+
+    monkeypatch.setattr(main, "log_call", broken_log)
+    assert chat(("user", "hello")).status_code == 503
+    assert llm.received == []
+
+
+def test_user_gets_the_reply_even_if_the_end_cannot_be_noted(llm, database, monkeypatch):
+    def broken_finish(*anything):
+        raise psycopg.OperationalError("the disk is full")
+
+    monkeypatch.setattr(main, "finish_call", broken_finish)
+    assert chat(("user", "hello")).status_code == 200
+    assert logged_calls(database) == [("user-1", "loan_support", "started", {})]
 
 
 def test_every_message_is_masked_and_keeps_its_place(llm):

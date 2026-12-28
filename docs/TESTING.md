@@ -591,3 +591,24 @@ With the real server, OpenAI's own library and a pretend LLM:
 
 - **The server log** had no PII and no user ID.
 - **Do the tests catch mistakes?** We broke the code in 7 ways. All were caught.
+
+## 4.5 Log every call and its purpose (2026-12-28): PASSED
+
+**Why:** when a user asks "who used my data, and why?", there must be an answer.
+
+```bash
+uv run pytest tests/test_main.py -v
+```
+
+To see the log of your own database:
+
+```bash
+docker compose exec postgres psql -U shield -c "SELECT * FROM calls ORDER BY id DESC LIMIT 10"
+```
+
+- **Result:** 511 tests passed in the whole project.
+- **Every request with the right form is recorded,** also a refused one (`no_consent`) and a failed one (`llm_failed`).
+- **The row exists before the LLM is called.** The pretend LLM looked into the database and found it there.
+- **A crash during a call:** we killed the server while the LLM was answering. The row stayed as `started`.
+- **200 requests, 50 at a time:** all got their own PAN back, in 0.8 seconds, with a pretend LLM that takes 0.05 seconds.
+- **Do the tests catch mistakes?** We broke the code in 13 ways. One went unnoticed at first, so we made a test stricter. Now all are caught.

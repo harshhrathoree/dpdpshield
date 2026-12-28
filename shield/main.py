@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
+from shield.call_log import finish_call, log_call
 from shield.config import Settings
 from shield.consent import give_consent, has_consent, withdraw_consent
 from shield.database import create_tables, make_pool
@@ -184,12 +185,25 @@ def withdraw(user_id: UserId, purpose: Purpose):
     return {"purpose": purpose, "consent": False}
 
 
+def note_end(call_id, status):
+    """Notes how a call ended. The LLM has already answered, so a problem here is only
+    logged. The user still gets the reply, and the row stays "started"."""
+    try:
+        with pool.connection() as connection:
+            finish_call(connection, call_id, status)
+    except psycopg.OperationalError as error:
+        log.error("Could not note the end of a call: %s", type(error).__name__)
+
+
 @app.post("/v1/chat/completions", dependencies=[Depends(check_api_key)])
 def chat_completions(request: ChatRequest, user_id: UserId, purpose: Purpose):
     """Checks consent, masks the messages, asks the LLM, and puts the real values back."""
     # If the database fails here, the error stops us before the LLM is called.
     with pool.connection() as connection:
         allowed = has_consent(connection, user_id, purpose)
+        if not allowed:
+            log_call(connection, user_id, purpose, "no_consent")
+    # Not inside "with": an error in there would undo the row we just saved.
     if not allowed:
         raise HTTPException(403, "This user has not agreed to this purpose")
 
@@ -201,7 +215,16 @@ def chat_completions(request: ChatRequest, user_id: UserId, purpose: Purpose):
         for message, text in zip(request.messages, masked_texts, strict=True)
     ]
 
-    text, finish_reason = ask_llm(llm, settings.llm_model, masked_messages)
+    # Saved before the call. If saving fails, nothing is sent, so no call goes unrecorded.
+    with pool.connection() as connection:
+        call_id = log_call(connection, user_id, purpose, "started", values)
+
+    try:
+        text, finish_reason = ask_llm(llm, settings.llm_model, masked_messages)
+    except LLMError:
+        note_end(call_id, "llm_failed")
+        raise
+    note_end(call_id, "answered")
 
     # The same form as OpenAI's own answer, so existing apps can read it.
     return {

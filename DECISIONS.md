@@ -269,3 +269,12 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 65. Keep withdrawn consent (2026-12-28, subtask 4.3)
 - **Why:** the project should be able to answer "who allowed this, and when?", also after the user changed their mind.
 - Erasing a user completely comes in Phase 5.
+
+## 66. Save the record before calling the LLM (2026-12-28, subtask 4.5)
+- **Why:** if saving fails, nothing is sent. So there can't be a call without a record.
+- If the app crashes during a call, the row stays "started". That means: it was probably sent, and we don't know how it ended.
+- If only the end can't be noted, the user still gets the reply. The call is already on record.
+
+## 67. Count PII, don't describe it (2026-12-28, subtask 4.5)
+- **Why:** `{"PAN": 1}` shows what kind of data was involved, and tells nobody whose PAN it was. We don't save the length of the message, or a fingerprint of it, either.
+- It counts different values, so the same PAN written twice counts once.
