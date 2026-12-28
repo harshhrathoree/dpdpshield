@@ -18,11 +18,7 @@ client = TestClient(main.app, headers={"Authorization": f"Bearer {KEY}"})
 stranger = TestClient(main.app)  # sends no key
 
 
-@pytest.fixture(autouse=True, scope="module")
-def running_app():
-    """Starts the app before the first test in this file, and stops it after the last."""
-    with client:
-        yield
+pytestmark = pytest.mark.usefixtures("running_app")
 
 
 class PretendLLM:

@@ -256,3 +256,16 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 ## 62. No database, no start (2026-12-28, subtask 4.2)
 - **Why:** without the database we can't check consent, so the app could only refuse everything.
 - If the database goes away later, the app answers 503 and recovers by itself.
+
+## 63. User and purpose travel in headers (2026-12-28, subtask 4.3)
+- **Why:** web servers log addresses, so a user ID doesn't belong in one. And OpenAI's library can add headers to a chat request, but its fixed form has no place for our own fields.
+
+## 64. Refuse a user ID that is personal data (2026-12-28, subtask 4.3)
+- **Why:** we save the ID. If an app used the phone number as the ID, we would be storing PII.
+- **How:** letters, digits, `-` and `_` only, and no ID that is mostly a phone number, PAN or Aadhaar.
+- **Cost:** IDs made only of 10 or 12 digits are a problem, because they can't be told apart from a phone number or an Aadhaar. In a test, 45% of random 10-digit IDs and 9% of random 12-digit IDs were refused. Such an app needs a letter-rich or random ID.
+- **Rejected:** refusing every ID in which our detector finds something. That refused up to 7% of short random IDs.
+
+## 65. Keep withdrawn consent (2026-12-28, subtask 4.3)
+- **Why:** the project should be able to answer "who allowed this, and when?", also after the user changed their mind.
+- Erasing a user completely comes in Phase 5.

@@ -6,7 +6,7 @@
 
 - [x] 4.1 Postgres with Docker Compose
 - [x] 4.2 Tables, connection pool, `GET /ready`
-- [ ] 4.3 Give and withdraw consent
+- [x] 4.3 Give and withdraw consent
 - [ ] 4.4 Block calls without consent
 - [ ] 4.5 Log every call and its purpose
 - [ ] 4.6 Prove no PII is stored

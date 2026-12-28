@@ -543,3 +543,26 @@ With the real server, we stopped and started Postgres:
 | Postgres is back | 200 | 200, without restarting the app |
 
 - **Starting with a wrong password:** the app stops after about 6 seconds. The log says "password authentication failed", without the password.
+
+## 4.3 Give and withdraw consent (2026-12-28): PASSED
+
+**Why:** everything that follows depends on knowing who agreed to what.
+
+```bash
+uv run pytest tests/test_consent.py -v
+```
+
+- **Result:** 498 tests passed in the whole project.
+- **Consent counts only** for the same user and the same purpose. Giving it twice, or 40 times at the same moment, saves one row.
+- **History:** withdrawing keeps the row and adds the time. Agreeing again makes a new row.
+- **Do the tests catch mistakes?** We broke the code in 15 ways. Three went unnoticed at first, so we added exact examples. Now all are caught.
+
+**Which user IDs are refused?** We measured 40,000 random IDs of each kind:
+
+| Kind of ID | Refused because it looks like PII |
+|---|---|
+| UUID, with or without dashes | None. IDs of 32 or more characters skip the check |
+| Letters and digits, 8 to 21 characters | 0 to 19, so at most 0.05% |
+| Only digits, 6, 8 or 19 of them | None |
+| Only digits, 10 of them | 17,832 (45%) |
+| Only digits, 12 of them | 3,753 (9%) |

@@ -9,14 +9,16 @@ from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
 import psycopg
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from shield.config import Settings
+from shield.consent import give_consent, withdraw_consent
 from shield.database import create_tables, make_pool
+from shield.detectors import find_pii
 from shield.llm_client import LLMError, ask_llm, make_client
 from shield.masking import mask, restore
 
@@ -110,6 +112,28 @@ def check_api_key(sent: Annotated[HTTPAuthorizationCredentials, Depends(bearer)]
         raise HTTPException(401, "Wrong API key", headers={"WWW-Authenticate": "Bearer"})
 
 
+def refuse_pii(user_id):
+    """Stops an app from using a phone number, PAN or Aadhaar as the user ID.
+
+    We save the ID, so it must not be personal data itself. A random ID can contain
+    something that looks like PII by chance, so we only refuse if it is more than half.
+    UUIDs, a common kind of random ID, have at least 32 characters and are always fine.
+    """
+    for match in find_pii(user_id) if len(user_id) < 32 else []:
+        length = match["end"] - match["start"]
+        if match["type"] in ("PHONE", "PAN", "AADHAAR") and length > len(user_id) / 2:
+            raise ValueError("The user ID looks like personal data. Use a random ID instead")
+    return user_id
+
+
+# The two headers that say who the request is about, and why. An email doesn't fit the
+# pattern of the ID. A purpose has no digits, so nobody can put a number there.
+UserId = Annotated[
+    str, Header(alias="X-User-Id", pattern="^[A-Za-z0-9_-]{1,64}$"), AfterValidator(refuse_pii)
+]
+Purpose = Annotated[str, Header(alias="X-Purpose", pattern="^[a-z_]{1,50}$")]
+
+
 class Message(BaseModel):
     # An unknown field could hold PII, or ask for something we don't do, so we refuse it.
     model_config = ConfigDict(extra="forbid")
@@ -142,6 +166,22 @@ def ready():
     with pool.connection() as connection:
         connection.execute("SELECT 1")
     return {"status": "ready"}
+
+
+@app.post("/consents", dependencies=[Depends(check_api_key)])
+def give(user_id: UserId, purpose: Purpose):
+    """The app tells us that this user agreed to this purpose."""
+    with pool.connection() as connection:
+        give_consent(connection, user_id, purpose)
+    return {"purpose": purpose, "consent": True}
+
+
+@app.delete("/consents", dependencies=[Depends(check_api_key)])
+def withdraw(user_id: UserId, purpose: Purpose):
+    """The app tells us that this user no longer agrees to this purpose."""
+    with pool.connection() as connection:
+        withdraw_consent(connection, user_id, purpose)
+    return {"purpose": purpose, "consent": False}
 
 
 @app.post("/v1/chat/completions", dependencies=[Depends(check_api_key)])
