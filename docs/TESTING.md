@@ -478,3 +478,33 @@ uv run pytest tests/test_main.py -v
 - The name of an unknown field is repeated to the app that sent it, because the app needs to know which one to remove. It isn't logged.
 - Broken text, such as half an emoji, gives 500 instead of 422. Nothing is sent to the LLM.
 - We switch off the request log of Uvicorn, our web server. Another server or proxy in front of this one may keep its own log with full addresses.
+
+## 3.6 One real LLM call (2026-12-28): PASSED
+
+**Why:** a pretend LLM does what we tell it to. Only a real one shows whether labels survive.
+
+Start the server in one terminal:
+
+```bash
+uv run uvicorn shield.main:app
+```
+
+Send a made-up message from another one. This is a real call to the LLM in your `.env`:
+
+```bash
+curl -s localhost:8000/v1/chat/completions \
+  -H "Authorization: Bearer $(grep '^SHIELD_API_KEY=' .env | cut -d= -f2-)" \
+  -H "Content-Type: application/json" \
+  -d '{"messages": [{"role": "user", "content": "Mera account 12345678901 hai. Bank ko 2 line ka complaint likh do ki paise nahi aaye, account number ke saath."}]}'
+```
+
+We sent 8 made-up messages to Groq (`openai/gpt-oss-120b`) through the real server and OpenAI's library, and recorded what was sent.
+
+- **Real values sent to Groq:** none, in all 8 messages.
+- **Labels in the replies:** 6 replies used them, and the user got every real value back.
+- **PII in the server log:** none.
+- **A wrong Groq key:** the app gets 502, "The LLM answered with status 401".
+
+**What surprised us:** the model refused 2 of the 8 messages. Both only asked it to repeat a PAN or an Aadhaar. With a system message saying that words such as `[PAN_1]` are placeholders, it answered both. Realistic tasks, such as writing a letter to the bank, worked without that note. We tried each message only once, so this is a hint and not a measurement.
+
+**Not measured yet:** how often a real LLM copies a label wrongly. 8 messages are too few to say.

@@ -226,3 +226,9 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 
 ## 55. When the LLM fails, answer 502 with the reason (2026-12-28, subtask 3.5)
 - **Why:** the app can tell "the LLM is busy" from "DPDP Shield is broken" (500). Our reasons never contain the LLM's words (decision 44).
+
+## 56. Groq with `openai/gpt-oss-120b` for the first real calls (2026-12-28, subtask 3.6)
+- **Why:** the owner has a Groq key, and Groq accepts OpenAI's message format. This is the larger of its two current production models, and its "thinking" comes in a separate field, not inside the reply.
+- **Rejected:** Groq's Llama models. Its deprecations page gives them a shutdown date in August 2026.
+- **Good to know:** Groq's docs say it doesn't keep inputs by default, but may log them for up to 30 days to investigate errors or abuse. "Zero Data Retention" in its Data Controls settings is offered to all customers. Its servers for stored data are in the United States.
+- This is only a setting in `.env`. Another provider needs no code change.

@@ -9,7 +9,7 @@
 - [x] 3.3 API key check
 - [x] 3.4 Refuse anything we can't mask safely
 - [x] 3.5 Clear errors, with no PII in server logs
-- [ ] 3.6 One real LLM call
+- [x] 3.6 One real LLM call
 
 ## Settings (3.1)
 
@@ -231,6 +231,24 @@ def plain(text):
 - `translate` swaps single characters, using a table. Ours turns odd spaces and dashes into plain ones.
 - One character always becomes one character, so every position stays the same.
 - We only use the plain text for searching. The value itself comes from the original text, so restoring gives it back exactly.
+
+## The first real call (3.6)
+
+No code changed. We only put a real address, key and model name into `.env`:
+
+| Setting | Value |
+|---|---|
+| `LLM_BASE_URL` | `https://api.groq.com/openai/v1` |
+| `LLM_MODEL` | `openai/gpt-oss-120b` |
+
+This is what one message looked like on its way:
+
+```
+user wrote:     mera account 12345678901 hai, IFSC SBIN0123456
+Groq received:  mera account [ACCOUNT_1] hai, IFSC [IFSC_1]
+Groq replied:   Mere account **[ACCOUNT_1]** (IFSC **[IFSC_1]**) mein ...
+user saw:       Mere account **12345678901** (IFSC **SBIN0123456**) mein ...
+```
 
 ## New terms
 
