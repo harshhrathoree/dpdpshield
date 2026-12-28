@@ -302,3 +302,28 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 - **Why:** a list of erased users would mean that they aren't gone. We save a random number, the time, and how many rows were deleted.
 - **Cost:** only the app can link a receipt to a user. If it loses the receipt, we can't help.
 - **Rejected:** saving a fingerprint (hash) of the user ID. Anyone who has the ID could make the same fingerprint, and so find the user again.
+
+## 72. The rules of the exam, written before running it (2026-12-28, subtask 6.1)
+- **The detector** is the one in commit `d942615`. After the exam, we don't change the detector or the scoring for this release, whatever the result.
+- **The target:** 97% recall on Aadhaar, PAN and UPI. It counts as reached only if all three reach it in both groups: Hinglish and Hindi, and English.
+- **We publish** every table and every mistake.
+- **Why now:** choosing the rules after seeing the score would let us pick the ones that look best.
+
+## 73. Publish the weak account score, and don't fix it now (2026-12-28, subtask 6.2)
+- **Why:** if we changed the detector to pass these messages, the exam would measure only how well we copied its answers.
+- **Cost:** this version leaks about 1 in 5 bank account numbers of the exam. The README says so at the top of its limits.
+- **Later:** a new version may use these messages for practice, but then someone has to write a new exam, best of all a person and not the AI.
+
+## 74. The image contains only what it needs (2026-12-28, subtask 6.3)
+- **How:** `.dockerignore` keeps everything out except the code and the list of libraries. The app runs as a normal user, not as root.
+- **Why:** an image is easy to share, so a key inside it would leak. `.env` is read when the container starts and is never copied into the image.
+- **Rejected:** the usual list of files to leave out. If someone adds a new secret file, it is easy to forget to add it to such a list.
+
+## 75. Docker for users, uv for developers (2026-12-28, subtask 6.3)
+- **Why:** with Docker, one command starts everything. While writing code, `uv run uvicorn ... --reload` is quicker, because it restarts after every change.
+- Both use port 8000, so only one can run at a time.
+
+## 76. Pin what GitHub runs (2026-12-28, subtask 6.4)
+- **Why:** the workflow runs programs written by others. We name one exact version of each action, and the fingerprint of uv, so nobody can swap them later.
+- **Cost:** we must update these numbers by hand.
+- **Rejected:** switching the fingerprint check off when it stopped our first run. The check did its job: it didn't know this uv version yet.

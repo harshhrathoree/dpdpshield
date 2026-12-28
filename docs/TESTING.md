@@ -514,7 +514,7 @@ We sent 8 made-up messages to Groq (`openai/gpt-oss-120b`) through the real serv
 **Why:** consent and the call log must still be there after a restart.
 
 ```bash
-docker compose up -d --wait                  # the real database
+docker compose up -d --wait postgres         # the real database
 docker compose up -d --wait postgres-test    # the one for tests
 docker compose ps
 ```
@@ -707,3 +707,173 @@ uv run pytest tests/test_no_pii_stored.py -v
 - The first 0 only means that Postgres hadn't written the tables to disk yet.
 - An SQL dump, Postgres's own log and our server log didn't contain the ID at any point we checked, which was right after erasing.
 - Someone who can read the raw files could find the ID until Postgres overwrites it. The commands to clean the tables are in the Phase 5 guide.
+
+## 6.1 The exam (2026-12-28): target reached, but bank accounts are weak
+
+**Why:** the practice score of 100% proves little, because we built the detector on those messages. These 360 are new to it.
+
+```bash
+uv run python -m eval.score eval/messages_test.jsonl
+```
+
+- **Run once,** with the detector of commit `d942615`, unchanged. The rules were committed first (decision 72).
+- **Hidden:** no letter or digit of the value stays visible, even if the label is wrong. This is what protects the user.
+- **Recall:** found in exactly the right place, with the right label.
+- **Precision:** of everything we masked, how much was right.
+
+**Hinglish and Hindi: 300 messages**
+
+| Type | Values | Hidden | Recall | Precision |
+|---|---|---|---|---|
+| AADHAAR | 50 | 100.0% | 98.0% | 98.0% |
+| PAN | 52 | 100.0% | 98.1% | 98.1% |
+| PHONE | 54 | 100.0% | 100.0% | 96.4% |
+| UPI | 51 | 100.0% | 100.0% | 100.0% |
+| ACCOUNT | 52 | 80.8% | 78.8% | 97.6% |
+| IFSC | 52 | 100.0% | 100.0% | 98.1% |
+
+**English: 60 messages**
+
+| Type | Values | Hidden | Recall | Precision |
+|---|---|---|---|---|
+| AADHAAR | 11 | 100.0% | 100.0% | 100.0% |
+| PAN | 11 | 100.0% | 100.0% | 100.0% |
+| PHONE | 11 | 100.0% | 100.0% | 91.7% |
+| UPI | 10 | 100.0% | 100.0% | 100.0% |
+| ACCOUNT | 11 | 72.7% | 72.7% | 100.0% |
+| IFSC | 10 | 100.0% | 100.0% | 100.0% |
+
+**Target: 97% recall on Aadhaar, PAN and UPI, in both groups. Reached.** The lowest of the six numbers is 98.0%.
+
+**Bank accounts:** 13 of 63 leaked, in both groups together. We had no target for them, but this is a real weakness.
+
+**By language and by author**
+
+**Only Hinglish: 265 messages**
+
+| Type | Values | Hidden | Recall | Precision |
+|---|---|---|---|---|
+| AADHAAR | 44 | 100.0% | 97.7% | 97.7% |
+| PAN | 45 | 100.0% | 97.8% | 97.8% |
+| PHONE | 47 | 100.0% | 100.0% | 95.9% |
+| UPI | 45 | 100.0% | 100.0% | 100.0% |
+| ACCOUNT | 47 | 78.7% | 76.6% | 97.3% |
+| IFSC | 46 | 100.0% | 100.0% | 97.9% |
+
+**Only Hindi: 35 messages**
+
+| Type | Values | Hidden | Recall | Precision |
+|---|---|---|---|---|
+| AADHAAR | 6 | 100.0% | 100.0% | 100.0% |
+| PAN | 7 | 100.0% | 100.0% | 100.0% |
+| PHONE | 7 | 100.0% | 100.0% | 100.0% |
+| UPI | 6 | 100.0% | 100.0% | 100.0% |
+| ACCOUNT | 5 | 100.0% | 100.0% | 100.0% |
+| IFSC | 6 | 100.0% | 100.0% | 100.0% |
+
+**Written by the AI: 290 messages**
+
+| Type | Values | Hidden | Recall | Precision |
+|---|---|---|---|---|
+| AADHAAR | 52 | 100.0% | 98.1% | 98.1% |
+| PAN | 59 | 100.0% | 98.3% | 98.3% |
+| PHONE | 53 | 100.0% | 100.0% | 94.6% |
+| UPI | 51 | 100.0% | 100.0% | 100.0% |
+| ACCOUNT | 52 | 90.4% | 88.5% | 97.9% |
+| IFSC | 55 | 100.0% | 100.0% | 98.2% |
+
+**Written by the owner: 70 messages**
+
+| Type | Values | Hidden | Recall | Precision |
+|---|---|---|---|---|
+| AADHAAR | 9 | 100.0% | 100.0% | 100.0% |
+| PAN | 4 | 100.0% | 100.0% | 100.0% |
+| PHONE | 12 | 100.0% | 100.0% | 100.0% |
+| UPI | 10 | 100.0% | 100.0% | 100.0% |
+| ACCOUNT | 11 | 27.3% | 27.3% | 100.0% |
+| IFSC | 7 | 100.0% | 100.0% | 100.0% |
+
+- **The AI's messages were easier,** as decision 25 feared. The same AI wrote them and the detector. It found 88.5% of the accounts in its own messages, and 27.3% in the owner's (3 of 11).
+
+**How sure are these numbers?** Not very, because the exam is small. If we could repeat it with other messages of the same kind, the true recall would probably be in this range (95% Wilson interval, all languages together):
+
+| Type | Recall | Likely range |
+|---|---|---|
+| Aadhaar | 60 of 61 | 91% to 100% |
+| PAN | 62 of 63 | 92% to 100% |
+| Phone | 65 of 65 | 94% to 100% |
+| UPI | 61 of 61 | 94% to 100% |
+| Account | 49 of 63 | 66% to 86% |
+| IFSC | 62 of 62 | 94% to 100% |
+
+So we reached 97% on this exam, but we can't promise 97% on real messages.
+
+## 6.2 Study the misses (2026-12-28): DONE
+
+**Why:** a number says how often it fails. The messages say why.
+
+Of the 294 messages with PII, 13 leaked. Of the 66 without PII, 3 were changed for no reason.
+
+**The 13 leaks are all bank accounts**
+
+| Reason | How many | Example (all values are made up) |
+|---|---|---|
+| No account word close by | 12 | `salary isi 272673414025239 me bhejna pls` |
+| The account word is misspelled | 1 | `acount number 82325 5659 01` |
+
+- We knew the first reason before the exam (decision 34, and the list under 2.9). The exam shows how common it is. People write "salary", "refund", "statement" or "cheque book", and not "account".
+- In one of the 12, `loan wala 87195 83706 2`, the first ten digits were hidden as a phone number and the last one stayed visible.
+
+**Wrong label, but nothing leaked: 3**
+
+| Text | What happened |
+|---|---|
+| `pan no.HJGPC0539Iaur` | No space after the PAN, so the letters `JGPC0539Iau` have the shape of an IFSC |
+| `fd tod ke 912134740135 me dalo` | An account number that passes the Aadhaar checksum by chance |
+| `FUHHG2630U 659636078313 ... 57445535506 ICIC0794735` | An Aadhaar labelled as an account, because an IFSC is close by |
+
+**Hidden for no reason: 3**
+
+| Text | What happened |
+|---|---|
+| `coupon DIWALI2026X` | `IWALI2026X` has the shape of a PAN |
+| `ticket number 8800214567`, `Ticket 9012447832` | 10-digit ticket numbers that look like mobile numbers |
+
+**What could help in a later version** (ideas, not built and not tested):
+
+- More clue words, such as "salary", "refund", "statement", "balance", "cheque" and "loan", and the spelling "acount".
+- Hiding every number of 11 to 18 digits. That would leak less, but it would also hide order and transaction numbers.
+
+**We didn't change the detector.** These messages are now known, so a new version needs a new exam. Otherwise its score would mean nothing.
+
+## 6.3 Dockerfile and full Compose setup (2026-12-28): PASSED
+
+**Why:** anyone should be able to start the project without installing Python.
+
+```bash
+docker compose up -d --build --wait
+curl localhost:8000/ready
+```
+
+- **Result:** `{"status":"ready"}`. The first build took 13 seconds here, and the image is 294 MB. On another computer the first build takes longer, because Docker must download more.
+- **No key in the image:** we searched all 29 parts of the image for the three secrets in `.env` and found none.
+- **Less harm after a break-in:** the app runs as the user `app` and can't change its own code. pytest is not in the image.
+
+| Situation | What happens |
+|---|---|
+| No `.env` | Docker stops: "Add POSTGRES_PASSWORD to .env" |
+| `.env` with the placeholders | The app stops. `docker compose logs app` says which values are too short |
+| `docker compose down`, then up again | Consents and calls are still there |
+| Postgres is switched off | `503`, and it works again when Postgres is back |
+| A real chat through Docker | The real PAN never appeared in the log |
+
+## 6.4 Tests run on every push (2026-12-28): PASSED on the second try
+
+**Why:** the tests must also pass on a computer that isn't ours.
+
+- **First run on GitHub, failed:** the tests didn't even start. The action that installs uv had no fingerprint for version 0.14.0 and refused it. We compared the fingerprint in three ways (the release page, GitHub's own record, and our own calculation) and added it.
+- **Second run, passed:** 528 tests, and the image was built. The whole run took 42 seconds.
+- **No key on GitHub:** the workflow uses the placeholders from `.env.example`, and the tests never call a real LLM.
+- **Not tested:** we didn't push a broken test to see the red cross.
+
+To see the runs: https://github.com/harshhrathoree/dpdpshield/actions

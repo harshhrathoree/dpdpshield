@@ -2,7 +2,7 @@
 
 How DPDP Shield fits together. We update this file at the end of every phase.
 
-## What exists today (after Phase 5)
+## What exists today (after Phase 6)
 
 ```
 Your app
@@ -50,9 +50,14 @@ eval/messages_*.jsonl  -->  eval/fill_values.py  -->  messages + answer key  -->
                                                                              shield/detectors.py
 ```
 
-## Still planned
+## How it runs
 
-- **Phase 6:** the exam, and the app itself in Docker.
+```
+compose.yaml  -->  app (built from the Dockerfile)  -->  postgres  -->  a volume, which keeps the data
+                   localhost:8000                        localhost:5435
+```
+
+Both can be reached only from this computer. The settings come from `.env` when the app starts, and are not in the image. GitHub runs the tests after every push (`.github/workflows/tests.yml`).
 
 ## Parts
 
@@ -67,9 +72,11 @@ eval/messages_*.jsonl  -->  eval/fill_values.py  -->  messages + answer key  -->
 | `shield/database.py`, `shield/schema.sql` | Connect to Postgres; define the tables | Built |
 | `shield/consent.py` | Give, withdraw and check consent | Built |
 | `shield/call_log.py` | Record every call, without its content | Built |
-| `compose.yaml` | Start Postgres in Docker | Built |
+| `Dockerfile`, `.dockerignore` | Pack the app into an image, without any key | Built |
+| `compose.yaml` | Start the app and Postgres in Docker | Built |
+| `.github/workflows/tests.yml` | Run the tests on GitHub | Built |
 | `shield/erasure.py` | Delete a user, and write a receipt | Built |
-| `eval/` | Measure how much PII we catch | Built. The exam runs in Phase 6 |
+| `eval/` | Measure how much PII we catch | Built. The exam was used on 2026-12-28 |
 
 ## Where personal data can be
 

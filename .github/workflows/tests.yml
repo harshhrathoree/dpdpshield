@@ -1,0 +1,35 @@
+# GitHub runs this on its own computers after every push, and for every pull request.
+# A red cross on a commit means that a test failed.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+# The workflow may read the code, and nothing else.
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The long number is one exact version of the action. Nobody can change it later,
+      # which they could do with a name such as "v7".
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          # The fingerprint of exactly this uv, from its release page on GitHub. If the
+          # download doesn't match, the run stops.
+          checksum: 5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9
+          require-checksums: true
+      # Only placeholder values. The tests need no real key and call no real LLM.
+      - run: cp .env.example .env
+      - run: docker compose up -d --wait postgres-test
+      - run: uv run --locked pytest
+      # Also checks that the Dockerfile still works.
+      - run: docker compose build app

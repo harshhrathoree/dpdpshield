@@ -50,10 +50,10 @@ Writing the exam before the answers keeps the final score honest.
 - [x] 5.4 Prove the user is gone
 
 ## Phase 6: Final score and release
-- [ ] 6.1 Run the frozen test once, and score each language separately
-- [ ] 6.2 Study the misses
-- [ ] 6.3 Dockerfile and full Compose setup
-- [ ] 6.4 Tests run on every push
-- [ ] 6.5 Final README
+- [x] 6.1 Run the frozen test once, and score each language separately
+- [x] 6.2 Study the misses
+- [x] 6.3 Dockerfile and full Compose setup
+- [x] 6.4 Tests run on every push
+- [x] 6.5 Final README
 
-**Target:** 97% recall on Aadhaar, PAN and UPI. This is a goal, not a result. We publish whatever we measure.
+**Target:** 97% recall on Aadhaar, PAN and UPI. **Result:** reached on our exam, with at least 98.0% for each, in both language groups. Bank accounts had no target and are weak: 13 of 63 leaked. See `docs/TESTING.md`, 6.1.
