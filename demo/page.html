@@ -17,68 +17,60 @@
 <script src="/files/page.js" defer></script>
 </head>
 <body>
-<header class="band sun">
+<header>
   <nav aria-label="Main">
     <a class="name" href="/">DPDP Shield</a>
-    <a class="wide" href="#problem-title">The problem</a>
+    <a class="wide" href="#problem-title">Problem</a>
     <a class="wide" href="#how">How it works</a>
     <a class="wide" href="#results">Results</a>
     <a class="wide" href="#law">The law</a>
-    <a class="code" href="https://github.com/harshhrathoree/dpdpshield">GitHub</a>
+    <a href="https://github.com/harshhrathoree/dpdpshield">GitHub</a>
   </nav>
-  <div class="hero">
-    <div>
-      <h1>Your Aadhaar is none of the AI’s business.</h1>
-      <p class="lead">Support chats often pass your whole message to an AI company. DPDP Shield stamps out your personal details first, asks the AI, and puts them back into the answer.</p>
-      <p class="buttons"><a class="button main" href="#try">Try it with a made-up message</a><a class="button" href="https://github.com/harshhrathoree/dpdpshield">Read the code</a></p>
-      <p class="small">Free, no sign-up. Works with Hinglish, Hindi and English.</p>
+  <div class="words">
+    <h1>Your Aadhaar is <mark>none of the AI’s business.</mark></h1>
+    <p class="lead">Support chats pass your whole message to an AI company. DPDP Shield hides your personal details first, asks the AI, and puts them back into the answer.</p>
+    <p class="buttons"><a class="button main" href="#try">Try it yourself</a><a class="button" href="https://github.com/harshhrathoree/dpdpshield">Read the code</a></p>
+  </div>
+  <div class="field">
+    <p class="unseen">An animation: a message is typed, a rubber stamp hides each personal detail, the AI answers, and the details return.</p>
+    <div class="stage" id="stage" aria-hidden="true">
+      <div class="paper" id="paper">
+        <p class="from">Message to a loan app</p>
+        <p class="show" id="show-text">bhai mera loan atka hai, aadhar <span class="label">AADHAAR_1</span>, paisa <span class="label">UPI_1</span> pe bhejna</p>
+        <div class="reply"><p class="from">The AI answers</p><p class="show" id="show-reply">Loan check ho raha hai. Paisa <mark>rahul92@okaxis</mark> pe aayega.</p></div>
+      </div>
+      <svg class="stamp" id="stamp" viewBox="0 0 200 250">
+        <path class="wood" d="M100 0c34 0 56 24 56 54 0 26-18 38-24 62-4 18-4 34-4 60H72c0-26 0-42-4-60-6-24-24-36-24-62C44 24 66 0 100 0z"/>
+        <path class="shine" d="M64 42c4-14 14-22 26-25"/>
+        <path class="wood" d="M16 174H184q10 0 10 10V224H6V184q0-10 10-10z"/><path class="wood-light" d="M6 204H194V224H6z"/>
+        <rect class="rubber" y="224" width="200" height="22" rx="3"/>
+      </svg>
     </div>
-    <svg class="scene" viewBox="0 0 640 560" role="img" aria-label="A chat message on paper. A rubber stamp has covered the Aadhaar number, the PAN and the UPI ID with violet labels.">
-      <ellipse class="desk" cx="320" cy="1510" rx="2600" ry="1080"/>
-      <g transform="translate(48 52) rotate(-5)">
-        <path class="cast" d="M14 18H424V470H14z"/>
-        <path class="paper" d="M0 0H362L406 44V450H0z"/><path class="fold" d="M362 0V44H406z"/>
-        <path class="rule" d="M36 128H370M36 186H370M36 244H370M36 302H370"/>
-        <text class="from" x="36" y="62">Message to the loan app</text>
-        <g class="words"><text x="36" y="116">bhai mera loan atka hai,</text><text x="36" y="174">aadhar</text><text x="36" y="232">PAN</text><text x="196" y="232">, paisa</text><text x="148" y="290">pe bhejna</text></g>
-        <g class="mark"><rect x="122" y="146" width="206" height="38" rx="5"/><text x="225" y="173">AADHAAR_1</text></g>
-        <g class="mark"><rect x="88" y="204" width="106" height="38" rx="5"/><text x="141" y="231">PAN_1</text></g>
-        <g class="mark late"><rect x="36" y="262" width="102" height="38" rx="5"/><text x="87" y="289">UPI_1</text></g>
-        <g class="seal" transform="translate(116 376) rotate(-12)"><circle r="50"/><circle r="41"/><path d="M-62 -15H62V15H-62z"/><text y="9">HIDDEN</text></g>
-      </g>
-      <g transform="translate(408 420)">
-        <path class="cast" d="M12 20H212V110H12z"/>
-        <rect class="tin" width="200" height="96" rx="12"/><rect class="tin-edge" x="8" y="8" width="184" height="72" rx="8"/><rect class="pad" x="16" y="14" width="168" height="58" rx="5"/><path class="shine" d="M30 28H110M30 40H76"/>
-      </g>
-      <g class="press"><g transform="translate(396 40) rotate(11)">
-        <path class="wood" d="M96 0c34 0 56 24 56 54 0 26-18 38-24 62-4 18-4 34-4 58H68c0-24 0-40-4-58-6-24-24-36-24-62C40 24 62 0 96 0z"/>
-        <path class="wood-dark" d="M96 0c34 0 56 24 56 54 0 26-18 38-24 62-4 18-4 34-4 58H98c0-60 24-70 24-116C122 28 112 8 96 0z"/>
-        <path class="wood-light" d="M60 40c4-14 14-22 26-25" />
-        <rect class="ring" x="60" y="162" width="72" height="16" rx="4"/>
-        <path class="wood" d="M12 178H180q10 0 10 10V226H2V188q0-10 10-10z"/><path class="wood-dark" d="M2 206H190V226H2z"/>
-        <rect class="rubber" x="-4" y="226" width="200" height="22" rx="4"/>
-      </g></g>
-    </svg>
+    <div class="under">
+      <ol id="show-steps" aria-hidden="true"><li>Write</li><li>Hide</li><li>Ask the AI</li><li class="on">Restore</li></ol>
+      <button type="button" id="pause">Pause</button>
+    </div>
+    <p class="fine">Made-up messages and scripted answers. <a href="#try">The real shield is below.</a></p>
   </div>
 </header>
 
 <main>
   <section class="band" aria-labelledby="problem-title">
     <h2 id="problem-title">One chat message, three problems</h2>
-    <p class="intro">Rahul asks a loan app for help, and types his Aadhaar, PAN and UPI ID into the chat. The app sends all of it to an outside AI company. (Rahul and his details are made up.)</p>
+    <p class="intro">Rahul asks a loan app for help, and types his Aadhaar, PAN and UPI ID into the chat. The app sends <mark>all of it to an outside AI company.</mark> (Rahul and his details are made up.)</p>
     <ul class="three">
       <li>
-        <svg viewBox="0 0 320 190" aria-hidden="true"><path class="floor" d="M0 160H320V190H0z"/><rect class="dark" x="28" y="34" width="78" height="134" rx="11"/><rect class="paper" x="35" y="46" width="64" height="106" rx="3"/><path class="rule bold" d="M43 62H88M43 74H78"/><rect class="red" x="43" y="86" width="48" height="12" rx="2"/><rect class="red" x="43" y="104" width="36" height="12" rx="2"/><path class="red-line" d="M112 104H196"/><path class="red" d="M194 92 216 104 194 116z"/><path class="violet" d="M222 38H300V168H222z"/><path class="violet-dark" d="M282 38H300V168H282z"/><g class="paper"><rect x="232" y="50" width="40" height="22" rx="2"/><rect x="232" y="82" width="40" height="22" rx="2"/><rect x="232" y="114" width="40" height="22" rx="2"/></g><path class="red" d="M238 57H266V65H238zM238 89H260V97H238zM238 121H264V129H238z"/></svg>
+        <svg viewBox="0 0 320 190" aria-hidden="true"><path class="floor" d="M0 160H320V190H0z"/><rect class="dark" x="28" y="34" width="78" height="134" rx="11"/><rect class="paper" x="35" y="46" width="64" height="106" rx="3"/><path class="rule bold" d="M43 62H88M43 74H78"/><rect class="red" x="43" y="86" width="48" height="12" rx="2"/><rect class="red" x="43" y="104" width="36" height="12" rx="2"/><path class="red-line flow" d="M112 104H196"/><path class="red" d="M194 92 216 104 194 116z"/><path class="violet" d="M222 38H300V168H222z"/><path class="violet-dark" d="M282 38H300V168H282z"/><g class="paper"><rect x="232" y="50" width="40" height="22" rx="2"/><rect x="232" y="82" width="40" height="22" rx="2"/><rect x="232" y="114" width="40" height="22" rx="2"/></g><path class="red" d="M238 57H266V65H238zM238 89H260V97H238zM238 121H264V129H238z"/></svg>
         <h3>The leak</h3>
         <p>The AI company receives Rahul’s Aadhaar, although nobody needs it to help him.</p>
       </li>
       <li>
-        <svg viewBox="0 0 320 190" aria-hidden="true"><path class="floor" d="M0 160H320V190H0z"/><path class="violet-dark" d="M40 48H280V172H40z"/><path class="paper" d="M50 40C90 30 130 32 160 46V162C130 148 90 146 50 156z"/><path class="fold" d="M270 40C230 30 190 32 160 46V162C190 148 230 146 270 156z"/><path class="rule bold" d="M66 66C96 60 122 62 146 70M66 88C96 82 122 84 146 92M66 110C96 104 122 106 146 114M174 70C198 62 224 60 254 66M174 92C198 84 224 82 254 88M174 114C198 106 224 104 254 110"/><circle class="red" cx="228" cy="94" r="34"/><text class="ask" x="228" y="110">?</text></svg>
+        <svg viewBox="0 0 320 190" aria-hidden="true"><path class="floor" d="M0 160H320V190H0z"/><path class="violet-dark" d="M40 48H280V172H40z"/><path class="paper" d="M50 40C90 30 130 32 160 46V162C130 148 90 146 50 156z"/><path class="fold" d="M270 40C230 30 190 32 160 46V162C190 148 230 146 270 156z"/><path class="rule bold" d="M66 66C96 60 122 62 146 70M66 88C96 82 122 84 146 92M66 110C96 104 122 106 146 114M174 70C198 62 224 60 254 66M174 92C198 84 224 82 254 88M174 114C198 106 224 104 254 110"/><g class="nod"><circle class="red" cx="228" cy="94" r="34"/><text class="ask" x="228" y="110">?</text></g></svg>
         <h3>No proof</h3>
         <p>Rahul asks who allowed this. The app has no record of his consent, or of the reason.</p>
       </li>
       <li>
-        <svg viewBox="0 0 320 190" aria-hidden="true"><path class="floor" d="M0 160H320V190H0z"/><path class="violet" d="M36 28H130V170H36zM190 28H284V170H190z"/><path class="violet-dark" d="M118 28H130V170H118zM272 28H284V170H272z"/><g class="paper"><rect x="46" y="16" width="52" height="30"/><rect x="200" y="62" width="52" height="30"/><rect x="206" y="108" width="52" height="30"/></g><path class="red" d="M54 24H90V31H54zM208 70H244V77H208zM214 116H250V123H214z"/><g class="drawer"><rect x="44" y="40" width="68" height="34" rx="2"/><rect x="44" y="82" width="68" height="34" rx="2"/><rect x="44" y="124" width="68" height="34" rx="2"/><rect x="198" y="38" width="68" height="34" rx="2"/><rect x="198" y="84" width="68" height="34" rx="2"/><rect x="198" y="128" width="68" height="34" rx="2"/></g><path class="grip" d="M68 57H88M68 99H88M68 141H88M222 55H242M222 101H242M222 145H242"/></svg>
+        <svg viewBox="0 0 320 190" aria-hidden="true"><path class="floor" d="M0 160H320V190H0z"/><path class="violet" d="M36 28H130V170H36zM190 28H284V170H190z"/><path class="violet-dark" d="M118 28H130V170H118zM272 28H284V170H272z"/><g class="sheet-up"><rect class="paper-edge" x="46" y="16" width="52" height="30"/><path class="red" d="M54 24H90V31H54z"/></g><g class="sheet-up two"><rect class="paper-edge" x="200" y="62" width="52" height="30"/><path class="red" d="M208 70H244V77H208z"/></g><g class="sheet-up three-up"><rect class="paper-edge" x="206" y="108" width="52" height="30"/><path class="red" d="M214 116H250V123H214z"/></g><g class="drawer"><rect x="44" y="40" width="68" height="34" rx="2"/><rect x="44" y="82" width="68" height="34" rx="2"/><rect x="44" y="124" width="68" height="34" rx="2"/><rect x="198" y="38" width="68" height="34" rx="2"/><rect x="198" y="84" width="68" height="34" rx="2"/><rect x="198" y="128" width="68" height="34" rx="2"/></g><path class="grip" d="M68 57H88M68 99H88M68 141H88M222 55H242M222 101H242M222 145H242"/></svg>
         <h3>No clean delete</h3>
         <p>Rahul asks to be deleted. Nobody knows all the places where his data went.</p>
       </li>
@@ -87,7 +79,7 @@
 
   <section class="band night" id="how" aria-labelledby="how-title">
     <h2 id="how-title">A shield between the app and the AI</h2>
-    <p class="intro">Every message takes the same path. If one of the first three steps fails, the AI is not asked.</p>
+    <p class="intro">Every message takes the same path. <mark>If one of the first three steps fails, the AI is not asked.</mark></p>
     <ol class="steps">
       <li><svg viewBox="0 0 96 96" aria-hidden="true"><path class="paper" d="M18 8H78V88H18z"/><path class="rule bold" d="M30 24H66M30 36H58"/><rect class="box" x="30" y="50" width="24" height="24" rx="3"/><path class="tick" d="M35 61 42 68 62 44"/></svg><h3>Check consent</h3><p>No consent for this purpose, no AI call.</p></li>
       <li><svg viewBox="0 0 96 96" aria-hidden="true"><path class="wood" d="M48 6a15 15 0 0 1 11 26c-4 6-4 10-4 18H41c0-8 0-12-4-18A15 15 0 0 1 48 6z"/><rect class="wood-dark" x="22" y="48" width="52" height="14" rx="3"/><rect class="rubber" x="18" y="62" width="60" height="9" rx="2"/><path class="ink-line" d="M16 84H80"/></svg><h3>Hide the details</h3><p>Aadhaar, PAN, phone, UPI, bank account and IFSC become labels.</p></li>
@@ -163,9 +155,9 @@
   <section class="band" id="results" aria-labelledby="results-title">
     <div class="split">
       <div>
-        <h2 id="results-title"><span class="huge">362 of 375</span> details stayed hidden</h2>
+        <h2 id="results-title"><span class="huge"><span id="score">362</span> of 375</span> details stayed hidden</h2>
         <p>We wrote 360 made-up messages in Hinglish, Hindi and English, never tuned the shield on them, and tested it once. Each dot is one detail. <strong class="leak">Red dots leaked.</strong></p>
-        <p><strong>Bank accounts are the weak spot.</strong> Without a word like “account” or “khata” close by, the number stays visible.</p>
+        <p><mark>Bank accounts are the weak spot.</mark> Without a word like “account” or “khata” close by, the number stays visible.</p>
         <p>Real messages may do worse. The AI that helped to write the shield also wrote 290 of the messages. In the 70 written by a person, it found only 3 of 11 bank accounts.</p>
         <p><a href="https://github.com/harshhrathoree/dpdpshield/blob/main/docs/TESTING.md">Every table and every miss</a></p>
       </div>
@@ -180,26 +172,28 @@
     </div>
     <ul class="facts">
       <li><strong>0</strong> messages stored. We save only counts, such as “PAN:&nbsp;1”.</li>
-      <li><strong>576</strong> automated tests run on GitHub after every change.</li>
+      <li><strong>577</strong> automated tests run on GitHub after every change.</li>
       <li><strong>1</strong> call erases everything stored about a user.</li>
     </ul>
   </section>
 
-  <section class="band sun" id="law" aria-labelledby="law-title">
-    <h2 id="law-title">India’s privacy law already names this idea</h2>
-    <p class="intro">The government’s rules list “masking” and “virtual tokens mapped to that personal data” among the minimum protections. Our labels work in the same way.</p>
+  <section class="band soft" id="law" aria-labelledby="law-title">
+    <h2 id="law-title">India’s privacy rules already name this idea</h2>
+    <blockquote>
+      <p>“…encryption, obfuscation, <mark>masking</mark> or the use of <mark>virtual tokens mapped to that personal data</mark>”</p>
+      <footer>One of the minimum protections in the <a href="https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf">DPDP Rules 2025, rule 6(1)(a)</a>. Our labels work in the same way.</footer>
+    </blockquote>
     <ul class="dates">
       <li><strong>August 2023</strong> Parliament passes the <a href="https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf">Digital Personal Data Protection Act</a></li>
       <li><strong>November 2025</strong> The government <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2190014&amp;reg=3&amp;lang=2">notifies the rules</a></li>
-      <li><strong>13 May 2027</strong> The main duties of companies and rights of users are due to <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353332&amp;lang=2&amp;reg=48">start</a></li>
+      <li><strong><mark>13 May 2027</mark></strong> The main duties of companies and rights of users are due to <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2353332&amp;lang=2&amp;reg=48">start</a></li>
       <li><strong>250 crore rupees</strong> The highest fine for not taking reasonable security safeguards (<a href="https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf">the Act’s Schedule</a>)</li>
     </ul>
     <table class="form">
       <thead><tr><th>What the official text says</th><th>What DPDP Shield does</th></tr></thead>
       <tbody>
-        <tr><td><q>encryption, obfuscation, masking or the use of virtual tokens mapped to that personal data</q> <cite><a href="https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf">Rules 2025, rule 6(1)(a)</a></cite></td><td>Swaps each detail for a label before the message leaves.</td></tr>
         <tr><td>Consent must be <q>free, specific, informed, unconditional and unambiguous</q> <cite>Act, section 6(1)</cite></td><td>Checks the user’s consent for that one purpose. Without it, the AI is not asked.</td></tr>
-        <tr><td><q>appropriate logs, monitoring and review</q> <cite>Rules 2025, rule 6(1)(c)</cite></td><td>Records every call and its purpose, without the message.</td></tr>
+        <tr><td><q>appropriate logs, monitoring and review</q> <cite><a href="https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf">Rules 2025</a>, rule 6(1)(c)</cite></td><td>Records every call and its purpose, without the message.</td></tr>
         <tr><td>On request, the company <q>shall erase her personal data</q>, unless it must be kept <cite>Act, section 12(3)</cite></td><td>Erases a user with one call. A coming rule also asks for one year of logs, which we haven’t built.</td></tr>
         <tr><td><q>Before providing data / information to a third-party AI service, Entities should understand how it will be collected, processed, stored, retained</q> <cite><a href="https://rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13782">Reserve Bank guidance on AI in finance, December 2026, paragraph 118</a></cite></td><td>Gives the AI service less to collect in the first place.</td></tr>
       </tbody>
@@ -210,7 +204,7 @@
   <section class="band" aria-labelledby="data-title">
     <h2 id="data-title">What happens to your data on this page</h2>
     <dl class="data">
-      <div><dt>Your message</dt><dd>is not saved by us. We keep it in memory only while we answer.</dd></div>
+      <div><dt>Your message</dt><dd><mark>is not saved by us.</mark> We keep it in memory only while we answer.</dd></div>
       <div><dt>Groq</dt><dd>gets the text with labels, after you agree. Groq says it doesn’t keep it by default, but may log it for up to 30 days to investigate errors or abuse.</dd></div>
       <div><dt>Our record</dt><dd>holds a random number, times, and how many details were hidden. It is kept in a Neon database in Singapore. We delete it after one day, the next time someone uses the demo. You can erase it yourself at any time.</dd></div>
       <div><dt>One cookie</dt><dd>keeps that random number for a day, so that you can see and erase your record.</dd></div>
@@ -219,9 +213,9 @@
   </section>
 </main>
 
-<footer class="band night">
+<footer class="band last">
   <h2>Send a made-up Aadhaar. Watch it disappear.</h2>
-  <p class="buttons"><a class="button main" href="#try">Try the shield</a><a class="button" href="https://github.com/harshhrathoree/dpdpshield">See it on GitHub</a></p>
+  <p class="buttons"><a class="button main" href="#try">Try it yourself</a><a class="button" href="https://github.com/harshhrathoree">Follow me on GitHub</a></p>
   <ul class="links">
     <li><a href="https://github.com/harshhrathoree/dpdpshield#readme">Read me</a></li>
     <li><a href="https://github.com/harshhrathoree/dpdpshield/blob/main/docs/ARCHITECTURE.md">Architecture</a></li>
@@ -229,5 +223,12 @@
     <li><a href="https://github.com/harshhrathoree/dpdpshield/blob/main/DECISIONS.md">Decisions</a></li>
   </ul>
 </footer>
+
+<aside id="follow" aria-label="Who made this" hidden>
+  <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><circle cx="32" cy="32" r="23"/><text x="32" y="40">HR</text></svg>
+  <p><strong>I’m Harsh, and I built this to learn.</strong> Follow along for the next project.</p>
+  <a class="button main" href="https://github.com/harshhrathoree">Follow on GitHub</a>
+  <button type="button" id="follow-close" aria-label="Close">×</button>
+</aside>
 </body>
 </html>

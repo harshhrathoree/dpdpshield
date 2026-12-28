@@ -394,3 +394,17 @@ Every important choice, why we made it, and what we rejected. Newest at the bott
 - **Why:** without a licence, people could read the code but had no clear permission to use it. MIT is short, common and easy to understand.
 - **Cost:** anyone may use the code in a closed product too. They only have to keep the copyright notice.
 - The font Anek keeps its own licence, the SIL Open Font License.
+
+## 91. One ink, one highlighter (2026-12-29, subtask 9.1)
+- **How:** white, black and indigo. Yellow is only a marker pen for what matters, and red is only for leaks.
+- **Why:** when few things have a colour, the colour says something. The orange areas of Phase 8 said nothing.
+
+## 92. The scene at the top is scripted, and says so (2026-12-29, subtask 9.1)
+- **How:** five made-up messages play in an endless loop in the visitor's browser. Nothing is sent to our server or to Groq.
+- **Why:** real answers would use up the daily limit of 90 without anybody asking for them.
+- **Honest:** the page says "scripted answers". A test sends all five messages to the real shield and checks that it hides the same details.
+- **Pause:** movement that never stops can disturb people, so there is a button. If the visitor's device asks for less motion, the scene waits for "Play".
+
+## 93. The GitHub card waits (2026-12-29, subtask 9.1)
+- **Why:** a pop-up at the start hides the page from people who don't know it yet. This one comes after the results, stays away from the tool, and doesn't return during the visit once it is closed.
+- **Cost:** fewer people see it. It remembers nothing after a reload, because we didn't want to store more about visitors.
