@@ -946,8 +946,8 @@ uv run uvicorn demo.main:app --port 8001
 **Why:** a server on the internet has other settings, another computer and a real database, so tests on our own computer aren't enough.
 
 ```bash
-curl https://dpdpshield-tau.vercel.app/health
-curl https://dpdpshield-tau.vercel.app/demo/preview -H 'content-type: application/json' -d '{"text":"pan ABCPK1234F"}'
+curl https://dpdpshield-gateway.vercel.app/health
+curl https://dpdpshield-gateway.vercel.app/demo/preview -H 'content-type: application/json' -d '{"text":"pan ABCPK1234F"}'
 ```
 
 - **One whole visit with made-up data and a real Groq call:** preview, consent, answer with the real PAN put back, stored rows, erasure. After erasing, no rows were left. The answer took 0.7 seconds.
@@ -963,7 +963,7 @@ To put a new version online: `npx vercel deploy --prod`
 
 **Why:** this is what visitors get, so we tested the public link itself, with made-up data and real Groq answers.
 
-To repeat it, open https://dpdpshield-tau.vercel.app and make one whole visit: preview, consent, answer, stored rows, erase.
+To repeat it, open https://dpdpshield-gateway.vercel.app and make one whole visit: preview, consent, answer, stored rows, erase.
 
 - **In Chrome and WebKit** (the engine of Safari), on a computer-sized and a phone-sized screen: all 10 checks passed in both.
 - **Wrong script, fixed:** all 3 Hinglish messages were answered in Hindi script. With a clearer instruction, all 3 came back in English letters, and the English and Hindi messages stayed right. That is 5 messages, so it can still go wrong sometimes.

@@ -6,7 +6,7 @@ Finished on 2026-12-29. The code below is shown as it was at the end of this pha
 
 **Goal:** a visitor understands the problem, the solution, the results and the law, before or after trying the demo.
 
-- **A new page** at https://dpdpshield-tau.vercel.app, with drawings, for phones, tablets and computers, and for dark mode.
+- **A new page** at https://dpdpshield-gateway.vercel.app, with drawings, for phones, tablets and computers, and for dark mode.
 - **The exam as a picture:** 375 dots, one for each value. The 13 that leaked are red.
 - **The law, from official sources,** next to what DPDP Shield does.
 - **GitHub:** a picture and links at the top of the README, a description, and a link to the demo.

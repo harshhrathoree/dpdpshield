@@ -61,7 +61,7 @@ Both can be reached only from this computer. The settings come from `.env` when 
 
 ## The online demo
 
-A second, small app in `demo/`, at https://dpdpshield-tau.vercel.app. It calls the functions of `shield/main.py` directly, so the steps above are the same. The proxy's own addresses don't exist there.
+A second, small app in `demo/`, at https://dpdpshield-gateway.vercel.app. It calls the functions of `shield/main.py` directly, so the steps above are the same. The proxy's own addresses don't exist there.
 
 ```
 Browser  -->  Vercel, Singapore: demo/main.py  -->  shield/  -->  Neon, Singapore (Postgres)
