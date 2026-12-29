@@ -6,7 +6,7 @@ Finished on 2026-12-29. The code below is shown as it was at the end of this pha
 
 **Goal:** one link where anyone can try DPDP Shield with made-up data.
 
-- **It is online:** https://dpdpshield-tau.vercel.app
+- **It is online:** https://dpdpshield-gateway.vercel.app
 - A visitor types a message, sees exactly what the AI would get, agrees, sends it, sees what we stored, and can erase it.
 - The keys stay on the server. The browser never gets them.
 - 565 automated tests, all passing. We also checked the page by hand in Chrome and WebKit, the engine of Safari.

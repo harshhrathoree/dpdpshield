@@ -1,8 +1,8 @@
 # DPDP Shield
 
-[![Your Aadhaar is none of the AI's business. A rubber stamp covers personal details in a chat message.](demo/files/share.png)](https://dpdpshield-tau.vercel.app)
+[![Your Aadhaar is none of the AI's business. A rubber stamp covers personal details in a chat message.](demo/files/share.png)](https://dpdpshield-gateway.vercel.app)
 
-**[Try the live demo](https://dpdpshield-tau.vercel.app)** · [How it works](docs/ARCHITECTURE.md) · [Test results](docs/TESTING.md) · [Decisions](DECISIONS.md) · [Roadmap](docs/ROADMAP.md)
+**[Try the live demo](https://dpdpshield-gateway.vercel.app)** · [How it works](docs/ARCHITECTURE.md) · [Test results](docs/TESTING.md) · [Decisions](DECISIONS.md) · [Roadmap](docs/ROADMAP.md)
 
 A proxy that hides Indian personal data before it reaches an LLM (an AI model such as the ones behind chatbots).
 
@@ -73,7 +73,7 @@ The [testing log](docs/TESTING.md) has every table and every miss, under 6.1 and
 
 ## Try it online
 
-https://dpdpshield-tau.vercel.app shows what the AI would get, before anything is sent. After you agree, it asks a real AI, shows what was stored about you, and lets you erase it.
+https://dpdpshield-gateway.vercel.app shows what the AI would get, before anything is sent. After you agree, it asks a real AI, shows what was stored about you, and lets you erase it.
 
 - **Use made-up data only.** The demo has the same weaknesses as the table above.
 - It runs on free plans: 90 messages a day for everyone together, and 5 for each visitor. The preview has no limit.
